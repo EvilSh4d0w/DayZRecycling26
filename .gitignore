@@ -1,0 +1,42 @@
+# Internal project notes
+/TODO.md
+/PROJEKTDOKUMENTATION.md
+/VANILLA_*.md
+/DayZRecycling26/README.md
+
+# Local secrets and credentials
+.env
+.env.*
+!.env.example
+**/secrets/
+**/credentials/
+secrets.*
+credentials.*
+*.token
+*.pem
+*.key
+*.p12
+*.pfx
+*.biprivatekey
+
+# Build intermediates, logs, and temporary files
+/build/
+/dist/
+/out/
+**/bin/
+**/obj/
+*.log
+*.tmp
+*.temp
+*.bak
+
+# Local editor and IDE settings
+.vscode/
+.vs/
+.idea/
+*.code-workspace
+.history/
+
+# Operating-system files
+Thumbs.db
+Desktop.ini
