@@ -1,0 +1,226 @@
+class DZR26_CompostPlan
+{
+	ref array<ItemBase> ItemsToConsume = new array<ItemBase>();
+	int OutputQuantity;
+	bool UsesWater;
+}
+
+class DZR26_CompostRecipe
+{
+	static ref DZR26_CompostPlan CreatePlan(Barrel_ColorBase barrel)
+	{
+		if (!DZR26_CompostConfig.IsOperational() || !barrel || !barrel.IsOpen())
+			return null;
+
+		if (barrel.GetInventory().AttachmentCount() > 0)
+			return null;
+
+		CargoBase cargo = barrel.GetInventory().GetCargo();
+		if (!cargo)
+			return null;
+
+		vector cargoSize = barrel.ConfigGetVector("itemsCargoSize");
+		int cargoArea = cargoSize[0] * cargoSize[1];
+		if (cargoArea <= 0)
+			return null;
+
+		DZR26_CompostSettings settings = DZR26_CompostConfig.GetSettings();
+		ref DZR26_CompostPlan plan = new DZR26_CompostPlan();
+		ref array<ItemBase> foods = new array<ItemBase>();
+		ItemBase lard;
+		ItemBase guts;
+		ItemBase bones;
+		int smallGutsCount;
+		int foodArea;
+		int recipeArea;
+		float totalFoodQuantity;
+		float totalFoodMaximum;
+
+		for (int i = 0; i < cargo.GetItemCount(); i++)
+		{
+			ItemBase item = ItemBase.Cast(cargo.GetItem(i));
+			if (!item)
+				return null;
+
+			string itemType = item.GetType();
+			if (itemType == settings.LardClass)
+			{
+				if (lard)
+					return null;
+
+				lard = item;
+				recipeArea += GetItemArea(item);
+				continue;
+			}
+
+			if (itemType == settings.GutsClass)
+			{
+				if (guts)
+					return null;
+
+				guts = item;
+				recipeArea += GetItemArea(item);
+				continue;
+			}
+
+			if (itemType == settings.SmallGutsClass)
+			{
+				smallGutsCount++;
+				if (smallGutsCount > 2)
+					return null;
+
+				recipeArea += GetItemArea(item);
+				plan.ItemsToConsume.Insert(item);
+				continue;
+			}
+
+			if (itemType == settings.BoneClass)
+			{
+				if (bones)
+					return null;
+
+				bones = item;
+				recipeArea += GetItemArea(item);
+				continue;
+			}
+
+			if (settings.AllowedFoodClasses.Find(itemType) == -1)
+				return null;
+
+			Edible_Base food = Edible_Base.Cast(item);
+			if (!food || food.IsCorpse() || item.IsKindOf("Cannabis"))
+				return null;
+
+			FoodStageType foodStage = food.GetFoodStageType();
+			if (foodStage != FoodStageType.ROTTEN && foodStage != FoodStageType.BURNED)
+				return null;
+
+			float itemMaximum = food.GetQuantityMax();
+			float itemQuantity = food.GetQuantity();
+			if (itemMaximum <= 0 || itemQuantity < 0 || itemQuantity > itemMaximum)
+				return null;
+
+			int itemArea = GetItemArea(item);
+			if (itemArea <= 0)
+				return null;
+
+			foods.Insert(food);
+			plan.ItemsToConsume.Insert(item);
+			foodArea += itemArea;
+			totalFoodQuantity += itemQuantity;
+			totalFoodMaximum += itemMaximum;
+		}
+
+		if (!lard || (!guts && smallGutsCount != 2) || (guts && smallGutsCount != 0) || foods.Count() == 0)
+			return null;
+
+		if (lard.GetQuantityMax() <= 0 || lard.GetQuantity() < lard.GetQuantityMax() * settings.MinimumLardRatio)
+			return null;
+
+		if (bones)
+		{
+			float boneQuantity = bones.GetQuantity();
+			if (boneQuantity < 0 || boneQuantity > settings.BoneStackMaximum || boneQuantity != Math.Round(boneQuantity))
+				return null;
+
+			plan.ItemsToConsume.Insert(bones);
+		}
+
+		if (recipeArea <= 0 || recipeArea >= cargoArea)
+			return null;
+
+		int foodCargoArea = cargoArea - recipeArea;
+		if (foodArea * 100 < foodCargoArea * settings.MinimumFoodCargoPercent)
+			return null;
+
+		plan.ItemsToConsume.Insert(lard);
+		if (guts)
+			plan.ItemsToConsume.Insert(guts);
+
+		float waterQuantity = barrel.GetQuantity();
+		plan.UsesWater = waterQuantity >= settings.WaterRequiredMl;
+		if (plan.UsesWater && waterQuantity < settings.WaterConsumedMl)
+			return null;
+
+		float baseYield;
+		if (plan.UsesWater)
+			baseYield = settings.WetBaseYieldGrams;
+		else
+			baseYield = settings.DryBaseYieldGrams;
+
+		int boneCount;
+		if (bones)
+			boneCount = Math.Round(bones.GetQuantity());
+
+		int missingBones = Math.Max(0, settings.BoneStackMaximum - boneCount);
+		int bonePenalty = Math.Min(100, missingBones * settings.BonePenaltyPercentPerMissing);
+		baseYield *= (100 - bonePenalty) / 100.0;
+
+		float foodQuantityFactor = totalFoodQuantity / totalFoodMaximum;
+		plan.OutputQuantity = Math.Ceil(baseYield * foodQuantityFactor);
+		if (plan.OutputQuantity <= 0 || plan.OutputQuantity > settings.WetBaseYieldGrams)
+			return null;
+
+		return plan;
+	}
+
+	static bool IsValidTool(ItemBase item)
+	{
+		if (!item || item.IsRuined())
+			return false;
+
+		string itemType = item.GetType();
+		return itemType == "Shovel" || itemType == "FieldShovel";
+	}
+
+	protected static int GetItemArea(ItemBase item)
+	{
+		vector itemSize = item.ConfigGetVector("itemSize");
+		return itemSize[0] * itemSize[1];
+	}
+
+	static bool Complete(PlayerBase player, Barrel_ColorBase barrel, ItemBase tool)
+	{
+		if (!GetGame().IsServer() || !player || !barrel || !IsValidTool(tool) || player.GetItemInHands() != tool)
+			return false;
+
+		DZR26_CompostPlan plan = CreatePlan(barrel);
+		if (!plan)
+			return false;
+
+		DZR26_CompostSettings settings = DZR26_CompostConfig.GetSettings();
+		ItemBase output = ItemBase.Cast(GetGame().CreateObjectEx(settings.OutputClass, barrel.GetPosition(), ECE_PLACE_ON_SURFACE));
+		if (!output)
+			output = ItemBase.Cast(player.GetInventory().CreateInInventory(settings.OutputClass));
+
+		if (!output)
+		{
+			player.MessageStatus("Kein Platz fuer den Garden Lime. Zutaten und Wasser wurden nicht verbraucht.");
+			Print("[DayZRecycling26] Composting stopped: output could not be created on the ground or in player inventory.");
+			return false;
+		}
+
+		output.SetQuantity(plan.OutputQuantity);
+
+		foreach (ItemBase itemToConsume : plan.ItemsToConsume)
+		{
+			if (itemToConsume)
+				itemToConsume.Delete();
+		}
+
+		float wearMultiplier = 1;
+		if (plan.UsesWater)
+			wearMultiplier = settings.WetWearMultiplier;
+
+		if (plan.UsesWater)
+			barrel.SetQuantity(barrel.GetQuantity() - settings.WaterConsumedMl);
+
+		float toolWear = settings.ShovelWearDry;
+		if (tool.GetType() == "FieldShovel")
+			toolWear = settings.FieldShovelWearDry;
+
+		tool.AddHealth("", "", -(toolWear * wearMultiplier));
+		barrel.AddHealth("", "", -(settings.BarrelWearDry * wearMultiplier));
+		return true;
+	}
+}
