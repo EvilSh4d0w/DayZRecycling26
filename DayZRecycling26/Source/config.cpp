@@ -15,7 +15,7 @@ class CfgPatches
 		};
 		author = "Evilshadow";
 		name = "DayZ Recycling 26";
-		url = "";
+		url = "https://github.com/EvilSh4d0w/DayZRecycling26";
 	};
 };
 
