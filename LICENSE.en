@@ -1,0 +1,96 @@
+LICENSE – DAYZ RECYCLING 26
+
+1. Rights holder and scope
+
+This license is granted by EvilSh4d0w (the “Rights Holder”) for those parts of
+the “DayZ Recycling 26” project (the “Project”) created and controlled by the
+Rights Holder. It applies only to Project components for which the Rights
+Holder owns or controls the necessary rights. This license does not transfer
+ownership of those components.
+
+In particular, this license grants no rights to DayZ, content owned by Bohemia
+Interactive, or any third-party components or trademarks. Such materials
+remain subject exclusively to the rights and terms of their respective rights
+holders.
+
+2. Permitted private use
+
+Any person may download, install, and run Project files provided by the Rights
+Holder or an authorized source for their own non-commercial use. This includes
+private single-player use and local development and functional testing.
+
+Private modifications may be created and used only for the user's own purposes
+or for the server operation permitted under Section 3. This permission does
+not allow modified files to be distributed or made publicly available.
+
+3. Limited permission for server operation and clients
+
+The Rights Holder grants the following operator a non-exclusive,
+non-transferable permission to operate the Project on its DayZ servers:
+
+Operator/Community: [ Cava_Zarelli / (UDR) Unter dem Radar ]
+
+This permission applies to this one operator or community and includes
+multiple server instances operated by that same operator. It may not be
+transferred to another operator, community, or independent server operator.
+Any use by an additional operator requires the prior consent of the Rights
+Holder.
+
+Players may obtain, install, and run Project files from a source authorized by
+the Rights Holder only to the extent necessary to join the server operation
+identified above. This does not grant permission to redistribute the files,
+operate them on other servers, or use them for any other purpose.
+
+4. Uses requiring consent
+
+Without the prior express consent of the Rights Holder, the following are not
+permitted:
+
+- publishing, distributing, mirroring, or otherwise making Project files or
+  modified versions available;
+- including the Project in mod packs or other collections;
+- operation by anyone other than the operator identified in Section 3;
+- commercial use or monetization, including sales, paid access, or bundling
+  with paid offerings;
+- sublicensing or transferring the rights granted under this license.
+
+Consent should be given in text form by the Rights Holder.
+
+5. Copyright and project attribution
+
+All existing copyright, license, and origin notices must be retained in every
+use permitted under this license. Where an attribution is practicable in the
+relevant context, the following credit must be given:
+
+EvilSh4d0w – DayZ Recycling 26
+https://github.com/EvilSh4d0w/DayZRecycling26
+
+This requirement does not require changes to DayZ or third-party content and
+does not grant any rights to such content.
+
+6. Term and termination
+
+The rights granted remain in effect as long as this license is complied with.
+In the event of a material breach, the affected permissions terminate to the
+extent permitted by law. Further use must then cease and distributed Project
+copies must be removed, unless another legal basis permits their use.
+Statutory rights remain unaffected.
+
+7. No warranty
+
+To the extent permitted by law, the Project is provided without any warranty
+of a particular function, error-free operation, or fitness for a particular
+purpose. Mandatory statutory claims and liability that cannot legally be
+excluded remain unaffected.
+
+8. Contact and interpretation
+
+The Project repository may be used for permission requests and questions:
+https://github.com/EvilSh4d0w/DayZRecycling26
+
+This license is to be interpreted to the extent permitted by law. If any
+provision is invalid, the remaining provisions remain unaffected; applicable
+statutory rules shall replace the invalid provision.
+
+This English text is a translation of the German draft. In case of any
+inconsistency, the German version in the file “LICENSE” prevails.
