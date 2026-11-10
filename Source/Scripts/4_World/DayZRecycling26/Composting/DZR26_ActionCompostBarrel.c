@@ -1,3 +1,4 @@
+// Composting action is deliberately independent from the packaging module.
 class DZR26_CompostActionData : ActionData
 {
 	bool UsesWaterAtStart;
@@ -128,6 +129,15 @@ modded class Shovel
 }
 
 modded class FieldShovel
+{
+	override void SetActions()
+	{
+		super.SetActions();
+		AddAction(DZR26_ActionCompostBarrel);
+	}
+}
+
+modded class Pitchfork
 {
 	override void SetActions()
 	{

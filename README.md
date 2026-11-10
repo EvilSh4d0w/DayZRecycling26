@@ -2,32 +2,47 @@
 
 Dies ist ein unabhängiges Community-Projekt und steht nicht in Verbindung mit Bohemia Interactive.
 
+## DayZ Recycling 26
+DayZ Recycling 26 gibt bestimmten Abfällen und leeren Verpackungen eine neue Verwendung. Dafür gibt es zwei getrennte Recyclingbereiche, die beide an einem geöffneten Ölfass stattfinden.
+
+### Beim Kompostieren
+werden verdorbene oder verbrannte Lebensmittel zu Gartenkalk verarbeitet. Dafür braucht man außerdem Fett und Darm. Kompostiert werden kann mit einer Schaufel, Feldschaufel oder Mistgabel. CookZ-Lebensmittel sind dabei noch nicht nutzbar, weil die Mod ihren Verderb nicht zuverlässig erkennen kann.
+
+### Beim Verpackungsrecycling
+werden geeignete geöffnete Dosen und Boxen gegen leere CookZ-Verpackungen getauscht. Wasser wird immer benötigt. Mit den passenden Zutaten kann zusätzlich Gartenkalk entstehen. Als Werkzeug dienen Brecheisen, Besen oder Birkenbesen. Für diesen Recyclingbereich muss CookZ installiert sein.
+
+Die beiden Bereiche lassen sich unabhängig voneinander aktivieren. Kompostieren ist standardmäßig eingeschaltet, Verpackungsrecycling ausgeschaltet.
+
+Zum aktuellen Teststand: Das Mod-Paket wurde auf einem DayZ-Server geladen. Ein Kompostiervorgang wurde bereits im Spiel getestet. Das Verpackungsrecycling wurde beim Serverstart mit CookZ initialisiert, aber noch nicht vollständig im Spiel ausprobiert. Erweiterungen wie Munitions- und Schrottverwertung sind Ideen für später und noch nicht enthalten.
+
 ## Aktueller Stand
 
 Der Kompostierungsprototyp ist als PBO gebaut. Eine isolierte lokale DayZ-Serverinstanz (1.30.164.289) hat das PBO geladen und die Scriptmodule kompiliert. Ein trockener Kompostierungsdurchgang wurde auf einem dedizierten Server mit verbundenem Client im Spiel erfolgreich abgeschlossen. Weitere Tests, insbesondere zu Wasser, Abbruch und Grenzfällen, sowie das Balancing stehen noch aus.
 
-## Konfiguration und Rezept
+## Module, Konfiguration und Rezepte
 
-Beim Serverstart wird `$profile:DayZRecycling26/Composting.json` geladen. Fehlt die Datei, erzeugt der Server eine Standardkonfiguration; fehlerhafte oder ungültige Konfigurationen deaktivieren das Kompostieren und werden im Server-Script-Log gemeldet. Änderungen an der Laufzeitdatei erfordern einen Serverneustart.
+Kompostierung und Verpackungsrecycling sind voneinander unabhängige Module mit separaten Profilkonfigurationen:
 
-Welche Rezeptmodule aktiv sind, wird über boolesche Schalter in `Composting.json` gesteuert. `Vanilla_rezepte: true` aktiviert die Vanilla-Zutatenliste aus `Source/Scripts/3_Game/DayZRecycling26/DZR26_VanillaRezept.c`, die im PBO enthalten ist. Bei `false` wird die Vanilla-Liste nicht aktiviert und ihre Lebensmittelklassen werden nicht validiert. Weitere Mod-Rezeptmodule können später mit eigenen Dateien und Schaltern ergänzt werden.
+- `$profile:DayZRecycling26/Composting.json` – Kompostierung, standardmäßig aktiviert.
+- `$profile:DayZRecycling26/PackagingRecycling.json` – Verpackungsrecycling, standardmäßig deaktiviert.
 
-```json
-{
-  "Enabled": true,
-  "Vanilla_rezepte": true
-}
-```
+Der Server legt beide Dateien beim ersten Start mit Standardwerten an. Ungültige Konfigurationen deaktivieren nur das betroffene Modul; Änderungen erfordern einen Serverneustart. Die `Vanilla_rezepte`- und `CookZ_rezepte`-Schalter wählen die jeweiligen Listen getrennt. `WearEnabled` schaltet den Verschleiß des betreffenden Moduls ein oder aus. Die Rezeptdateien sind in `Source/Scripts/3_Game/DayZRecycling26/Composting/` und `.../PackagingRecycling/` getrennt organisiert. Konfigurations- und Aktionsdaten werden getrennt an Clients synchronisiert.
 
-Wird dieser Schalter deaktiviert, gibt es in dieser Version kein aktives Rezeptmodul und die Kompostieraktion kann nicht ausgeführt werden.
+Die zentralen Standardwerte sind `Enabled: true`, `Vanilla_rezepte: true`, `CookZ_rezepte: false`, `WearEnabled: true` für Kompostierung sowie `Enabled: false`, `Vanilla_rezepte: true`, `CookZ_rezepte: true`, `WearEnabled: true` für Verpackungsrecycling. Kompostverschleiß verwendet `ShovelWearDry`, `FieldShovelWearDry`, `BarrelWearDry`, `PitchforkWearDry` und `PitchforkBarrelWearDry`; das Verpackungsmodul verwendet `CrowbarWear`, `BarrelWear`, `BroomWear` und `BroomBarrelWear`. Die Dauer der Besenaktion ist über `BroomActionDurationSeconds` einstellbar.
 
-Im geöffneten Vanilla-Ölfass kann der Spieler mit einer `Shovel` oder `FieldShovel` in der Hand die Aktion **Kompostieren** starten. Verarbeitet werden nur die konfigurierten Vanilla-Lebensmittel, wenn ihr tatsächlicher Food-Stage `ROTTEN` oder `BURNED` ist. Benötigt werden ein `Lard` mit mindestens 25 % Quantity sowie entweder ein `Guts` oder zwei `SmallGuts`; ein einzelner `Bone`-Stapel ist optional. Jedes nicht zugelassene Cargo-Item oder Attachment blockiert das Rezept.
+### Kompostierung
 
-Eine erfolgreiche Aktion verbraucht alle zugelassenen Lebensmittel und Zutaten, erzeugt `GardenLime` (bevorzugt am Boden, ersatzweise im Spielerinventar), verbraucht bei einem nassen Durchgang 50.000 ml Wasser und beschädigt Schaufel und Fass. Wird kein Ausgabe-Item erstellt, bleiben Zutaten, Wasser und Haltbarkeit unverändert.
+Im geöffneten Vanilla-Ölfass kann der Spieler mit einer `Shovel`, `FieldShovel` oder `Pitchfork` die Aktion **Kompostieren** starten. Die Mistgabel verursacht standardmäßig je 1 Punkt Werkzeug- und Fassverschleiß. Zulässig sind ausschließlich konfigurierte Lebensmittelklassen, deren tatsächlicher Vanilla-Food-Stage `ROTTEN` oder `BURNED` ist. Benötigt werden ein `Lard` mit mindestens 25 % Quantity sowie entweder ein `Guts` oder zwei `SmallGuts`; ein einzelner `Bone`-Stapel ist optional. Jedes nicht zugelassene Cargo-Item oder Attachment blockiert das Rezept. Ertrag, Wasserverbrauch, Zutaten und Verschleiß bleiben über `Composting.json` einstellbar.
 
-Die aktuelle Aktionsdauer ist fest auf 150 Sekunden trocken bzw. 75 Sekunden mit Wasser gesetzt. Ertrag, Füllschwelle, Zutatenklassen, Knochenabzug und Verschleiß lassen sich über die Serverkonfiguration einstellen.
+CookZ-Kompostrezepte sind vorsorglich standardmäßig aus. CookZ hat in dieser Version keinen verifizierten Rotten-/Burned-Food-Stage-Prädikator. Wird `CookZ_rezepte` eingeschaltet, schlägt die CookZ-Rezeptvalidierung fehl und die Kompostierung wird deaktiviert, statt CookZ-Lebensmittel anhand von Quantity oder `CanDecay` fälschlich als verdorben zu behandeln. Der Erweiterungspunkt für einen künftig verifizierten Stage-Adapter befindet sich in `Composting/DZR26_CookZRezepte.c`.
 
-Die Serverkonfiguration wird beim Verbinden an den Client übertragen, damit Aktionsanzeige und Wasser-Schwellenwert übereinstimmen. Nur Wasser aktiviert den nassen Durchgang; andere Flüssigkeiten werden nicht verbraucht und zählen als trocken. Wechselt der Nass-/Trockenmodus während der Aktion, wird sie abgebrochen. Der nasse Multiplayer-Ablauf und weitere Grenzfälle bleiben im Spiel zu testen.
+### Verpackungsrecycling
+
+Im geöffneten Ölfass kann der Spieler mit einem `Crowbar`, `Broom` oder `Broom_Birch` die Aktion **Verpackungen recyceln** starten. Das Verpackungsmodul setzt CookZ voraus und bleibt deaktiviert, wenn CookZ oder dessen leere Verpackungsklassen fehlen. Die Vanilla-Liste akzeptiert nur explizit aufgeführte geöffnete Dosen; jede Eingabe ergibt `CookZ_EmptyCan`. Bei aktivierter CookZ-Liste sind die verifizierten geöffneten CookZ-Boxen und -Dosen zugelassen und ergeben `CookZ_EmptyBox` bzw. `CookZ_EmptyCan`. Nicht geöffnete Verpackungen, beliebige andere Fässer oder unbekannte Cargo-Items sind ungültig. Auch leere geöffnete Verpackungen können zurückgegeben werden. Für alle Verpackungen zusammen muss sich Wasser (`LIQUID_WATER`) im Fass befinden: benötigt und verbraucht werden aufgerundet 10 % der Summe ihrer `GetQuantityMax()`-Werte. Broom und Broom_Birch verursachen standardmäßig je 1 Punkt Werkzeug- und Fassverschleiß und benötigen 180 Sekunden.
+
+Sind keine `Lard`-/Innereien-Zutaten vorhanden, entstehen nur die leeren Verpackungen. Wenn Zutaten im Fass liegen, ist ausschließlich `Lard` plus entweder ein `Guts` oder genau zwei `SmallGuts` gültig; unvollständige oder gemischte Kombinationen blockieren die Aktion. Bei gültiger Kombination werden die Zutaten verbraucht und zusätzlich `GardenLime` in Höhe von aufgerundet der Hälfte der Summe der aktuellen Verpackungs-Quantities erzeugt. Größere Erträge werden auf mehrere Garden-Lime-Items zu höchstens 5000 g je Item verteilt. Crowbar- und Fassverschleiß sind unabhängig konfigurierbar.
+
+Vor Verbrauch, Wasserabzug oder Verschleiß werden sämtliche Ausgaben angelegt. Schlägt eine Ausgabe fehl, werden bereits vorab angelegte Ausgaben entfernt und Zutaten, Wasser sowie Haltbarkeit bleiben unberührt.
 
 ## Geplante Erweiterungen
 
@@ -35,7 +50,7 @@ Die folgenden Funktionen sind Ideen für die weitere Entwicklung und noch nicht 
 
 ### CookZ-Rezeptkompatibilität
 
-Die Kompostierung soll um passende Lebensmittel und Zutaten aus **CookZ** erweitert werden. Die zusätzlichen Klassen sollen gezielt in ein eigenes Rezeptmodul aufgenommen werden, damit die CookZ-Kompatibilität unabhängig aktiviert und gepflegt werden kann.
+Die CookZ-Kompostliste bleibt bis zu einem verlässlichen Rotten-/Burned-Stage-Prädikator unbenutzbar. Das Verpackungsmodul setzt CookZ auch für Vanilla-Dosen voraus, da alle Dosen mit `CookZ_EmptyCan` zurückgegeben werden. Die explizit geöffneten CookZ-Eingabetypen ergeben `CookZ_EmptyCan` oder `CookZ_EmptyBox`; beim Start werden die benötigten CookZ-Klassen geprüft und das Verpackungsmodul verweigert die Aktivierung, wenn CookZ fehlt.
 
 ### Munitionsrecycling
 

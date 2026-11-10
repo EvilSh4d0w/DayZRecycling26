@@ -11,7 +11,8 @@ class CfgPatches
 			"DZ_Scripts",
 			"DZ_Gear_Containers",
 			"DZ_Gear_Food",
-			"DZ_Gear_Consumables"
+			"DZ_Gear_Consumables",
+			"DZ_Gear_Drinks"
 		};
 		author = "EvilSh4d0w";
 		name = "DayZ Recycling 26";
@@ -40,7 +41,8 @@ class CfgMods
 				value = "";
 				files[] =
 				{
-					"DayZRecycling26/scripts/3_game"
+					"DayZRecycling26/Scripts/3_Game/DayZRecycling26/Composting",
+					"DayZRecycling26/Scripts/3_Game/DayZRecycling26/PackagingRecycling"
 				};
 			};
 
@@ -49,7 +51,8 @@ class CfgMods
 				value = "";
 				files[] =
 				{
-					"DayZRecycling26/scripts/4_world"
+					"DayZRecycling26/Scripts/4_World/DayZRecycling26/Composting",
+					"DayZRecycling26/Scripts/4_World/DayZRecycling26/PackagingRecycling"
 				};
 			};
 
@@ -58,7 +61,7 @@ class CfgMods
 				value = "";
 				files[] =
 				{
-					"DayZRecycling26/scripts/5_mission"
+					"DayZRecycling26/Scripts/5_Mission/DayZRecycling26"
 				};
 			};
 		};

@@ -1,5 +1,6 @@
 param(
-	[string]$ToolsDirectory = "C:\Program Files (x86)\Steam\steamapps\common\DayZ Tools"
+	[string]$ToolsDirectory = "C:\Program Files (x86)\Steam\steamapps\common\DayZ Tools",
+	[string]$ReleaseDirectory = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -8,7 +9,9 @@ $sourceDirectory = Join-Path $PSScriptRoot "Source"
 $addonBuilder = Join-Path $ToolsDirectory "Bin\AddonBuilder\AddonBuilder.exe"
 $cfgConvert = Join-Path $ToolsDirectory "Bin\CfgConvert\CfgConvert.exe"
 $bankRev = Join-Path $ToolsDirectory "Bin\PboUtils\BankRev.exe"
-$releaseDirectory = Join-Path $PSScriptRoot "Release\@DayZRecycling26\Addons"
+if ([string]::IsNullOrWhiteSpace($ReleaseDirectory)) {
+	$ReleaseDirectory = Join-Path $PSScriptRoot "Release\@DayZRecycling26\Addons"
+}
 $buildRoot = Join-Path $env:TEMP ("DayZRecycling26-build-" + [guid]::NewGuid().ToString("N"))
 $stagingDirectory = Join-Path $buildRoot "DayZRecycling26"
 $outputDirectory = Join-Path $buildRoot "Addons"
@@ -52,8 +55,11 @@ try {
 	}
 
 	$scriptEntries = @($pboEntries | Where-Object { $_ -match "\.c$" })
-	if ($scriptEntries.Count -lt 4 -or -not ($pboEntries -match "config\.cpp")) {
-		throw "The generated PBO is missing config.cpp or one or more Enforce Script files."
+	if ($scriptEntries.Count -lt 12 -or -not ($pboEntries -match "config\.cpp")) {
+		throw "The generated PBO is missing config.cpp or one or more module Enforce Script files."
+	}
+	if (-not ($pboEntries -match "Composting") -or -not ($pboEntries -match "PackagingRecycling")) {
+		throw "The generated PBO is missing a composting or packaging-recycling module path."
 	}
 	if ($pboEntries -match "config\.bin") {
 		throw "The PBO must keep config.cpp as source; this DayZ build did not register CfgMods from config.bin."
@@ -62,8 +68,8 @@ try {
 		throw "The generated PBO is missing VERSIONS.json."
 	}
 
-	New-Item -ItemType Directory -Force -Path $releaseDirectory | Out-Null
-	$releasePbo = Join-Path $releaseDirectory "DayZRecycling26.pbo"
+	New-Item -ItemType Directory -Force -Path $ReleaseDirectory | Out-Null
+	$releasePbo = Join-Path $ReleaseDirectory "DayZRecycling26.pbo"
 	Copy-Item -LiteralPath $builtAddon -Destination $releasePbo -Force
 	Write-Output "Built and verified $releasePbo"
 }

@@ -1,3 +1,4 @@
+// Vanilla compost food allowlist. Food-stage eligibility is enforced by the world recipe.
 class DZR26_VanillaRezept
 {
 	static bool Load(array<string> foodClasses, out string errorMessage)

@@ -3,6 +3,8 @@ class DZR26_CompostSettings
 	int ConfigVersion = 1;
 	bool Enabled = true;
 	bool Vanilla_rezepte = true;
+	bool CookZ_rezepte = false;
+	bool WearEnabled = true;
 
 	string LardClass = "Lard";
 	string GutsClass = "Guts";
@@ -21,6 +23,8 @@ class DZR26_CompostSettings
 	float ShovelWearDry = 15;
 	float FieldShovelWearDry = 20;
 	float BarrelWearDry = 25;
+	float PitchforkWearDry = 1;
+	float PitchforkBarrelWearDry = 1;
 	float WetWearMultiplier = 0.5;
 
 	bool Validate(out string errorMessage)
@@ -67,7 +71,7 @@ class DZR26_CompostSettings
 			return false;
 		}
 
-		if (ShovelWearDry < 0 || FieldShovelWearDry < 0 || BarrelWearDry < 0 || WetWearMultiplier < 0 || WetWearMultiplier > 1)
+		if (!(ShovelWearDry >= 0) || !(FieldShovelWearDry >= 0) || !(BarrelWearDry >= 0) || !(PitchforkWearDry >= 0) || !(PitchforkBarrelWearDry >= 0) || ShovelWearDry > 100000 || FieldShovelWearDry > 100000 || BarrelWearDry > 100000 || PitchforkWearDry > 100000 || PitchforkBarrelWearDry > 100000 || !(WetWearMultiplier >= 0) || WetWearMultiplier > 1)
 		{
 			errorMessage = "Wear settings are outside their supported range.";
 			return false;
@@ -170,6 +174,14 @@ class DZR26_CompostConfig
 			if (!DZR26_VanillaRezept.Load(allowedFoodClasses, errorMessage) || !settings.ValidateFoodClasses(allowedFoodClasses, errorMessage))
 				return false;
 		}
+		if (settings.Enabled && settings.CookZ_rezepte)
+		{
+			ref array<string> cookZFoodClasses = new array<string>();
+			if (!DZR26_CookZRezepte.Load(cookZFoodClasses, errorMessage) || !settings.ValidateFoodClasses(cookZFoodClasses, errorMessage))
+				return false;
+			foreach (string cookZFoodClass : cookZFoodClasses)
+				allowedFoodClasses.Insert(cookZFoodClass);
+		}
 
 		s_Settings = settings;
 		s_AllowedFoodClasses = allowedFoodClasses;
@@ -240,7 +252,19 @@ class DZR26_CompostConfig
 
 			Print("[DayZRecycling26] Vanilla compost recipe loaded with " + s_AllowedFoodClasses.Count() + " food classes.");
 		}
-		else
+		if (s_Settings.CookZ_rezepte)
+		{
+			ref array<string> cookZFoodClasses = new array<string>();
+			if (!DZR26_CookZRezepte.Load(cookZFoodClasses, validationError) || !s_Settings.ValidateFoodClasses(cookZFoodClasses, validationError))
+			{
+				s_Settings.Enabled = false;
+				Print("[DayZRecycling26] ERROR: Composting disabled because the CookZ recipe is invalid: " + validationError);
+				return;
+			}
+			foreach (string cookZFoodClass : cookZFoodClasses)
+				s_AllowedFoodClasses.Insert(cookZFoodClass);
+		}
+		if (!s_Settings.Vanilla_rezepte && !s_Settings.CookZ_rezepte)
 		{
 			Print("[DayZRecycling26] No compost recipe modules are enabled; composting actions will not be available.");
 		}

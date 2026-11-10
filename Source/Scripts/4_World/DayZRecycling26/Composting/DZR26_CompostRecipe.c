@@ -1,3 +1,4 @@
+// Composting recipe validation and server-side completion.
 class DZR26_CompostPlan
 {
 	ref array<ItemBase> ItemsToConsume = new array<ItemBase>();
@@ -168,7 +169,7 @@ class DZR26_CompostRecipe
 			return false;
 
 		string itemType = item.GetType();
-		return itemType == "Shovel" || itemType == "FieldShovel";
+		return itemType == "Shovel" || itemType == "FieldShovel" || itemType == "Pitchfork";
 	}
 
 	static bool UsesWater(Barrel_ColorBase barrel)
@@ -219,11 +220,20 @@ class DZR26_CompostRecipe
 			barrel.SetQuantity(barrel.GetQuantity() - settings.WaterConsumedMl);
 
 		float toolWear = settings.ShovelWearDry;
+		float barrelWear = settings.BarrelWearDry;
 		if (tool.GetType() == "FieldShovel")
 			toolWear = settings.FieldShovelWearDry;
+		else if (tool.GetType() == "Pitchfork")
+		{
+			toolWear = settings.PitchforkWearDry;
+			barrelWear = settings.PitchforkBarrelWearDry;
+		}
 
-		tool.AddHealth("", "", -(toolWear * wearMultiplier));
-		barrel.AddHealth("", "", -(settings.BarrelWearDry * wearMultiplier));
+		if (settings.WearEnabled)
+		{
+			tool.AddHealth("", "", -(toolWear * wearMultiplier));
+			barrel.AddHealth("", "", -(barrelWear * wearMultiplier));
+		}
 		return true;
 	}
 }
