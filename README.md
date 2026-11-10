@@ -1,5 +1,7 @@
 # DayZ Recycling 26 – Mod-Ordnerstruktur
 
+Dies ist ein unabhängiges Community-Projekt und steht nicht in Verbindung mit Bohemia Interactive.
+
 Der öffentliche Modname lautet **DayZ Recycling 26**. Ordner-, Addon-, PBO- und Scriptpfad-Präfix ist `DayZRecycling26` (ohne Leerzeichen). Für mod-eigene Script-Bezeichner gilt die getrennte Namenskonvention `DZR26_`.
 
 ## Aktueller Stand
