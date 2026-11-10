@@ -9,7 +9,9 @@ class DZR26_CompostRecipe
 {
 	static ref DZR26_CompostPlan CreatePlan(Barrel_ColorBase barrel)
 	{
-		if (!DZR26_CompostConfig.IsOperational() || !barrel || !barrel.IsOpen())
+		if (!DZR26_CompostConfig.IsOperational())
+			return null;
+		if (!barrel || !barrel.IsOpen())
 			return null;
 
 		if (barrel.GetInventory().AttachmentCount() > 0)
@@ -19,8 +21,7 @@ class DZR26_CompostRecipe
 		if (!cargo)
 			return null;
 
-		vector cargoSize = barrel.ConfigGetVector("itemsCargoSize");
-		int cargoArea = cargoSize[0] * cargoSize[1];
+		int cargoArea = cargo.GetWidth() * cargo.GetHeight();
 		if (cargoArea <= 0)
 			return null;
 
@@ -84,7 +85,7 @@ class DZR26_CompostRecipe
 				continue;
 			}
 
-			if (settings.AllowedFoodClasses.Find(itemType) == -1)
+			if (!DZR26_CompostConfig.IsAllowedFoodClass(itemType))
 				return null;
 
 			Edible_Base food = Edible_Base.Cast(item);
@@ -137,10 +138,7 @@ class DZR26_CompostRecipe
 		if (guts)
 			plan.ItemsToConsume.Insert(guts);
 
-		float waterQuantity = barrel.GetQuantity();
-		plan.UsesWater = waterQuantity >= settings.WaterRequiredMl;
-		if (plan.UsesWater && waterQuantity < settings.WaterConsumedMl)
-			return null;
+		plan.UsesWater = UsesWater(barrel);
 
 		float baseYield;
 		if (plan.UsesWater)
@@ -173,6 +171,11 @@ class DZR26_CompostRecipe
 		return itemType == "Shovel" || itemType == "FieldShovel";
 	}
 
+	static bool UsesWater(Barrel_ColorBase barrel)
+	{
+		return barrel && barrel.GetLiquidType() == LIQUID_WATER && barrel.GetQuantity() >= DZR26_CompostConfig.GetSettings().WaterRequiredMl;
+	}
+
 	protected static int GetItemArea(ItemBase item)
 	{
 		vector itemSize = item.ConfigGetVector("itemSize");
@@ -195,7 +198,7 @@ class DZR26_CompostRecipe
 
 		if (!output)
 		{
-			player.MessageStatus("Kein Platz fuer den Garden Lime. Zutaten und Wasser wurden nicht verbraucht.");
+			player.MessageStatus("#STR_DZR26_NO_OUTPUT_SPACE");
 			Print("[DayZRecycling26] Composting stopped: output could not be created on the ground or in player inventory.");
 			return false;
 		}

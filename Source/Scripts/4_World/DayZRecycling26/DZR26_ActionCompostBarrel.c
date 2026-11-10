@@ -1,3 +1,8 @@
+class DZR26_CompostActionData : ActionData
+{
+	bool UsesWaterAtStart;
+}
+
 class DZR26_ActionCompostBarrelCB : ActionContinuousBaseCB
 {
 	override void CreateActionComponent()
@@ -7,7 +12,7 @@ class DZR26_ActionCompostBarrelCB : ActionContinuousBaseCB
 		if (m_ActionData && m_ActionData.m_Target)
 			barrel = Barrel_ColorBase.Cast(m_ActionData.m_Target.GetObject());
 
-		if (barrel && barrel.GetQuantity() >= DZR26_CompostConfig.GetSettings().WaterRequiredMl)
+		if (DZR26_CompostRecipe.UsesWater(barrel))
 			duration = 75;
 
 		m_ActionData.m_ActionComponent = new CAContinuousTime(duration);
@@ -23,13 +28,18 @@ class DZR26_ActionCompostBarrel : ActionContinuousBase
 		m_FullBody = true;
 		m_StanceMask = DayZPlayerConstants.STANCEMASK_ERECT | DayZPlayerConstants.STANCEMASK_CROUCH;
 		m_SpecialtyWeight = UASoftSkillsWeight.ROUGH_MEDIUM;
-		m_Text = "Kompostieren";
+		m_Text = "#STR_DZR26_ACTION_COMPOST";
 	}
 
 	override void CreateConditionComponents()
 	{
 		m_ConditionItem = new CCINonRuined();
 		m_ConditionTarget = new CCTObject(UAMaxDistances.DEFAULT);
+	}
+
+	override ActionData CreateActionData()
+	{
+		return new DZR26_CompostActionData();
 	}
 
 	override bool HasTarget()
@@ -39,17 +49,17 @@ class DZR26_ActionCompostBarrel : ActionContinuousBase
 
 	override bool ActionCondition(PlayerBase player, ActionTarget target, ItemBase item)
 	{
-		if (!super.ActionCondition(player, target, item) || !DZR26_CompostRecipe.IsValidTool(item))
+		if (!super.ActionCondition(player, target, item))
+			return false;
+
+		if (!DZR26_CompostRecipe.IsValidTool(item))
 			return false;
 
 		Barrel_ColorBase barrel = Barrel_ColorBase.Cast(target.GetObject());
 		if (!barrel || !barrel.IsOpen())
 			return false;
 
-		if (GetGame().IsServer())
-			return DZR26_CompostRecipe.CreatePlan(barrel) != null;
-
-		return true;
+		return DZR26_CompostRecipe.CreatePlan(barrel) != null;
 	}
 
 	override bool ActionConditionContinue(ActionData action_data)
@@ -61,10 +71,25 @@ class DZR26_ActionCompostBarrel : ActionContinuousBase
 		if (!barrel || !barrel.IsOpen())
 			return false;
 
+		DZR26_CompostPlan plan = DZR26_CompostRecipe.CreatePlan(barrel);
+		if (!plan)
+			return false;
+
 		if (GetGame().IsServer())
-			return DZR26_CompostRecipe.CreatePlan(barrel) != null;
+		{
+			DZR26_CompostActionData compostData = DZR26_CompostActionData.Cast(action_data);
+			return compostData && plan.UsesWater == compostData.UsesWaterAtStart;
+		}
 
 		return true;
+	}
+
+	override void OnStartServer(ActionData action_data)
+	{
+		super.OnStartServer(action_data);
+		DZR26_CompostActionData compostData = DZR26_CompostActionData.Cast(action_data);
+		if (compostData && action_data.m_Target)
+			compostData.UsesWaterAtStart = DZR26_CompostRecipe.UsesWater(Barrel_ColorBase.Cast(action_data.m_Target.GetObject()));
 	}
 
 	override void OnFinishProgressServer(ActionData action_data)
@@ -73,8 +98,14 @@ class DZR26_ActionCompostBarrel : ActionContinuousBase
 			return;
 
 		Barrel_ColorBase barrel = Barrel_ColorBase.Cast(action_data.m_Target.GetObject());
+		DZR26_CompostActionData compostData = DZR26_CompostActionData.Cast(action_data);
+		if (!compostData || DZR26_CompostRecipe.UsesWater(barrel) != compostData.UsesWaterAtStart)
+		{
+			action_data.m_Player.MessageStatus("#STR_DZR26_COMPOST_FAILED");
+			return;
+		}
 		if (!DZR26_CompostRecipe.Complete(action_data.m_Player, barrel, action_data.m_MainItem))
-			action_data.m_Player.MessageStatus("Kompostieren abgebrochen. Pruefe Fass, Zutaten und Platz fuer das Produkt.");
+			action_data.m_Player.MessageStatus("#STR_DZR26_COMPOST_FAILED");
 	}
 }
 
@@ -87,7 +118,16 @@ modded class ActionConstructor
 	}
 }
 
-modded class Barrel_ColorBase
+modded class Shovel
+{
+	override void SetActions()
+	{
+		super.SetActions();
+		AddAction(DZR26_ActionCompostBarrel);
+	}
+}
+
+modded class FieldShovel
 {
 	override void SetActions()
 	{

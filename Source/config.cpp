@@ -13,7 +13,7 @@ class CfgPatches
 			"DZ_Gear_Food",
 			"DZ_Gear_Consumables"
 		};
-		author = "Evilshadow";
+		author = "EvilSh4d0w";
 		name = "DayZ Recycling 26";
 		url = "https://github.com/EvilSh4d0w/DayZRecycling26";
 	};

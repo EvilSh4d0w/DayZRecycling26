@@ -2,6 +2,7 @@ class DZR26_CompostSettings
 {
 	int ConfigVersion = 1;
 	bool Enabled = true;
+	bool Vanilla_rezepte = true;
 
 	string LardClass = "Lard";
 	string GutsClass = "Guts";
@@ -21,63 +22,6 @@ class DZR26_CompostSettings
 	float FieldShovelWearDry = 20;
 	float BarrelWearDry = 25;
 	float WetWearMultiplier = 0.5;
-
-	ref array<string> AllowedFoodClasses = new array<string>();
-
-	void DZR26_CompostSettings()
-	{
-		AllowedFoodClasses.Insert("Apple");
-		AllowedFoodClasses.Insert("Plum");
-		AllowedFoodClasses.Insert("Pear");
-		AllowedFoodClasses.Insert("Banana");
-		AllowedFoodClasses.Insert("Orange");
-		AllowedFoodClasses.Insert("Tomato");
-		AllowedFoodClasses.Insert("GreenBellPepper");
-		AllowedFoodClasses.Insert("Zucchini");
-		AllowedFoodClasses.Insert("Pumpkin");
-		AllowedFoodClasses.Insert("SlicedPumpkin");
-		AllowedFoodClasses.Insert("Potato");
-		AllowedFoodClasses.Insert("Kiwi");
-		AllowedFoodClasses.Insert("SambucusBerry");
-		AllowedFoodClasses.Insert("CaninaBerry");
-		AllowedFoodClasses.Insert("HumanSteakMeat");
-		AllowedFoodClasses.Insert("GoatSteakMeat");
-		AllowedFoodClasses.Insert("MouflonSteakMeat");
-		AllowedFoodClasses.Insert("BoarSteakMeat");
-		AllowedFoodClasses.Insert("PigSteakMeat");
-		AllowedFoodClasses.Insert("DeerSteakMeat");
-		AllowedFoodClasses.Insert("ReindeerSteakMeat");
-		AllowedFoodClasses.Insert("WolfSteakMeat");
-		AllowedFoodClasses.Insert("BearSteakMeat");
-		AllowedFoodClasses.Insert("CowSteakMeat");
-		AllowedFoodClasses.Insert("SheepSteakMeat");
-		AllowedFoodClasses.Insert("FoxSteakMeat");
-		AllowedFoodClasses.Insert("ChickenBreastMeat");
-		AllowedFoodClasses.Insert("RabbitLegMeat");
-		AllowedFoodClasses.Insert("CarpFilletMeat");
-		AllowedFoodClasses.Insert("CatfishFilletMeat");
-		AllowedFoodClasses.Insert("MackerelFilletMeat");
-		AllowedFoodClasses.Insert("WalleyePollockFilletMeat");
-		AllowedFoodClasses.Insert("SteelheadTroutFilletMeat");
-		AllowedFoodClasses.Insert("RedCaviar");
-		AllowedFoodClasses.Insert("Bitterlings");
-		AllowedFoodClasses.Insert("Shrimp");
-		AllowedFoodClasses.Insert("Carp");
-		AllowedFoodClasses.Insert("Catfish");
-		AllowedFoodClasses.Insert("Sardines");
-		AllowedFoodClasses.Insert("Mackerel");
-		AllowedFoodClasses.Insert("WalleyePollock");
-		AllowedFoodClasses.Insert("SteelheadTrout");
-		AllowedFoodClasses.Insert("AgaricusMushroom");
-		AllowedFoodClasses.Insert("AmanitaMushroom");
-		AllowedFoodClasses.Insert("MacrolepiotaMushroom");
-		AllowedFoodClasses.Insert("LactariusMushroom");
-		AllowedFoodClasses.Insert("PsilocybeMushroom");
-		AllowedFoodClasses.Insert("AuriculariaMushroom");
-		AllowedFoodClasses.Insert("BoletusMushroom");
-		AllowedFoodClasses.Insert("PleurotusMushroom");
-		AllowedFoodClasses.Insert("CraterellusMushroom");
-	}
 
 	bool Validate(out string errorMessage)
 	{
@@ -129,18 +73,24 @@ class DZR26_CompostSettings
 			return false;
 		}
 
-		if (!AllowedFoodClasses || AllowedFoodClasses.Count() == 0)
+		errorMessage = "";
+		return true;
+	}
+
+	bool ValidateFoodClasses(array<string> foodClasses, out string errorMessage)
+	{
+		if (!foodClasses || foodClasses.Count() == 0)
 		{
-			errorMessage = "AllowedFoodClasses must contain at least one class.";
+			errorMessage = "An enabled compost recipe contains no food classes.";
 			return false;
 		}
 
 		array<string> seenClasses = new array<string>();
-		foreach (string foodClass : AllowedFoodClasses)
+		foreach (string foodClass : foodClasses)
 		{
 			if (!IsConfiguredClass(foodClass) || foodClass == LardClass || seenClasses.Find(foodClass) != -1)
 			{
-				errorMessage = "AllowedFoodClasses contains a missing, duplicate, or reserved ingredient class.";
+				errorMessage = "An enabled compost recipe contains a missing, duplicate, or reserved food class.";
 				return false;
 			}
 
@@ -160,7 +110,9 @@ class DZR26_CompostSettings
 class DZR26_CompostConfig
 {
 	static const string CONFIG_PATH = "$profile:DayZRecycling26\\Composting.json";
+	static const int SYNC_RPC = 193260101;
 	protected static ref DZR26_CompostSettings s_Settings;
+	protected static ref array<string> s_AllowedFoodClasses;
 	protected static bool s_Loaded;
 
 	static DZR26_CompostSettings GetSettings()
@@ -173,16 +125,64 @@ class DZR26_CompostConfig
 
 	static bool IsOperational()
 	{
-		if (GetGame().IsServer() && !s_Loaded)
+		if (!s_Loaded)
 			return false;
 
 		return GetSettings().Enabled;
+	}
+
+	static bool IsAllowedFoodClass(string itemClass)
+	{
+		return s_AllowedFoodClasses && s_AllowedFoodClasses.Find(itemClass) != -1;
+	}
+
+	static void ResetClient()
+	{
+		s_Loaded = false;
+		s_Settings = null;
+		s_AllowedFoodClasses = null;
+	}
+
+	static bool SerializeForClient(out string data, out string errorMessage)
+	{
+		if (!s_Loaded || !s_Settings)
+		{
+			errorMessage = "The server compost configuration has not been loaded.";
+			return false;
+		}
+
+		return JsonFileLoader<DZR26_CompostSettings>.MakeData(s_Settings, data, errorMessage, false);
+	}
+
+	static bool ApplyServerSettings(string data, out string errorMessage)
+	{
+		ResetClient();
+		DZR26_CompostSettings settings = new DZR26_CompostSettings();
+		if (!JsonFileLoader<DZR26_CompostSettings>.LoadData(data, settings, errorMessage))
+			return false;
+
+		if (settings.Enabled && !settings.Validate(errorMessage))
+			return false;
+
+		ref array<string> allowedFoodClasses = new array<string>();
+		if (settings.Enabled && settings.Vanilla_rezepte)
+		{
+			if (!DZR26_VanillaRezept.Load(allowedFoodClasses, errorMessage) || !settings.ValidateFoodClasses(allowedFoodClasses, errorMessage))
+				return false;
+		}
+
+		s_Settings = settings;
+		s_AllowedFoodClasses = allowedFoodClasses;
+		s_Loaded = true;
+		errorMessage = "";
+		return true;
 	}
 
 	static void Load()
 	{
 		s_Loaded = true;
 		s_Settings = new DZR26_CompostSettings();
+		s_AllowedFoodClasses = new array<string>();
 		MakeDirectory("$profile:DayZRecycling26");
 
 		if (!FileExist(CONFIG_PATH))
@@ -196,15 +196,16 @@ class DZR26_CompostConfig
 			}
 
 			Print("[DayZRecycling26] Created default compost configuration at " + CONFIG_PATH);
-			return;
 		}
-
-		string loadError;
-		if (!JsonFileLoader<DZR26_CompostSettings>.LoadFile(CONFIG_PATH, s_Settings, loadError))
+		else
 		{
-			s_Settings.Enabled = false;
-			Print("[DayZRecycling26] ERROR: Composting disabled because the configuration could not be loaded: " + loadError);
-			return;
+			string loadError;
+			if (!JsonFileLoader<DZR26_CompostSettings>.LoadFile(CONFIG_PATH, s_Settings, loadError))
+			{
+				s_Settings.Enabled = false;
+				Print("[DayZRecycling26] ERROR: Composting disabled because the configuration could not be loaded: " + loadError);
+				return;
+			}
 		}
 
 		string validationError;
@@ -213,6 +214,35 @@ class DZR26_CompostConfig
 			s_Settings.Enabled = false;
 			Print("[DayZRecycling26] ERROR: Composting disabled because the configuration is invalid: " + validationError);
 			return;
+		}
+
+		if (!s_Settings.Enabled)
+		{
+			Print("[DayZRecycling26] Composting is disabled by configuration.");
+			return;
+		}
+
+		if (s_Settings.Vanilla_rezepte)
+		{
+			if (!DZR26_VanillaRezept.Load(s_AllowedFoodClasses, validationError))
+			{
+				s_Settings.Enabled = false;
+				Print("[DayZRecycling26] ERROR: Composting disabled because the Vanilla recipe is invalid: " + validationError);
+				return;
+			}
+
+			if (!s_Settings.ValidateFoodClasses(s_AllowedFoodClasses, validationError))
+			{
+				s_Settings.Enabled = false;
+				Print("[DayZRecycling26] ERROR: Composting disabled because the Vanilla recipe is invalid: " + validationError);
+				return;
+			}
+
+			Print("[DayZRecycling26] Vanilla compost recipe loaded with " + s_AllowedFoodClasses.Count() + " food classes.");
+		}
+		else
+		{
+			Print("[DayZRecycling26] No compost recipe modules are enabled; composting actions will not be available.");
 		}
 
 		Print("[DayZRecycling26] Compost configuration loaded and validated.");
