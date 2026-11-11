@@ -2,7 +2,7 @@
   "mod": {
     "id": "DayZRecycling26",
     "name": "DayZ Recycling 26",
-    "version": "0.1.1-rc.1",
+    "version": "0.1.1-rc.2",
     "status": "prototype",
     "author": "EvilSh4d0w",
     "repository": "https://github.com/EvilSh4d0w/DayZRecycling26"
@@ -26,12 +26,12 @@
   "modules": [
     {
       "id": "composting",
-      "version": "0.1.1-rc.1",
+      "version": "0.1.1-rc.2",
       "status": "prototype",
       "components": [
         {
           "id": "barrel-composting",
-          "version": "0.1.1-rc.1",
+          "version": "0.1.1-rc.2",
           "status": "prototype"
         },
         {
@@ -40,6 +40,13 @@
           "status": "planned"
         }
       ],
+      "integrations": []
+    },
+    {
+      "id": "packaging-recycling",
+      "version": "0.1.0-rc.1",
+      "status": "prototype",
+      "components": [],
       "integrations": []
     },
     {
