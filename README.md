@@ -19,6 +19,8 @@ Zum aktuellen Teststand: Kompostierung und Verpackungsrecycling wurden im Spiel 
 
 Der Prototyp ist als PBO gebaut. Eine isolierte lokale DayZ-Serverinstanz (1.30.164.289) hat das PBO geladen und die Scriptmodule kompiliert. Ein trockener Kompostierungsdurchgang wurde auf einem dedizierten Server mit verbundenem Client im Spiel erfolgreich abgeschlossen.
 
+Für Version `0.1.1-rc.4` wurden zusätzlich serverseitige Rezeptprüfungen für Kompostierung und Verpackungsrecycling mit CookZ automatisiert ausgeführt. Diese prüfen die Rezeptpläne, ersetzen aber keine Spieleraktionen oder Messungen von Wasserverbrauch und Verschleiß.
+
 Weitere Spieltests ergaben:
 
 - **Kompostierung:** Schaufel, Feldschaufel und Mistgabel funktionieren. Bei einem getesteten Abbruch wurden keine Zutaten verbraucht. Wasserverbrauch und Schäden an Werkzeug und Fass wurden dabei nicht überprüft.

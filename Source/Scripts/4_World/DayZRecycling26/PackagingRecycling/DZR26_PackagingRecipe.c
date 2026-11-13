@@ -77,10 +77,14 @@ class DZR26_PackagingRecipe
 
 		if (plan.ItemsToConsume.Count() == 0 || !(totalMaximumQuantity > 0))
 			return null;
-		bool hasLardAndGuts = lardItems.Count() > 0 && gutsItems.Count() > 0;
-		bool hasTwoSmallGuts = smallGuts.Count() >= 2;
+		bool hasIngredients = lardItems.Count() > 0 || gutsItems.Count() > 0 || smallGuts.Count() > 0;
+		bool hasLardAndGuts = lardItems.Count() == 1 && gutsItems.Count() == 1 && smallGuts.Count() == 0;
+		bool hasLardAndSmallGuts = lardItems.Count() == 1 && gutsItems.Count() == 0 && smallGuts.Count() == 2;
 
-		if (hasLardAndGuts || hasTwoSmallGuts)
+		if (hasIngredients && !hasLardAndGuts && !hasLardAndSmallGuts)
+			return null;
+
+		if (hasIngredients)
 		{
 			if (!(totalCurrentQuantity > 0))
 				return null;
@@ -91,9 +95,9 @@ class DZR26_PackagingRecipe
 
 			plan.LimeOutputGrams = limeOutput;
 			plan.HasLime = true;
+			plan.ItemsToConsume.Insert(lardItems[0]);
 			if (hasLardAndGuts)
 			{
-				plan.ItemsToConsume.Insert(lardItems[0]);
 				plan.ItemsToConsume.Insert(gutsItems[0]);
 			}
 			else
