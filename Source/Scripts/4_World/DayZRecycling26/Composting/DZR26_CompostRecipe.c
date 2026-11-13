@@ -4,7 +4,7 @@ class DZR26_CompostPlan
 	ref array<ItemBase> ItemsToConsume = new array<ItemBase>();
 	int OutputQuantity;
 	bool UsesWater;
-}
+};
 
 class DZR26_CompostRecipe
 {
@@ -132,7 +132,7 @@ class DZR26_CompostRecipe
 			return null;
 
 		int foodCargoArea = cargoArea - recipeArea;
-		if (foodArea * 100 < foodCargoArea * settings.MinimumFoodCargoPercent)
+		if (foodArea * 200 < foodCargoArea * settings.MinimumFoodCargoPercent)
 			return null;
 
 		plan.ItemsToConsume.Insert(lard);
@@ -156,7 +156,8 @@ class DZR26_CompostRecipe
 		baseYield *= (100 - bonePenalty) / 100.0;
 
 		float foodQuantityFactor = totalFoodQuantity / totalFoodMaximum;
-		plan.OutputQuantity = Math.Ceil(baseYield * foodQuantityFactor);
+		float foodFillFactor = Math.Min(1.0, foodArea * 100.0 / (foodCargoArea * settings.MinimumFoodCargoPercent));
+		plan.OutputQuantity = Math.Ceil(baseYield * foodQuantityFactor * foodFillFactor);
 		if (plan.OutputQuantity <= 0 || plan.OutputQuantity > settings.WetBaseYieldGrams)
 			return null;
 
@@ -236,4 +237,4 @@ class DZR26_CompostRecipe
 		}
 		return true;
 	}
-}
+};

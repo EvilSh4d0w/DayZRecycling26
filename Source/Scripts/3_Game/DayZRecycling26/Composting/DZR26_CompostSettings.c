@@ -14,6 +14,7 @@ class DZR26_CompostSettings
 
 	int BoneStackMaximum = 10;
 	int BonePenaltyPercentPerMissing = 1;
+	// Food cargo percentage for full yield; composting starts at half this target.
 	int MinimumFoodCargoPercent = 95;
 	float MinimumLardRatio = 0.25;
 	int WaterRequiredMl = 50000;
