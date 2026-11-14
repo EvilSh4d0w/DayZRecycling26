@@ -42,7 +42,10 @@ class CfgMods
 				files[] =
 				{
 					"DayZRecycling26/Scripts/3_Game/DayZRecycling26/Composting",
-					"DayZRecycling26/Scripts/3_Game/DayZRecycling26/PackagingRecycling"
+					"DayZRecycling26/Scripts/3_Game/DayZRecycling26/PackagingRecycling",
+					// DE: Konfigurations- und REST-Datenklassen des Discord-Moduls.
+					// EN: Discord module configuration and REST payload classes.
+					"DayZRecycling26/Scripts/3_Game/DayZRecycling26/DZ_p2p_DC_com"
 				};
 			};
 
@@ -52,7 +55,10 @@ class CfgMods
 				files[] =
 				{
 					"DayZRecycling26/Scripts/4_World/DayZRecycling26/Composting",
-					"DayZRecycling26/Scripts/4_World/DayZRecycling26/PackagingRecycling"
+					"DayZRecycling26/Scripts/4_World/DayZRecycling26/PackagingRecycling",
+					// DE: Serverpruefung, PlayerBase-RPC und Webhook-Versand.
+					// EN: Server validation, PlayerBase RPC handling, and webhook delivery.
+					"DayZRecycling26/Scripts/4_World/DayZRecycling26/DZ_p2p_DC_com"
 				};
 			};
 

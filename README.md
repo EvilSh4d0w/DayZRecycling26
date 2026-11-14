@@ -30,14 +30,30 @@ Noch offen sind insbesondere Tests mit Vanilla-Dosen und mit Fett und Innereien 
 
 ## Module, Konfiguration und Rezepte
 
-Kompostierung und Verpackungsrecycling sind voneinander unabhängige Module mit separaten Profilkonfigurationen:
+Kompostierung, Verpackungsrecycling und die Discord-Chatweiterleitung sind voneinander unabhängige Module mit separaten Profilkonfigurationen:
 
 - `$profile:DayZRecycling26/Composting.json` – Kompostierung, standardmäßig aktiviert.
 - `$profile:DayZRecycling26/PackagingRecycling.json` – Verpackungsrecycling, standardmäßig deaktiviert.
+- `$profile:DZ_p2p_DC_com/DiscordChat.json` – Discord-Chatweiterleitung, standardmäßig deaktiviert.
 
-Der Server legt beide Dateien beim ersten Start mit Standardwerten an. In den serverseitig erzeugten Dateien können die Schalter als `1` (ein) und `0` (aus) dargestellt werden. Ungültige Konfigurationen deaktivieren nur das betroffene Modul; Änderungen erfordern einen Serverneustart. Die `Vanilla_rezepte`- und `CookZ_rezepte`-Schalter wählen die jeweiligen Listen getrennt. `WearEnabled` schaltet den Verschleiß des betreffenden Moduls ein oder aus. Die Rezeptdateien sind in `Source/Scripts/3_Game/DayZRecycling26/Composting/` und `.../PackagingRecycling/` getrennt organisiert. Konfigurations- und Aktionsdaten werden getrennt an Clients synchronisiert.
+Der Server legt alle drei Konfigurationsdateien beim ersten Start mit Standardwerten an. In den serverseitig erzeugten Dateien können die Schalter als `1` (ein) und `0` (aus) dargestellt werden. Ungültige Konfigurationen deaktivieren nur das betroffene Modul; Änderungen erfordern einen Serverneustart. Die `Vanilla_rezepte`- und `CookZ_rezepte`-Schalter wählen die jeweiligen Listen getrennt. `WearEnabled` schaltet den Verschleiß des betreffenden Moduls ein oder aus. Die Rezeptdateien sind in `Source/Scripts/3_Game/DayZRecycling26/Composting/` und `.../PackagingRecycling/` getrennt organisiert. Konfigurations- und Aktionsdaten werden getrennt an Clients synchronisiert; die Discord-Webhook-URL bleibt serverseitig.
 
 Die zentralen Standardwerte sind `Enabled: true`, `Vanilla_rezepte: true`, `CookZ_rezepte: false`, `WearEnabled: true` für Kompostierung sowie `Enabled: false`, `Vanilla_rezepte: true`, `CookZ_rezepte: true`, `WearEnabled: true` für Verpackungsrecycling. Kompostverschleiß verwendet `ShovelWearDry`, `FieldShovelWearDry`, `BarrelWearDry`, `PitchforkWearDry` und `PitchforkBarrelWearDry`; das Verpackungsmodul verwendet `CrowbarWear`, `BarrelWear`, `BroomWear` und `BroomBarrelWear`. Die Dauer der Besenaktion ist über `BroomActionDurationSeconds` einstellbar.
+
+### Discord-Chatweiterleitung (`DZ_p2p_DC_com`)
+
+Das optionale Modul leitet Chatnachrichten mit dem konfigurierten Präfix (standardmäßig `#p2p`) an den Discord-Kanal des eingetragenen Webhooks weiter. Die Nachricht bleibt im DayZ-Chat sichtbar; an Discord wird der Präfix nicht mitgesendet. Die Webhook-URL wird ausschließlich in der serverseitigen Profilkonfiguration gespeichert und niemals an Clients synchronisiert. Die Weiterleitung ist standardmäßig deaktiviert. Trage die Webhook-URL erst auf dem Server ein, aktiviere `Enabled` und starte den Server neu. Der Server prüft Absender, Präfix und Nachrichtenlänge und begrenzt die Weiterleitungsrate.
+
+Die JSON-Datei bleibt absichtlich frei von Kommentaren, damit sie gültig bleibt. Ihre Felder:
+
+| Feld | Standard | Erklärung |
+|---|---|---|
+| `ConfigVersion` | `1` | **DE:** Versionsnummer des Konfigurationsformats. **EN:** Configuration schema version. |
+| `Enabled` | `false` | **DE:** Aktiviert die Weiterleitung; erforderlich ist außerdem eine gültige Webhook-URL. **EN:** Enables forwarding; a valid webhook URL is also required. |
+| `Prefix` | `#p2p` | **DE:** Nachrichten müssen damit beginnen; der Präfix wird in Discord entfernt. **EN:** Messages must start with this prefix; it is stripped before posting to Discord. |
+| `WebhookUrl` | leer / empty | **DE:** Vollständige Discord-Incoming-Webhook-URL ohne Query-Parameter oder abschließenden Schrägstrich. Geheim halten und nur in der Server-Profilkonfiguration eintragen. **EN:** Full Discord incoming webhook URL without query parameters or a trailing slash. Keep it secret and set it only in the server profile configuration. |
+
+Der Präfixvergleich erfolgt am Nachrichtenanfang; Leerzeichen vor dem Präfix werden nicht ignoriert. **EN:** The prefix is matched at the start of the message; leading spaces are not ignored. Pro Spieler wird höchstens eine Nachricht pro Sekunde weitergeleitet. Discord-Erwähnungen in Chattext werden nicht ausgelöst. **EN:** At most one message per player per second is forwarded, and Discord mentions in chat text are suppressed.
 
 ### Kompostierung
 
