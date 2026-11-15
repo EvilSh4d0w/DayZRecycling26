@@ -1,62 +1,87 @@
-class DZR26_CompostSettings
+class DZR26_CompostSettingsV1
 {
 	int ConfigVersion = 1;
+	float BarrelWearDry = 25;
+	float WetWearMultiplier = 0.5;
+
+	bool ValidateWear(out string errorMessage)
+	{
+		if (ConfigVersion != 1 || !(BarrelWearDry >= 0) || BarrelWearDry > 100000 || !(WetWearMultiplier >= 0) || WetWearMultiplier > 1)
+		{
+			errorMessage = "Legacy wear settings are outside their supported range.";
+			return false;
+		}
+
+		errorMessage = "";
+		return true;
+	}
+}
+
+class DZR26_CompostSettings
+{
+	static const string LARD_CLASS = "Lard";
+	static const string GUTS_CLASS = "Guts";
+	static const string SMALL_GUTS_CLASS = "SmallGuts";
+	static const string BONE_CLASS = "Bone";
+	static const string OUTPUT_CLASS = "GardenLime";
+	static const int BONE_STACK_MAXIMUM = 10;
+	static const int BONE_PENALTY_PERCENT_PER_MISSING = 1;
+	static const int MINIMUM_FOOD_CARGO_PERCENT = 95;
+	static const float MINIMUM_LARD_RATIO = 0.25;
+
+	int ConfigVersion = 4;
 	bool Enabled = true;
 	bool Vanilla_rezepte = true;
 	bool CookZ_rezepte = false;
 	bool WearEnabled = true;
 
-	string LardClass = "Lard";
-	string GutsClass = "Guts";
-	string SmallGutsClass = "SmallGuts";
-	string BoneClass = "Bone";
-	string OutputClass = "GardenLime";
-
-	int BoneStackMaximum = 10;
-	int BonePenaltyPercentPerMissing = 1;
-	// Food cargo percentage for full yield; composting starts at half this target.
-	int MinimumFoodCargoPercent = 95;
-	float MinimumLardRatio = 0.25;
 	int WaterRequiredMl = 50000;
 	int WaterConsumedMl = 50000;
 	int WetBaseYieldGrams = 5000;
 	int DryBaseYieldGrams = 3750;
+	// Wear values are absolute HP points.
 	float ShovelWearDry = 15;
+	float ShovelWearWet = 7.5;
 	float FieldShovelWearDry = 20;
-	float BarrelWearDry = 25;
+	float FieldShovelWearWet = 10;
 	float PitchforkWearDry = 1;
+	float PitchforkWearWet = 0.5;
+	float ShovelBarrelWearDry = 25;
+	float ShovelBarrelWearWet = 12.5;
+	float FieldShovelBarrelWearDry = 25;
+	float FieldShovelBarrelWearWet = 12.5;
 	float PitchforkBarrelWearDry = 1;
-	float WetWearMultiplier = 0.5;
+	float PitchforkBarrelWearWet = 0.5;
 
 	bool Validate(out string errorMessage)
 	{
-		if (ConfigVersion != 1)
+		if (ConfigVersion != 4)
 		{
-			errorMessage = "Unsupported ConfigVersion; expected 1.";
+			errorMessage = "Unsupported ConfigVersion; expected 4.";
 			return false;
 		}
 
-		if (!IsConfiguredClass(LardClass) || !IsConfiguredClass(GutsClass) || !IsConfiguredClass(SmallGutsClass) || !IsConfiguredClass(BoneClass) || !IsConfiguredClass(OutputClass))
+		if (!IsConfiguredClass(LARD_CLASS) || !IsConfiguredClass(GUTS_CLASS) || !IsConfiguredClass(SMALL_GUTS_CLASS) || !IsConfiguredClass(BONE_CLASS) || !IsConfiguredClass(OUTPUT_CLASS))
 		{
-			errorMessage = "A configured ingredient or output class does not exist in CfgVehicles.";
+			errorMessage = "A hardcoded compost ingredient or output class does not exist in CfgVehicles.";
 			return false;
 		}
 
-		if (BoneStackMaximum < 1 || BonePenaltyPercentPerMissing < 0 || BonePenaltyPercentPerMissing > 10)
+		if (BONE_STACK_MAXIMUM < 1 || BONE_PENALTY_PERCENT_PER_MISSING < 0 || BONE_PENALTY_PERCENT_PER_MISSING > 10)
 		{
-			errorMessage = "BoneStackMaximum or BonePenaltyPercentPerMissing is outside its supported range.";
+			errorMessage = "Hardcoded bone stack or penalty values are outside their supported range.";
 			return false;
 		}
 
-		if (MinimumFoodCargoPercent < 1 || MinimumFoodCargoPercent > 100)
+		if (MINIMUM_FOOD_CARGO_PERCENT < 1 || MINIMUM_FOOD_CARGO_PERCENT > 100)
 		{
-			errorMessage = "MinimumFoodCargoPercent must be between 1 and 100.";
+			errorMessage = "Hardcoded minimum food cargo percent is outside its supported range.";
 			return false;
 		}
 
-		if (MinimumLardRatio <= 0 || MinimumLardRatio > 1)
+		if (MINIMUM_LARD_RATIO <= 0 || MINIMUM_LARD_RATIO > 1)
 		{
-			errorMessage = "MinimumLardRatio must be greater than 0 and no greater than 1.";
+			errorMessage = "Hardcoded minimum lard ratio is outside its supported range.";
 			return false;
 		}
 
@@ -72,9 +97,9 @@ class DZR26_CompostSettings
 			return false;
 		}
 
-		if (!(ShovelWearDry >= 0) || !(FieldShovelWearDry >= 0) || !(BarrelWearDry >= 0) || !(PitchforkWearDry >= 0) || !(PitchforkBarrelWearDry >= 0) || ShovelWearDry > 100000 || FieldShovelWearDry > 100000 || BarrelWearDry > 100000 || PitchforkWearDry > 100000 || PitchforkBarrelWearDry > 100000 || !(WetWearMultiplier >= 0) || WetWearMultiplier > 1)
+		if (!(ShovelWearDry >= 0) || !(ShovelWearWet >= 0) || !(FieldShovelWearDry >= 0) || !(FieldShovelWearWet >= 0) || !(PitchforkWearDry >= 0) || !(PitchforkWearWet >= 0) || !(ShovelBarrelWearDry >= 0) || !(ShovelBarrelWearWet >= 0) || !(FieldShovelBarrelWearDry >= 0) || !(FieldShovelBarrelWearWet >= 0) || !(PitchforkBarrelWearDry >= 0) || !(PitchforkBarrelWearWet >= 0) || ShovelWearDry > 100000 || ShovelWearWet > 100000 || FieldShovelWearDry > 100000 || FieldShovelWearWet > 100000 || PitchforkWearDry > 100000 || PitchforkWearWet > 100000 || ShovelBarrelWearDry > 100000 || ShovelBarrelWearWet > 100000 || FieldShovelBarrelWearDry > 100000 || FieldShovelBarrelWearWet > 100000 || PitchforkBarrelWearDry > 100000 || PitchforkBarrelWearWet > 100000)
 		{
-			errorMessage = "Wear settings are outside their supported range.";
+			errorMessage = "Wear settings must be between 0 and 100000 HP.";
 			return false;
 		}
 
@@ -93,7 +118,7 @@ class DZR26_CompostSettings
 		array<string> seenClasses = new array<string>();
 		foreach (string foodClass : foodClasses)
 		{
-			if (!IsConfiguredClass(foodClass) || foodClass == LardClass || seenClasses.Find(foodClass) != -1)
+			if (!IsConfiguredClass(foodClass) || foodClass == LARD_CLASS || seenClasses.Find(foodClass) != -1)
 			{
 				errorMessage = "An enabled compost recipe contains a missing, duplicate, or reserved food class.";
 				return false;
@@ -166,6 +191,17 @@ class DZR26_CompostConfig
 		if (!JsonFileLoader<DZR26_CompostSettings>.LoadData(data, settings, errorMessage))
 			return false;
 
+		if (settings.ConfigVersion == 1)
+		{
+			DZR26_CompostSettingsV1 legacySettings = new DZR26_CompostSettingsV1();
+			if (!JsonFileLoader<DZR26_CompostSettingsV1>.LoadData(data, legacySettings, errorMessage) || !MigrateLegacyWear(settings, legacySettings, errorMessage))
+				return false;
+		}
+		else if (settings.ConfigVersion == 2 || settings.ConfigVersion == 3)
+		{
+			settings.ConfigVersion = 4;
+		}
+
 		if (settings.Enabled && !settings.Validate(errorMessage))
 			return false;
 
@@ -196,6 +232,7 @@ class DZR26_CompostConfig
 		s_Loaded = true;
 		s_Settings = new DZR26_CompostSettings();
 		s_AllowedFoodClasses = new array<string>();
+		bool migratedConfig = false;
 		MakeDirectory("$profile:DayZRecycling26");
 
 		if (!FileExist(CONFIG_PATH))
@@ -219,6 +256,29 @@ class DZR26_CompostConfig
 				Print("[DayZRecycling26] ERROR: Composting disabled because the configuration could not be loaded: " + loadError);
 				return;
 			}
+
+			if (s_Settings.ConfigVersion == 1)
+			{
+				DZR26_CompostSettingsV1 legacySettings = new DZR26_CompostSettingsV1();
+				if (!JsonFileLoader<DZR26_CompostSettingsV1>.LoadFile(CONFIG_PATH, legacySettings, loadError) || !MigrateLegacyWear(s_Settings, legacySettings, loadError))
+				{
+					s_Settings.Enabled = false;
+					Print("[DayZRecycling26] ERROR: Composting disabled because the old compost configuration could not be migrated: " + loadError);
+					return;
+				}
+
+				migratedConfig = true;
+			}
+			else if (s_Settings.ConfigVersion == 2)
+			{
+				s_Settings.ConfigVersion = 3;
+				migratedConfig = true;
+			}
+			else if (s_Settings.ConfigVersion == 3)
+			{
+				s_Settings.ConfigVersion = 4;
+				migratedConfig = true;
+			}
 		}
 
 		string validationError;
@@ -227,6 +287,15 @@ class DZR26_CompostConfig
 			s_Settings.Enabled = false;
 			Print("[DayZRecycling26] ERROR: Composting disabled because the configuration is invalid: " + validationError);
 			return;
+		}
+
+		if (migratedConfig)
+		{
+			string saveError;
+			if (!JsonFileLoader<DZR26_CompostSettings>.SaveFile(CONFIG_PATH, s_Settings, saveError))
+				Print("[DayZRecycling26] ERROR: Compost settings were migrated in memory but the updated configuration could not be saved: " + saveError);
+			else
+				Print("[DayZRecycling26] Migrated compost configuration to version 4; recipe parameters are now hardcoded.");
 		}
 
 		if (!s_Settings.Enabled)
@@ -271,5 +340,25 @@ class DZR26_CompostConfig
 		}
 
 		Print("[DayZRecycling26] Compost configuration loaded and validated.");
+	}
+
+	protected static bool MigrateLegacyWear(DZR26_CompostSettings settings, DZR26_CompostSettingsV1 legacySettings, out string errorMessage)
+	{
+		if (!settings || !legacySettings || !legacySettings.ValidateWear(errorMessage))
+			return false;
+
+		float multiplier = legacySettings.WetWearMultiplier;
+		settings.ShovelWearWet = settings.ShovelWearDry * multiplier;
+		settings.FieldShovelWearWet = settings.FieldShovelWearDry * multiplier;
+		settings.PitchforkWearWet = settings.PitchforkWearDry * multiplier;
+
+		settings.ShovelBarrelWearDry = legacySettings.BarrelWearDry;
+		settings.ShovelBarrelWearWet = legacySettings.BarrelWearDry * multiplier;
+		settings.FieldShovelBarrelWearDry = legacySettings.BarrelWearDry;
+		settings.FieldShovelBarrelWearWet = legacySettings.BarrelWearDry * multiplier;
+		settings.PitchforkBarrelWearWet = settings.PitchforkBarrelWearDry * multiplier;
+		settings.ConfigVersion = 4;
+		errorMessage = "";
+		return true;
 	}
 }

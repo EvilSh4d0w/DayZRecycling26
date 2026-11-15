@@ -8,11 +8,11 @@ class DZR26_CompostPlan
 
 class DZR26_CompostRecipe
 {
-	static ref DZR26_CompostPlan CreatePlan(Barrel_ColorBase barrel)
+	static ref DZR26_CompostPlan CreatePlan(Barrel_ColorBase barrel, ItemBase tool)
 	{
 		if (!DZR26_CompostConfig.IsOperational())
 			return null;
-		if (!barrel || !barrel.IsOpen())
+		if (!barrel || !barrel.IsOpen() || !IsValidTool(tool))
 			return null;
 
 		if (barrel.GetInventory().AttachmentCount() > 0)
@@ -45,7 +45,7 @@ class DZR26_CompostRecipe
 				return null;
 
 			string itemType = item.GetType();
-			if (itemType == settings.LardClass)
+			if (itemType == DZR26_CompostSettings.LARD_CLASS)
 			{
 				if (lard)
 					return null;
@@ -55,7 +55,7 @@ class DZR26_CompostRecipe
 				continue;
 			}
 
-			if (itemType == settings.GutsClass)
+			if (itemType == DZR26_CompostSettings.GUTS_CLASS)
 			{
 				if (guts)
 					return null;
@@ -65,7 +65,7 @@ class DZR26_CompostRecipe
 				continue;
 			}
 
-			if (itemType == settings.SmallGutsClass)
+			if (itemType == DZR26_CompostSettings.SMALL_GUTS_CLASS)
 			{
 				smallGutsCount++;
 				if (smallGutsCount > 2)
@@ -76,7 +76,7 @@ class DZR26_CompostRecipe
 				continue;
 			}
 
-			if (itemType == settings.BoneClass)
+			if (itemType == DZR26_CompostSettings.BONE_CLASS)
 			{
 				if (bones)
 					return null;
@@ -116,13 +116,13 @@ class DZR26_CompostRecipe
 		if (!lard || (!guts && smallGutsCount != 2) || (guts && smallGutsCount != 0) || foods.Count() == 0)
 			return null;
 
-		if (lard.GetQuantityMax() <= 0 || lard.GetQuantity() < lard.GetQuantityMax() * settings.MinimumLardRatio)
+		if (lard.GetQuantityMax() <= 0 || lard.GetQuantity() < lard.GetQuantityMax() * DZR26_CompostSettings.MINIMUM_LARD_RATIO)
 			return null;
 
 		if (bones)
 		{
 			float boneQuantity = bones.GetQuantity();
-			if (boneQuantity < 0 || boneQuantity > settings.BoneStackMaximum || boneQuantity != Math.Round(boneQuantity))
+			if (boneQuantity < 0 || boneQuantity > DZR26_CompostSettings.BONE_STACK_MAXIMUM || boneQuantity != Math.Round(boneQuantity))
 				return null;
 
 			plan.ItemsToConsume.Insert(bones);
@@ -132,7 +132,7 @@ class DZR26_CompostRecipe
 			return null;
 
 		int foodCargoArea = cargoArea - recipeArea;
-		if (foodArea * 200 < foodCargoArea * settings.MinimumFoodCargoPercent)
+		if (foodArea * 200 < foodCargoArea * DZR26_CompostSettings.MINIMUM_FOOD_CARGO_PERCENT)
 			return null;
 
 		plan.ItemsToConsume.Insert(lard);
@@ -151,13 +151,19 @@ class DZR26_CompostRecipe
 		if (bones)
 			boneCount = Math.Round(bones.GetQuantity());
 
-		int missingBones = Math.Max(0, settings.BoneStackMaximum - boneCount);
-		int bonePenalty = Math.Min(100, missingBones * settings.BonePenaltyPercentPerMissing);
+		int missingBones = Math.Max(0, DZR26_CompostSettings.BONE_STACK_MAXIMUM - boneCount);
+		int bonePenalty = Math.Min(100, missingBones * DZR26_CompostSettings.BONE_PENALTY_PERCENT_PER_MISSING);
 		baseYield *= (100 - bonePenalty) / 100.0;
 
 		float foodQuantityFactor = totalFoodQuantity / totalFoodMaximum;
-		float foodFillFactor = Math.Min(1.0, foodArea * 100.0 / (foodCargoArea * settings.MinimumFoodCargoPercent));
-		plan.OutputQuantity = Math.Ceil(baseYield * foodQuantityFactor * foodFillFactor);
+		float foodFillFactor = Math.Min(1.0, foodArea * 100.0 / (foodCargoArea * DZR26_CompostSettings.MINIMUM_FOOD_CARGO_PERCENT));
+		float toolYieldFactor = 1.0;
+		if (tool.GetType() == "Shovel")
+			toolYieldFactor = 0.95;
+		else if (tool.GetType() == "FieldShovel")
+			toolYieldFactor = 0.90;
+
+		plan.OutputQuantity = Math.Ceil(baseYield * foodQuantityFactor * foodFillFactor * toolYieldFactor);
 		if (plan.OutputQuantity <= 0 || plan.OutputQuantity > settings.WetBaseYieldGrams)
 			return null;
 
@@ -189,14 +195,53 @@ class DZR26_CompostRecipe
 		if (!GetGame().IsServer() || !player || !barrel || !IsValidTool(tool) || player.GetItemInHands() != tool)
 			return false;
 
-		DZR26_CompostPlan plan = CreatePlan(barrel);
+		DZR26_CompostPlan plan = CreatePlan(barrel, tool);
 		if (!plan)
 			return false;
 
 		DZR26_CompostSettings settings = DZR26_CompostConfig.GetSettings();
-		ItemBase output = ItemBase.Cast(GetGame().CreateObjectEx(settings.OutputClass, barrel.GetPosition(), ECE_PLACE_ON_SURFACE));
+		float toolWear;
+		float barrelWear;
+		string toolType = tool.GetType();
+		if (toolType == "Shovel")
+		{
+			toolWear = settings.ShovelWearDry;
+			barrelWear = settings.ShovelBarrelWearDry;
+			if (plan.UsesWater)
+			{
+				toolWear = settings.ShovelWearWet;
+				barrelWear = settings.ShovelBarrelWearWet;
+			}
+		}
+		else if (toolType == "FieldShovel")
+		{
+			toolWear = settings.FieldShovelWearDry;
+			barrelWear = settings.FieldShovelBarrelWearDry;
+			if (plan.UsesWater)
+			{
+				toolWear = settings.FieldShovelWearWet;
+				barrelWear = settings.FieldShovelBarrelWearWet;
+			}
+		}
+		else if (toolType == "Pitchfork")
+		{
+			toolWear = settings.PitchforkWearDry;
+			barrelWear = settings.PitchforkBarrelWearDry;
+			if (plan.UsesWater)
+			{
+				toolWear = settings.PitchforkWearWet;
+				barrelWear = settings.PitchforkBarrelWearWet;
+			}
+		}
+		else
+		{
+			return false;
+		}
+
+		// Spawn output at player position instead of barrel position
+		ItemBase output = ItemBase.Cast(GetGame().CreateObjectEx(DZR26_CompostSettings.OUTPUT_CLASS, player.GetPosition(), ECE_PLACE_ON_SURFACE));
 		if (!output)
-			output = ItemBase.Cast(player.GetInventory().CreateInInventory(settings.OutputClass));
+			output = ItemBase.Cast(player.GetInventory().CreateInInventory(DZR26_CompostSettings.OUTPUT_CLASS));
 
 		if (!output)
 		{
@@ -213,27 +258,13 @@ class DZR26_CompostRecipe
 				itemToConsume.Delete();
 		}
 
-		float wearMultiplier = 1;
-		if (plan.UsesWater)
-			wearMultiplier = settings.WetWearMultiplier;
-
 		if (plan.UsesWater)
 			barrel.SetQuantity(barrel.GetQuantity() - settings.WaterConsumedMl);
 
-		float toolWear = settings.ShovelWearDry;
-		float barrelWear = settings.BarrelWearDry;
-		if (tool.GetType() == "FieldShovel")
-			toolWear = settings.FieldShovelWearDry;
-		else if (tool.GetType() == "Pitchfork")
-		{
-			toolWear = settings.PitchforkWearDry;
-			barrelWear = settings.PitchforkBarrelWearDry;
-		}
-
 		if (settings.WearEnabled)
 		{
-			tool.AddHealth("", "", -(toolWear * wearMultiplier));
-			barrel.AddHealth("", "", -(barrelWear * wearMultiplier));
+			tool.AddHealth("", "", -toolWear);
+			barrel.AddHealth("", "", -barrelWear);
 		}
 		return true;
 	}

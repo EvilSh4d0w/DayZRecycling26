@@ -9,12 +9,26 @@ class DZR26_ActionCompostBarrelCB : ActionContinuousBaseCB
 	override void CreateActionComponent()
 	{
 		float duration = 150;
+		ItemBase tool;
 		Barrel_ColorBase barrel;
-		if (m_ActionData && m_ActionData.m_Target)
-			barrel = Barrel_ColorBase.Cast(m_ActionData.m_Target.GetObject());
+		if (m_ActionData)
+		{
+			tool = m_ActionData.m_MainItem;
+			if (m_ActionData.m_Target)
+				barrel = Barrel_ColorBase.Cast(m_ActionData.m_Target.GetObject());
+		}
 
-		if (DZR26_CompostRecipe.UsesWater(barrel))
-			duration = 75;
+		bool usesWater = DZR26_CompostRecipe.UsesWater(barrel);
+		if (tool)
+		{
+			string toolType = tool.GetType();
+			if (toolType == "Shovel")
+				duration = usesWater ? 120 : 150;
+			else if (toolType == "FieldShovel")
+				duration = usesWater ? 180 : 210;
+			else if (toolType == "Pitchfork")
+				duration = usesWater ? 60 : 90;
+		}
 
 		m_ActionData.m_ActionComponent = new CAContinuousTime(duration);
 	}
@@ -60,7 +74,7 @@ class DZR26_ActionCompostBarrel : ActionContinuousBase
 		if (!barrel || !barrel.IsOpen())
 			return false;
 
-		return DZR26_CompostRecipe.CreatePlan(barrel) != null;
+		return DZR26_CompostRecipe.CreatePlan(barrel, item) != null;
 	}
 
 	override bool ActionConditionContinue(ActionData action_data)
@@ -72,7 +86,7 @@ class DZR26_ActionCompostBarrel : ActionContinuousBase
 		if (!barrel || !barrel.IsOpen())
 			return false;
 
-		DZR26_CompostPlan plan = DZR26_CompostRecipe.CreatePlan(barrel);
+		DZR26_CompostPlan plan = DZR26_CompostRecipe.CreatePlan(barrel, action_data.m_MainItem);
 		if (!plan)
 			return false;
 

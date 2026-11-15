@@ -34,32 +34,72 @@ Kompostierung, Verpackungsrecycling und die Discord-Chatweiterleitung sind vonei
 
 - `$profile:DayZRecycling26/Composting.json` – Kompostierung, standardmäßig aktiviert.
 - `$profile:DayZRecycling26/PackagingRecycling.json` – Verpackungsrecycling, standardmäßig deaktiviert.
-- `$profile:DZ_p2p_DC_com/DiscordChat.json` – Discord-Chatweiterleitung, standardmäßig deaktiviert.
+- `$profile:DZ_IgC_DC_spy/DiscordChat.json` – Discord-Chatweiterleitung (In-Game-Chat), standardmäßig deaktiviert.
 
-Der Server legt alle drei Konfigurationsdateien beim ersten Start mit Standardwerten an. In den serverseitig erzeugten Dateien können die Schalter als `1` (ein) und `0` (aus) dargestellt werden. Ungültige Konfigurationen deaktivieren nur das betroffene Modul; Änderungen erfordern einen Serverneustart. Die `Vanilla_rezepte`- und `CookZ_rezepte`-Schalter wählen die jeweiligen Listen getrennt. `WearEnabled` schaltet den Verschleiß des betreffenden Moduls ein oder aus. Die Rezeptdateien sind in `Source/Scripts/3_Game/DayZRecycling26/Composting/` und `.../PackagingRecycling/` getrennt organisiert. Konfigurations- und Aktionsdaten werden getrennt an Clients synchronisiert; die Discord-Webhook-URL bleibt serverseitig.
+Der Server legt alle drei Konfigurationsdateien beim ersten Start mit Standardwerten an. In den serverseitig erzeugten Dateien können die Schalter als `1` (ein) und `0` (aus) dargestellt werden. Ungültige Konfigurationen deaktivieren nur das betroffene Modul; Änderungen erfordern einen Serverneustart. Die `Vanilla_rezepte`- und `CookZ_rezepte`-Schalter wählen die jeweiligen Listen getrennt. `WearEnabled` schaltet den Verschleiß des betreffenden Moduls ein oder aus. Die Rezeptdateien sind in `Source/Scripts/3_Game/DayZRecycling26/Composting/` und `.../PackagingRecycling/` getrennt organisiert. Konfigurations- und Aktionsdaten werden getrennt an Clients synchronisiert; alle Discord-Webhook-URLs bleiben ausschließlich serverseitig.
 
-Die zentralen Standardwerte sind `Enabled: true`, `Vanilla_rezepte: true`, `CookZ_rezepte: false`, `WearEnabled: true` für Kompostierung sowie `Enabled: false`, `Vanilla_rezepte: true`, `CookZ_rezepte: true`, `WearEnabled: true` für Verpackungsrecycling. Kompostverschleiß verwendet `ShovelWearDry`, `FieldShovelWearDry`, `BarrelWearDry`, `PitchforkWearDry` und `PitchforkBarrelWearDry`; das Verpackungsmodul verwendet `CrowbarWear`, `BarrelWear`, `BroomWear` und `BroomBarrelWear`. Die Dauer der Besenaktion ist über `BroomActionDurationSeconds` einstellbar.
+Die zentralen Standardwerte sind `ConfigVersion: 4`, `Enabled: true`, `Vanilla_rezepte: true`, `CookZ_rezepte: false` und `WearEnabled: true` für Kompostierung sowie `Enabled: false`, `Vanilla_rezepte: true`, `CookZ_rezepte: true`, `WearEnabled: true` für Verpackungsrecycling. Die Kompostierung migriert vorhandene Konfigurationen der Versionen 1, 2 und 3 beim Serverstart automatisch auf Version 4. Zutaten-, Ausgabeklassen und Rezeptparameter des Komposters sind im Script festgelegt. Alle Werkzeug- und Fassverschleißwerte sind separate trockene/nasse HP-Schadenspunkte in `Composting.json`; das Verpackungsmodul verwendet `CrowbarWear`, `BarrelWear`, `BroomWear` und `BroomBarrelWear`. Die Dauer der Besenaktion ist über `BroomActionDurationSeconds` einstellbar.
 
-### Discord-Chatweiterleitung (`DZ_p2p_DC_com`)
+### Discord-Chatweiterleitung (`DZ_IgC_DC_spy`)
 
-Das optionale Modul leitet Chatnachrichten mit dem konfigurierten Präfix (standardmäßig `#p2p`) an den Discord-Kanal des eingetragenen Webhooks weiter. Die Nachricht bleibt im DayZ-Chat sichtbar; an Discord wird der Präfix nicht mitgesendet. Die Webhook-URL wird ausschließlich in der serverseitigen Profilkonfiguration gespeichert und niemals an Clients synchronisiert. Die Weiterleitung ist standardmäßig deaktiviert. Trage die Webhook-URL erst auf dem Server ein, aktiviere `Enabled` und starte den Server neu. Der Server prüft Absender, Präfix und Nachrichtenlänge und begrenzt die Weiterleitungsrate.
+Das optionale Modul leitet Chatnachrichten an bis zu drei unabhängige Discord-Kanäle weiter. Jeder Kanal hat seinen eigenen Webhook und kann separat aktiviert werden:
 
-Die JSON-Datei bleibt absichtlich frei von Kommentaren, damit sie gültig bleibt. Ihre Felder:
+1. **Player To Player** (`*p2p`): Nachrichten mit dem Präfix `*p2p`, bestimmt für Spieler-zu-Spieler-Kommunikation.
+2. **Admin Call** (`*AC`): Nachrichten mit dem Präfix `*AC`, für Administrator-Anrufe und wichtige Ankündigungen.
+3. **Catchall**: Alle restlichen Nachrichten ohne Präfix-Filterung, die nicht in die ersten beiden Kategorien fallen.
+
+Jeder Kanal wird in der Konfiguration separat aktiviert und deaktiviert. Die Webhooks sind geheim und werden ausschließlich serverseitig gespeichert, nicht an Clients synchronisiert. Nachrichten bleiben im DayZ-Chat sichtbar; die Präfixe werden vor dem Versand an Discord entfernt. Der Server prüft Absender, Präfix und Nachrichtenlänge und begrenzt die Weiterleitungsrate.
+
+Die Discord-JSON-Datei bleibt absichtlich frei von Kommentaren, damit sie gültig bleibt. Ihre Struktur:
 
 | Feld | Standard | Erklärung |
 |---|---|---|
-| `ConfigVersion` | `1` | **DE:** Versionsnummer des Konfigurationsformats. **EN:** Configuration schema version. |
-| `Enabled` | `false` | **DE:** Aktiviert die Weiterleitung; erforderlich ist außerdem eine gültige Webhook-URL. **EN:** Enables forwarding; a valid webhook URL is also required. |
-| `Prefix` | `#p2p` | **DE:** Nachrichten müssen damit beginnen; der Präfix wird in Discord entfernt. **EN:** Messages must start with this prefix; it is stripped before posting to Discord. |
-| `WebhookUrl` | leer / empty | **DE:** Vollständige Discord-Incoming-Webhook-URL ohne Query-Parameter oder abschließenden Schrägstrich. Geheim halten und nur in der Server-Profilkonfiguration eintragen. **EN:** Full Discord incoming webhook URL without query parameters or a trailing slash. Keep it secret and set it only in the server profile configuration. |
+| `ConfigVersion` | `1` | Versionsnummer des Konfigurationsformats. |
+| `PlayerToPlayer.Enabled` | `false` | Aktiviert den Player-to-Player-Kanal; erforderlich ist eine gültige `PlayerToPlayer.WebhookUrl`. |
+| `PlayerToPlayer.Prefix` | `*p2p` | Nachrichten müssen damit beginnen; der Präfix wird entfernt, bevor sie zu Discord gesendet werden. |
+| `PlayerToPlayer.WebhookUrl` | leer | Discord-Incoming-Webhook-URL für Player-to-Player-Chat. Geheim halten. |
+| `AdminCall.Enabled` | `false` | Aktiviert den Admin-Call-Kanal; erforderlich ist eine gültige `AdminCall.WebhookUrl`. |
+| `AdminCall.Prefix` | `*AC` | Nachrichten müssen damit beginnen; der Präfix wird entfernt. |
+| `AdminCall.WebhookUrl` | leer | Discord-Incoming-Webhook-URL für Admin-Calls. Geheim halten. |
+| `Catchall.Enabled` | `false` | Aktiviert den Catchall-Kanal für alle nicht präfix-gefilterten Nachrichten; erforderlich ist eine gültige `Catchall.WebhookUrl`. |
+| `Catchall.Prefix` | (leer) | Wird nicht verwendet; Catchall akzeptiert alle Nachrichten. |
+| `Catchall.WebhookUrl` | leer | Discord-Incoming-Webhook-URL für Catchall-Chat. Geheim halten. |
 
-Der Präfixvergleich erfolgt am Nachrichtenanfang; Leerzeichen vor dem Präfix werden nicht ignoriert. **EN:** The prefix is matched at the start of the message; leading spaces are not ignored. Pro Spieler wird höchstens eine Nachricht pro Sekunde weitergeleitet. Discord-Erwähnungen in Chattext werden nicht ausgelöst. **EN:** At most one message per player per second is forwarded, and Discord mentions in chat text are suppressed.
+Der Präfixvergleich erfolgt am Nachrichtenanfang; Leerzeichen vor dem Präfix werden nicht ignoriert. Pro Spieler wird höchstens eine Nachricht pro Sekunde weitergeleitet. Discord-Erwähnungen in Chattext werden nicht ausgelöst.
 
 ### Kompostierung
 
-Im geöffneten Vanilla-Ölfass kann der Spieler mit einer `Shovel`, `FieldShovel` oder `Pitchfork` die Aktion **Kompostieren** starten. Die Mistgabel verursacht standardmäßig je 1 Punkt Werkzeug- und Fassverschleiß. Zulässig sind ausschließlich konfigurierte Lebensmittelklassen, deren tatsächlicher Vanilla-Food-Stage `ROTTEN` oder `BURNED` ist. Benötigt werden ein `Lard` mit mindestens 25 % Quantity sowie entweder ein `Guts` oder zwei `SmallGuts`; ein einzelner `Bone`-Stapel ist optional. Jedes nicht zugelassene Cargo-Item oder Attachment blockiert das Rezept. Ertrag, Wasserverbrauch, Zutaten und Verschleiß bleiben über `Composting.json` einstellbar.
+Im geöffneten Vanilla-Ölfass kann der Spieler mit einer `Shovel`, `FieldShovel` oder `Pitchfork` die Aktion **Kompostieren** starten. Zulässig sind ausschließlich konfigurierte Lebensmittelklassen, deren tatsächlicher Vanilla-Food-Stage `ROTTEN` oder `BURNED` ist. Benötigt werden ein `Lard` mit mindestens 25 % Quantity sowie entweder ein `Guts` oder zwei `SmallGuts`; ein einzelner `Bone`-Stapel ist optional. Jedes nicht zugelassene Cargo-Item oder Attachment blockiert das Rezept. Ertrag, Wasserverbrauch, Zutaten und Verschleiß bleiben über `Composting.json` einstellbar.
 
-Nach Abzug der Rezeptzutaten und vorhandener Knochen gilt `MinimumFoodCargoPercent` (standardmäßig 95 %) als Ziel für den vollen Flächenertrag. Die Aktion ist ab der Hälfte dieses Ziels möglich, also standardmäßig ab 47,5 % der verbleibenden Cargo-Fläche. Der Flächenfaktor steigt bis zum Ziel linear und bleibt darüber bei 100 %. Der bisherige Faktor aus der Summe der aktuellen Lebensmittel-Quantities geteilt durch die Summe ihrer Maximal-Quantities und der Knochenabzug wirken weiterhin zusätzlich; nass und trocken behalten ihre jeweiligen Basis-Erträge. Die neue Füllstandsberechnung muss noch im Spiel getestet werden.
+`Composting.json` wird als striktes JSON geladen und darf keine Inline-Kommentare enthalten. Die Erläuterungen zu den Feldern stehen deshalb hier:
+
+| Feld | Standard | Erklärung |
+|---|---:|---|
+| `ConfigVersion` | `4` | Version des JSON-Schemas. Vorhandene Version-1-, Version-2- und Version-3-Konfigurationen werden beim Serverstart automatisch migriert. |
+| `Enabled` | `true` | Aktiviert oder deaktiviert die Kompostierung. |
+| `Vanilla_rezepte` | `true` | Aktiviert die Vanilla-Lebensmittel-Allowlist. |
+| `CookZ_rezepte` | `false` | Schaltet die optionale CookZ-Liste ein. Sie ist derzeit nicht nutzbar, weil der Rotten-/Burned-Status nicht verlässlich geprüft werden kann. |
+| `WearEnabled` | `true` | Schaltet Werkzeug- und Fassverschleiß gemeinsam ein oder aus. |
+| `WaterRequiredMl` | `50000` | Wassermenge, ab der ein Durchgang als nass gilt. |
+| `WaterConsumedMl` | `50000` | Wassermenge, die bei einem erfolgreichen nassen Durchgang verbraucht wird. Sie darf `WaterRequiredMl` nicht überschreiten. |
+| `WetBaseYieldGrams` | `5000` | Basis-Ertrag nass in Gramm, vor Knochen-, Mengen-, Flächen- und Werkzeugfaktoren. |
+| `DryBaseYieldGrams` | `3750` | Basis-Ertrag trocken in Gramm, vor Knochen-, Mengen-, Flächen- und Werkzeugfaktoren. |
+
+Die folgenden Klassen und Parameter sind fest im Script hinterlegt und nicht über JSON änderbar:
+- **Klassen:** `Lard`, `Guts`, `SmallGuts`, `Bone` und `GardenLime`.
+- **Parameter:** Knochenstapel-Maximum (10), Strafprozente pro fehlendem Knochen (1 %), Zielfüllung der Cargo-Fläche (95 %), Mindestfüllstand des Fetts (25 %).
+
+Verschleißwerte sind absolute HP-Schadenspunkte, keine Prozentsätze. Werkzeug und Fass haben je Werkzeug eigene trockene und nasse Werte:
+
+| Werkzeug | Werkzeug trocken/nass (JSON-Felder; Standard-HP) | Fass trocken/nass (JSON-Felder; Standard-HP) |
+|---|---|---|
+| Schaufel | `ShovelWearDry` / `ShovelWearWet` (15 / 7,5) | `ShovelBarrelWearDry` / `ShovelBarrelWearWet` (25 / 12,5) |
+| Feldschaufel | `FieldShovelWearDry` / `FieldShovelWearWet` (20 / 10) | `FieldShovelBarrelWearDry` / `FieldShovelBarrelWearWet` (25 / 12,5) |
+| Mistgabel | `PitchforkWearDry` / `PitchforkWearWet` (1 / 0,5) | `PitchforkBarrelWearDry` / `PitchforkBarrelWearWet` (1 / 0,5) |
+
+`WearEnabled` schaltet den gesamten Werkzeug- und Fassverschleiß ein oder aus. Jede Zahl kann unabhängig auf einen Wert zwischen 0 und 100000 HP gesetzt werden.
+
+Nach Abzug der Rezeptzutaten und vorhandener Knochen gilt das hardcodierte Ziel von 95 % als Zielfüllung der verfügbaren Cargo-Fläche für den vollen Flächenertrag. Die Aktion ist ab der Hälfte dieses Ziels möglich, also standardmäßig ab 47,5 % der verbleibenden Cargo-Fläche. Der Flächenfaktor steigt bis zum Ziel linear und bleibt darüber bei 100 %. Der bisherige Faktor aus der Summe der aktuellen Lebensmittel-Quantities geteilt durch die Summe ihrer Maximal-Quantities und der Knochenabzug wirken weiterhin zusätzlich; nass und trocken behalten ihre jeweiligen Basis-Erträge. Die neue Füllstandsberechnung muss noch im Spiel getestet werden.
 
 CookZ-Kompostrezepte sind vorsorglich standardmäßig aus. CookZ hat in dieser Version keinen verifizierten Rotten-/Burned-Food-Stage-Prädikator. Wird `CookZ_rezepte` eingeschaltet, schlägt die CookZ-Rezeptvalidierung fehl und die Kompostierung wird deaktiviert, statt CookZ-Lebensmittel anhand von Quantity oder `CanDecay` fälschlich als verdorben zu behandeln. Der Erweiterungspunkt für einen künftig verifizierten Stage-Adapter befindet sich in `Composting/DZR26_CookZRezepte.c`.
 
