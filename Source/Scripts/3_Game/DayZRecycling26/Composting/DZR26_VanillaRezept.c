@@ -27,6 +27,8 @@ class DZR26_VanillaRezept
 		foodClasses.Insert("HumanSteakMeat");
 		foodClasses.Insert("GoatSteakMeat");
 		foodClasses.Insert("MouflonSteakMeat");
+		foodClasses.Insert("DogSteakMeat");
+		foodClasses.Insert("LizardMeat");
 		foodClasses.Insert("BoarSteakMeat");
 		foodClasses.Insert("PigSteakMeat");
 		foodClasses.Insert("DeerSteakMeat");
