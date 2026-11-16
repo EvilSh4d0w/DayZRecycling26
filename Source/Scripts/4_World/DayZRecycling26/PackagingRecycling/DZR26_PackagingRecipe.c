@@ -107,7 +107,8 @@ class DZR26_PackagingRecipe
 			}
 		}
 
-		plan.WaterRequiredMl = Math.Ceil(totalMaximumQuantity * 0.1);
+		// Water consumption is 100% of the total quantity of opened cans and boxes used
+		plan.WaterRequiredMl = totalMaximumQuantity;
 		if (!(plan.WaterRequiredMl > 0) || barrel.GetLiquidType() != LIQUID_WATER || !(barrel.GetQuantity() >= plan.WaterRequiredMl))
 			return null;
 
