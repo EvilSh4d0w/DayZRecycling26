@@ -88,3 +88,12 @@ modded class Broom
 		AddAction(DZR26_ActionPackagingRecycle);
 	}
 }
+
+modded class Broom_Birch
+{
+	override void SetActions()
+	{
+		super.SetActions();
+		AddAction(DZR26_ActionPackagingRecycle);
+	}
+}

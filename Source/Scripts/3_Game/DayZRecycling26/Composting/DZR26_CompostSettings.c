@@ -40,18 +40,18 @@ class DZR26_CompostSettings
 	int WetBaseYieldGrams = 5000;
 	int DryBaseYieldGrams = 3750;
 	// Wear values are absolute HP points.
-	float ShovelWearDry = 15;
-	float ShovelWearWet = 7.5;
-	float FieldShovelWearDry = 20;
-	float FieldShovelWearWet = 10;
-	float PitchforkWearDry = 1;
-	float PitchforkWearWet = 0.5;
+	float ShovelWearDry = 20;
+	float ShovelWearWet = 10;
+	float FieldShovelWearDry = 30;
+	float FieldShovelWearWet = 15;
+	float PitchforkWearDry = 5;
+	float PitchforkWearWet = 2;
 	float ShovelBarrelWearDry = 25;
-	float ShovelBarrelWearWet = 12.5;
+	float ShovelBarrelWearWet = 12;
 	float FieldShovelBarrelWearDry = 25;
-	float FieldShovelBarrelWearWet = 12.5;
-	float PitchforkBarrelWearDry = 1;
-	float PitchforkBarrelWearWet = 0.5;
+	float FieldShovelBarrelWearWet = 12;
+	float PitchforkBarrelWearDry = 5;
+	float PitchforkBarrelWearWet = 2;
 
 	bool Validate(out string errorMessage)
 	{
