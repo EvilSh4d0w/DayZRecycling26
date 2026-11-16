@@ -132,10 +132,19 @@ class DZR26_PackagingRecipe
 
 	static float GetActionDuration(ItemBase tool)
 	{
-		if (tool && (tool.GetType() == "Broom" || tool.GetType() == "Broom_Birch"))
-			return DZR26_PackagingConfig.GetSettings().BroomActionDurationSeconds;
-
-		return 90;
+		// Action duration per tool (hardcoded in seconds)
+		if (!tool)
+			return 90; // Crowbar default
+		
+		string toolType = tool.GetType();
+		if (toolType == "Crowbar")
+			return 90;
+		else if (toolType == "Broom")
+			return 180;
+		else if (toolType == "Broom_Birch")
+			return 180;
+		
+		return 90; // Fallback
 	}
 
 	static bool Complete(PlayerBase player, Barrel_ColorBase barrel, ItemBase tool)

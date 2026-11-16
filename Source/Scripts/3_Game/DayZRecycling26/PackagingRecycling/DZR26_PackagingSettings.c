@@ -18,7 +18,6 @@ class DZR26_PackagingSettings
 	float BroomBarrelWear = 1;
 	float BroomBirchWear = 1;
 	float BroomBirchBarrelWear = 1;
-	int BroomActionDurationSeconds = 180;
 
 	bool Validate(out string errorMessage)
 	{
@@ -41,10 +40,9 @@ class DZR26_PackagingSettings
 		}
 
 		if (!(CrowbarWear >= 0) || !(CrowbarBarrelWear >= 0) || !(BroomWear >= 0) || !(BroomBarrelWear >= 0) || !(BroomBirchWear >= 0) || !(BroomBirchBarrelWear >= 0) || 
-			CrowbarWear > 100000 || CrowbarBarrelWear > 100000 || BroomWear > 100000 || BroomBarrelWear > 100000 || BroomBirchWear > 100000 || BroomBirchBarrelWear > 100000 || 
-			BroomActionDurationSeconds < 1 || BroomActionDurationSeconds > 3600)
+			CrowbarWear > 100000 || CrowbarBarrelWear > 100000 || BroomWear > 100000 || BroomBarrelWear > 100000 || BroomBirchWear > 100000 || BroomBirchBarrelWear > 100000)
 		{
-			errorMessage = "Packaging recycling wear or action duration settings are outside their supported range.";
+			errorMessage = "Packaging recycling wear settings are outside their supported range.";
 			return false;
 		}
 
