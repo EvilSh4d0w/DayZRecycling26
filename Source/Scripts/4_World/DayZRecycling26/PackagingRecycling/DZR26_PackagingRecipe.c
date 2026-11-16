@@ -186,11 +186,17 @@ class DZR26_PackagingRecipe
 		if (settings.WearEnabled)
 		{
 			float toolWear = settings.CrowbarWear;
-			float barrelWear = settings.BarrelWear;
-			if (tool.GetType() == "Broom" || tool.GetType() == "Broom_Birch")
+			float barrelWear = settings.CrowbarBarrelWear;
+			string toolType = tool.GetType();
+			if (toolType == "Broom")
 			{
 				toolWear = settings.BroomWear;
 				barrelWear = settings.BroomBarrelWear;
+			}
+			else if (toolType == "Broom_Birch")
+			{
+				toolWear = settings.BroomBirchWear;
+				barrelWear = settings.BroomBirchBarrelWear;
 			}
 
 			tool.AddHealth("", "", -toolWear);
