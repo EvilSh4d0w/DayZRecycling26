@@ -38,7 +38,7 @@ Kompostierung, Verpackungsrecycling und die Discord-Chatweiterleitung sind vonei
 
 Der Server legt alle drei Konfigurationsdateien beim ersten Start mit Standardwerten an. In den serverseitig erzeugten Dateien können die Schalter als `1` (ein) und `0` (aus) dargestellt werden. Ungültige Konfigurationen deaktivieren nur das betroffene Modul; Änderungen erfordern einen Serverneustart. Die `Vanilla_rezepte`- und `CookZ_rezepte`-Schalter wählen die jeweiligen Listen getrennt. `WearEnabled` schaltet den Verschleiß des betreffenden Moduls ein oder aus. Die Rezeptdateien sind in `Source/Scripts/3_Game/DayZRecycling26/Composting/` und `.../PackagingRecycling/` getrennt organisiert. Konfigurations- und Aktionsdaten werden getrennt an Clients synchronisiert; alle Discord-Webhook-URLs bleiben ausschließlich serverseitig.
 
-Die zentralen Standardwerte sind `ConfigVersion: 4`, `Enabled: true`, `Vanilla_rezepte: true`, `CookZ_rezepte: false` und `WearEnabled: true` für Kompostierung sowie `Enabled: false`, `Vanilla_rezepte: true`, `CookZ_rezepte: true`, `WearEnabled: true` für Verpackungsrecycling. Die Kompostierung migriert vorhandene Konfigurationen der Versionen 1, 2 und 3 beim Serverstart automatisch auf Version 4. Zutaten-, Ausgabeklassen und Rezeptparameter des Komposters sind im Script festgelegt. Alle Werkzeug- und Fassverschleißwerte sind separate trockene/nasse HP-Schadenspunkte in `Composting.json`; das Verpackungsmodul nutzt werkzeugspezifische Verschleißwerte (`CrowbarWear`, `CrowbarBarrelWear`, `BroomWear`, `BroomBarrelWear`, `BroomBirchWear`, `BroomBirchBarrelWear`). Die Action-Durchführungszeiten sind pro Werkzeug hardcodiert (Crowbar: 90s, Broom/Broom_Birch: 180s).
+Die zentralen Standardwerte sind `ConfigVersion: 4`, `Enabled: true`, `Vanilla_rezepte: true`, `CookZ_rezepte: false` und `WearEnabled: true` für Kompostierung sowie `Enabled: false`, `Vanilla_rezepte: true`, `CookZ_rezepte: true`, `WearEnabled: true` für Verpackungsrecycling. Die Kompostierung migriert vorhandene Konfigurationen der Versionen 1, 2 und 3 beim Serverstart automatisch auf Version 4. Zutaten-, Ausgabeklassen, Rezeptparameter und Basis-Erträge des Komposters sind im Script festgelegt. Alle Werkzeug- und Fassverschleißwerte sind separate trockene/nasse HP-Schadenspunkte in `Composting.json`; das Verpackungsmodul nutzt werkzeugspezifische Verschleißwerte (`CrowbarWear`, `CrowbarBarrelWear`, `BroomWear`, `BroomBarrelWear`, `BroomBirchWear`, `BroomBirchBarrelWear`). Die Action-Durchführungszeiten sind pro Werkzeug hardcodiert (Crowbar: 90s, Broom/Broom_Birch: 180s).
 
 ### Discord-Chatweiterleitung (`DZ_IgC_DC_spy`)
 
@@ -82,20 +82,14 @@ Im geöffneten Vanilla-Ölfass kann der Spieler mit einer `Shovel`, `FieldShovel
 | `WearEnabled` | `true` | Schaltet Werkzeug- und Fassverschleiß gemeinsam ein oder aus. |
 | `WaterRequiredMl` | `50000` | Wassermenge, ab der ein Durchgang als nass gilt. |
 | `WaterConsumedMl` | `50000` | Wassermenge, die bei einem erfolgreichen nassen Durchgang verbraucht wird. Sie darf `WaterRequiredMl` nicht überschreiten. |
-| `WetBaseYieldGrams` | `5000` | Basis-Ertrag nass in Gramm, vor Knochen-, Mengen-, Flächen- und Werkzeugfaktoren. |
-| `DryBaseYieldGrams` | `3750` | Basis-Ertrag trocken in Gramm, vor Knochen-, Mengen-, Flächen- und Werkzeugfaktoren. |
-
-Die folgenden Klassen und Parameter sind fest im Script hinterlegt und nicht über JSON änderbar:
-- **Klassen:** `Lard`, `Guts`, `SmallGuts`, `Bone` und `GardenLime`.
-- **Parameter:** Knochenstapel-Maximum (10), Strafprozente pro fehlendem Knochen (1 %), Zielfüllung der Cargo-Fläche (95 %), Mindestfüllstand des Fetts (25 %).
 
 Verschleißwerte sind absolute HP-Schadenspunkte, keine Prozentsätze. Werkzeug und Fass haben je Werkzeug eigene trockene und nasse Werte:
 
 | Werkzeug | Werkzeug trocken/nass (JSON-Felder; Standard-HP) | Fass trocken/nass (JSON-Felder; Standard-HP) |
 |---|---|---|
-| Schaufel | `ShovelWearDry` / `ShovelWearWet` (15 / 7,5) | `ShovelBarrelWearDry` / `ShovelBarrelWearWet` (25 / 12,5) |
-| Feldschaufel | `FieldShovelWearDry` / `FieldShovelWearWet` (20 / 10) | `FieldShovelBarrelWearDry` / `FieldShovelBarrelWearWet` (25 / 12,5) |
-| Mistgabel | `PitchforkWearDry` / `PitchforkWearWet` (1 / 0,5) | `PitchforkBarrelWearDry` / `PitchforkBarrelWearWet` (1 / 0,5) |
+| Schaufel | `ShovelWearDry` / `ShovelWearWet` (20 / 10) | `ShovelBarrelWearDry` / `ShovelBarrelWearWet` (25 / 12) |
+| Feldschaufel | `FieldShovelWearDry` / `FieldShovelWearWet` (30 / 15) | `FieldShovelBarrelWearDry` / `FieldShovelBarrelWearWet` (25 / 12) |
+| Mistgabel | `PitchforkWearDry` / `PitchforkWearWet` (5 / 2) | `PitchforkBarrelWearDry` / `PitchforkBarrelWearWet` (5 / 2) |
 
 `WearEnabled` schaltet den gesamten Werkzeug- und Fassverschleiß ein oder aus. Jede Zahl kann unabhängig auf einen Wert zwischen 0 und 100000 HP gesetzt werden.
 

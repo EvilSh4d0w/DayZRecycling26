@@ -143,9 +143,9 @@ class DZR26_CompostRecipe
 
 		float baseYield;
 		if (plan.UsesWater)
-			baseYield = settings.WetBaseYieldGrams;
+			baseYield = DZR26_CompostSettings.WET_BASE_YIELD_GRAMS;
 		else
-			baseYield = settings.DryBaseYieldGrams;
+			baseYield = DZR26_CompostSettings.DRY_BASE_YIELD_GRAMS;
 
 		int boneCount;
 		if (bones)
@@ -164,7 +164,7 @@ class DZR26_CompostRecipe
 			toolYieldFactor = 0.90;
 
 		plan.OutputQuantity = Math.Ceil(baseYield * foodQuantityFactor * foodFillFactor * toolYieldFactor);
-		if (plan.OutputQuantity <= 0 || plan.OutputQuantity > settings.WetBaseYieldGrams)
+		if (plan.OutputQuantity <= 0 || plan.OutputQuantity > DZR26_CompostSettings.WET_BASE_YIELD_GRAMS)
 			return null;
 
 		return plan;

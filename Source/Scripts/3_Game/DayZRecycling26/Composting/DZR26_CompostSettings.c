@@ -28,6 +28,8 @@ class DZR26_CompostSettings
 	static const int BONE_PENALTY_PERCENT_PER_MISSING = 1;
 	static const int MINIMUM_FOOD_CARGO_PERCENT = 95;
 	static const float MINIMUM_LARD_RATIO = 0.25;
+	static const int WET_BASE_YIELD_GRAMS = 5000;
+	static const int DRY_BASE_YIELD_GRAMS = 3750;
 
 	int ConfigVersion = 4;
 	bool Enabled = true;
@@ -37,8 +39,6 @@ class DZR26_CompostSettings
 
 	int WaterRequiredMl = 50000;
 	int WaterConsumedMl = 50000;
-	int WetBaseYieldGrams = 5000;
-	int DryBaseYieldGrams = 3750;
 	// Wear values are absolute HP points.
 	float ShovelWearDry = 20;
 	float ShovelWearWet = 10;
@@ -85,15 +85,15 @@ class DZR26_CompostSettings
 			return false;
 		}
 
-		if (WaterRequiredMl <= 0 || WaterConsumedMl <= 0 || WaterConsumedMl > WaterRequiredMl)
+		if (WET_BASE_YIELD_GRAMS <= 0 || WET_BASE_YIELD_GRAMS > 5000 || DRY_BASE_YIELD_GRAMS <= 0 || DRY_BASE_YIELD_GRAMS > WET_BASE_YIELD_GRAMS)
 		{
-			errorMessage = "WaterConsumedMl must be positive and no greater than WaterRequiredMl.";
+			errorMessage = "Hardcoded yield values must be positive and not exceed the GardenLime maximum of 5000 g.";
 			return false;
 		}
 
-		if (WetBaseYieldGrams <= 0 || WetBaseYieldGrams > 5000 || DryBaseYieldGrams <= 0 || DryBaseYieldGrams > WetBaseYieldGrams)
+		if (WaterRequiredMl <= 0 || WaterConsumedMl <= 0 || WaterConsumedMl > WaterRequiredMl)
 		{
-			errorMessage = "Yield values must be positive and not exceed the GardenLime maximum of 5000 g.";
+			errorMessage = "WaterConsumedMl must be positive and no greater than WaterRequiredMl.";
 			return false;
 		}
 
