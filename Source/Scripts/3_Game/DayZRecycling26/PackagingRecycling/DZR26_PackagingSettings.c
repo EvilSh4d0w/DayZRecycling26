@@ -12,11 +12,11 @@ class DZR26_PackagingSettings
 	string LimeClass = "GardenLime";
 
 	// Werkzeug-Verschleiß in HP-Punkten
-	float CrowbarWear = 10;
+	float CrowbarWear = 25;
 	float CrowbarBarrelWear = 20;
-	float BroomWear = 30;
+	float BroomWear = 10;
 	float BroomBarrelWear = 5;
-	float BroomBirchWear = 30;
+	float BroomBirchWear = 10;
 	float BroomBirchBarrelWear = 5;
 
 	bool Validate(out string errorMessage)

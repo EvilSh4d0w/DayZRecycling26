@@ -138,11 +138,11 @@ class DZR26_PackagingRecipe
 		
 		string toolType = tool.GetType();
 		if (toolType == "Crowbar")
-			return 90;
+			return 180;
 		else if (toolType == "Broom")
-			return 180;
+			return 90;
 		else if (toolType == "Broom_Birch")
-			return 180;
+			return 90;
 		
 		return 90; // Fallback
 	}
