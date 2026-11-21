@@ -13,15 +13,15 @@ werden geeignete geöffnete Dosen und Boxen gegen leere CookZ-Verpackungen getau
 
 Die beiden Bereiche lassen sich unabhängig voneinander aktivieren. Kompostieren ist standardmäßig eingeschaltet, Verpackungsrecycling ausgeschaltet.
 
-Zum aktuellen Teststand: Kompostierung und Verpackungsrecycling wurden im Spiel erfolgreich erprobt, sind aber noch nicht vollständig getestet. Erweiterungen wie Munitions- und Schrottverwertung sind Ideen für später und noch nicht enthalten.
+Frühere Prototypstände von Kompostierung und Verpackungsrecycling wurden im Spiel erprobt, sind aber noch nicht vollständig getestet. Diese historischen Tests belegen nicht die Kompilierung oder das Laufzeitverhalten des aktuellen Release-PBOs. Erweiterungen wie Munitions- und Schrottverwertung sind Ideen für später und noch nicht enthalten.
 
 ## Aktueller Stand
 
-Der Prototyp ist als PBO gebaut. Eine isolierte lokale DayZ-Serverinstanz (1.30.164.289) hat das PBO geladen und die Scriptmodule kompiliert. Ein trockener Kompostierungsdurchgang wurde auf einem dedizierten Server mit verbundenem Client im Spiel erfolgreich abgeschlossen.
+Der aktuelle Release-PBO wurde mit DayZ Tools gebaut und auf seinen Inhalt geprüft (19 Einträge, darunter 15 Enforce-Scriptdateien). Am 21.11.2026 wurde derselbe PBO mit DayZ Server 1.30.164289.70 gestartet: Game-, World- und Mission-Scripts kompilierten, die Central Economy initialisierte und der Testserver öffnete seinen UDP-Spielport. Die Signatur wurde mit dem beiliegenden öffentlichen Schlüssel geprüft. Der Test verwendete neue Standardkonfigurationen ohne CookZ; die Discord-Weiterleitung war deaktiviert. Clientbeitritt, Gameplay, Multiplayer und ein In-Game-Discord-Test bleiben offen. Die zuvor dokumentierten Spieltests beziehen sich auf frühere Prototypstände.
 
 Für Version `0.1.1-rc.4` wurden zusätzlich serverseitige Rezeptprüfungen für Kompostierung und Verpackungsrecycling mit CookZ automatisiert ausgeführt. Diese prüfen die Rezeptpläne, ersetzen aber keine Spieleraktionen oder Messungen von Wasserverbrauch und Verschleiß.
 
-Weitere Spieltests ergaben:
+Weitere historische Spieltests ergaben:
 
 - **Kompostierung:** Schaufel, Feldschaufel und Mistgabel funktionieren. Bei einem getesteten Abbruch wurden keine Zutaten verbraucht. Wasserverbrauch und Schäden an Werkzeug und Fass wurden dabei nicht überprüft.
 - **Verpackungsrecycling:** Die Aktion war mit allen unterstützten Werkzeugen aufrufbar. Mit Brecheisen und Besen wurden Durchgänge mit jeweils einer vollen geöffneten Box und dann einer vollen geöffneten Dose sowie vier geöffneten Dosen und Boxen getestet; die Ausgabe war korrekt. Die Tests erfolgten ohne Fett und Innereien. Wasser wurde verbraucht; die genaue Menge konnte anhand der Prozentanzeige im Spiel nicht überprüft werden.
@@ -99,7 +99,7 @@ CookZ-Kompostrezepte sind vorsorglich standardmäßig aus. CookZ hat in dieser V
 
 ### Verpackungsrecycling
 
-Im geöffneten Ölfass kann der Spieler mit einem `Crowbar`, `Broom` oder `Broom_Birch` die Aktion **Verpackungen recyceln** starten. Das Verpackungsmodul setzt CookZ voraus und bleibt deaktiviert, wenn CookZ oder dessen leere Verpackungsklassen fehlen. Die Vanilla-Liste akzeptiert nur explizit aufgeführte geöffnete Dosen; jede Eingabe ergibt `CookZ_EmptyCan`. Bei aktivierter CookZ-Liste sind die verifizierten geöffneten CookZ-Boxen und -Dosen zugelassen und ergeben `CookZ_EmptyBox` bzw. `CookZ_EmptyCan`. Nicht geöffnete Verpackungen, beliebige andere Fässer oder unbekannte Cargo-Items sind ungültig. Auch leere geöffnete Verpackungen können zurückgegeben werden. Für alle Verpackungen zusammen muss sich Wasser (`LIQUID_WATER`) im Fass befinden: benötigt und verbraucht werden aufgerundet 10 % der Summe ihrer `GetQuantityMax()`-Werte. Broom und Broom_Birch verursachen standardmäßig je 1 Punkt Werkzeug- und Fassverschleiß und benötigen 180 Sekunden.
+Im geöffneten Ölfass kann der Spieler mit einem `Crowbar`, `Broom` oder `Broom_Birch` die Aktion **Verpackungen recyceln** starten. Das Verpackungsmodul setzt CookZ voraus und bleibt deaktiviert, wenn CookZ oder dessen leere Verpackungsklassen fehlen. Die Vanilla-Liste akzeptiert nur explizit aufgeführte geöffnete Dosen; jede Eingabe ergibt `CookZ_EmptyCan`. Bei aktivierter CookZ-Liste sind die verifizierten geöffneten CookZ-Boxen und -Dosen zugelassen und ergeben `CookZ_EmptyBox` bzw. `CookZ_EmptyCan`. Nicht geöffnete Verpackungen, beliebige andere Fässer oder unbekannte Cargo-Items sind ungültig. Auch leere geöffnete Verpackungen können zurückgegeben werden. Für alle Verpackungen zusammen muss sich Wasser (`LIQUID_WATER`) im Fass befinden: benötigt und verbraucht wird die Summe ihrer `GetQuantityMax()`-Werte, also 100 % der maximalen Verpackungsmenge. Broom und Broom_Birch verursachen standardmäßig je 1 Punkt Werkzeug- und Fassverschleiß und benötigen 180 Sekunden.
 
 Sind keine `Lard`-/Innereien-Zutaten vorhanden, entstehen nur die leeren Verpackungen. Wenn Zutaten im Fass liegen, ist ausschließlich `Lard` plus entweder ein `Guts` oder genau zwei `SmallGuts` gültig; unvollständige oder gemischte Kombinationen blockieren die Aktion. Bei gültiger Kombination werden die Zutaten verbraucht und zusätzlich `GardenLime` in Höhe von aufgerundet der Hälfte der Summe der aktuellen Verpackungs-Quantities erzeugt. Größere Erträge werden auf mehrere Garden-Lime-Items zu höchstens 5000 g je Item verteilt. Crowbar- und Fassverschleiß sind unabhängig konfigurierbar.
 

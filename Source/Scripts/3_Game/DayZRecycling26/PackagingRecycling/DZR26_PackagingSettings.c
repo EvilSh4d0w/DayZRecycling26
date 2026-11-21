@@ -39,8 +39,9 @@ class DZR26_PackagingSettings
 			return false;
 		}
 
-		if (!(CrowbarWear >= 0) || !(CrowbarBarrelWear >= 0) || !(BroomWear >= 0) || !(BroomBarrelWear >= 0) || !(BroomBirchWear >= 0) || !(BroomBirchBarrelWear >= 0) || 
-			CrowbarWear > 100000 || CrowbarBarrelWear > 100000 || BroomWear > 100000 || BroomBarrelWear > 100000 || BroomBirchWear > 100000 || BroomBirchBarrelWear > 100000)
+		bool invalidLowerWear = !(CrowbarWear >= 0) || !(CrowbarBarrelWear >= 0) || !(BroomWear >= 0) || !(BroomBarrelWear >= 0) || !(BroomBirchWear >= 0) || !(BroomBirchBarrelWear >= 0);
+		bool invalidUpperWear = CrowbarWear > 100000 || CrowbarBarrelWear > 100000 || BroomWear > 100000 || BroomBarrelWear > 100000 || BroomBirchWear > 100000 || BroomBirchBarrelWear > 100000;
+		if (invalidLowerWear || invalidUpperWear)
 		{
 			errorMessage = "Packaging recycling wear settings are outside their supported range.";
 			return false;

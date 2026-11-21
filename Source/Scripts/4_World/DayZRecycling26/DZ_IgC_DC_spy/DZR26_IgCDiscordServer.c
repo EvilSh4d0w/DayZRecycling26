@@ -1,12 +1,12 @@
+enum DZR26_IgCDiscordChannel
+{
+	P2P,
+	AC,
+	CATCHALL
+};
+
 class DZR26_IgCDiscordServer
 {
-	enum Channel
-	{
-		P2P,
-		AC,
-		CATCHALL
-	};
-
 	static void HandleMessage(PlayerBase player, PlayerIdentity sender, string fullMessage)
 	{
 		DZR26_IgCDiscordSettings settings = DZR26_IgCDiscordConfig.GetSettings();
@@ -29,17 +29,17 @@ class DZR26_IgCDiscordServer
 		string webhookUrl = "";
 		string content = fullMessage;
 
-		if (channelId == Channel.P2P && settings.PlayerToPlayer.Enabled)
+		if (channelId == DZR26_IgCDiscordChannel.P2P && settings.PlayerToPlayer.Enabled)
 		{
 			webhookUrl = settings.PlayerToPlayer.WebhookUrl;
 			content = fullMessage.Substring(settings.PlayerToPlayer.Prefix.Length(), fullMessage.Length() - settings.PlayerToPlayer.Prefix.Length());
 		}
-		else if (channelId == Channel.AC && settings.AdminCall.Enabled)
+		else if (channelId == DZR26_IgCDiscordChannel.AC && settings.AdminCall.Enabled)
 		{
 			webhookUrl = settings.AdminCall.WebhookUrl;
 			content = fullMessage.Substring(settings.AdminCall.Prefix.Length(), fullMessage.Length() - settings.AdminCall.Prefix.Length());
 		}
-		else if (channelId == Channel.CATCHALL && settings.Catchall.Enabled)
+		else if (channelId == DZR26_IgCDiscordChannel.CATCHALL && settings.Catchall.Enabled)
 		{
 			webhookUrl = settings.Catchall.WebhookUrl;
 		}
@@ -92,23 +92,23 @@ class DZR26_IgCDiscordServer
 	protected static int DetermineChannel(string fullMessage, DZR26_IgCDiscordSettings settings)
 	{
 		if (settings.PlayerToPlayer.Enabled && fullMessage.Length() > settings.PlayerToPlayer.Prefix.Length() && fullMessage.Substring(0, settings.PlayerToPlayer.Prefix.Length()) == settings.PlayerToPlayer.Prefix)
-			return Channel.P2P;
+			return DZR26_IgCDiscordChannel.P2P;
 
 		if (settings.AdminCall.Enabled && fullMessage.Length() > settings.AdminCall.Prefix.Length() && fullMessage.Substring(0, settings.AdminCall.Prefix.Length()) == settings.AdminCall.Prefix)
-			return Channel.AC;
+			return DZR26_IgCDiscordChannel.AC;
 
 		if (settings.Catchall.Enabled)
 		{
 			bool startsWithReservedPrefix = false;
 
-			if (fullMessage.Length() > settings.PlayerToPlayer.Prefix.Length() && fullMessage.Substring(0, settings.PlayerToPlayer.Prefix.Length()) == settings.PlayerToPlayer.Prefix)
+			if (settings.PlayerToPlayer.Prefix != "" && fullMessage.Length() > settings.PlayerToPlayer.Prefix.Length() && fullMessage.Substring(0, settings.PlayerToPlayer.Prefix.Length()) == settings.PlayerToPlayer.Prefix)
 				startsWithReservedPrefix = true;
 
-			if (fullMessage.Length() > settings.AdminCall.Prefix.Length() && fullMessage.Substring(0, settings.AdminCall.Prefix.Length()) == settings.AdminCall.Prefix)
+			if (settings.AdminCall.Prefix != "" && fullMessage.Length() > settings.AdminCall.Prefix.Length() && fullMessage.Substring(0, settings.AdminCall.Prefix.Length()) == settings.AdminCall.Prefix)
 				startsWithReservedPrefix = true;
 
 			if (!startsWithReservedPrefix)
-				return Channel.CATCHALL;
+				return DZR26_IgCDiscordChannel.CATCHALL;
 		}
 
 		return -1;

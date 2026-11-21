@@ -23,11 +23,23 @@ class DZR26_ActionCompostBarrelCB : ActionContinuousBaseCB
 		{
 			string toolType = tool.GetType();
 			if (toolType == "Shovel")
-				duration = usesWater ? 120 : 150;
+			{
+				duration = 150;
+				if (usesWater)
+					duration = 120;
+			}
 			else if (toolType == "FieldShovel")
-				duration = usesWater ? 180 : 210;
+			{
+				duration = 210;
+				if (usesWater)
+					duration = 180;
+			}
 			else if (toolType == "Pitchfork")
-				duration = usesWater ? 60 : 90;
+			{
+				duration = 90;
+				if (usesWater)
+					duration = 60;
+			}
 		}
 
 		m_ActionData.m_ActionComponent = new CAContinuousTime(duration);

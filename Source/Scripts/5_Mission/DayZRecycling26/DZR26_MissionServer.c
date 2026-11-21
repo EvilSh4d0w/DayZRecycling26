@@ -12,10 +12,14 @@ modded class MissionServer
 	{
 		super.OnClientReadyEvent(identity, player);
 		if (player)
-		{
 			player.DZR26_SendRecyclingSettings(identity);
+	}
+
+	override void InvokeOnConnect(PlayerBase player, PlayerIdentity identity)
+	{
+		super.InvokeOnConnect(player, identity);
+		if (player)
 			player.DZR26_SendIgCDiscordSettings(identity);
-		}
 	}
 
 	override void OnClientReconnectEvent(PlayerIdentity identity, PlayerBase player)

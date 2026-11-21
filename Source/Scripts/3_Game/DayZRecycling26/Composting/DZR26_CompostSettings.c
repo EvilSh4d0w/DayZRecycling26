@@ -97,7 +97,11 @@ class DZR26_CompostSettings
 			return false;
 		}
 
-		if (!(ShovelWearDry >= 0) || !(ShovelWearWet >= 0) || !(FieldShovelWearDry >= 0) || !(FieldShovelWearWet >= 0) || !(PitchforkWearDry >= 0) || !(PitchforkWearWet >= 0) || !(ShovelBarrelWearDry >= 0) || !(ShovelBarrelWearWet >= 0) || !(FieldShovelBarrelWearDry >= 0) || !(FieldShovelBarrelWearWet >= 0) || !(PitchforkBarrelWearDry >= 0) || !(PitchforkBarrelWearWet >= 0) || ShovelWearDry > 100000 || ShovelWearWet > 100000 || FieldShovelWearDry > 100000 || FieldShovelWearWet > 100000 || PitchforkWearDry > 100000 || PitchforkWearWet > 100000 || ShovelBarrelWearDry > 100000 || ShovelBarrelWearWet > 100000 || FieldShovelBarrelWearDry > 100000 || FieldShovelBarrelWearWet > 100000 || PitchforkBarrelWearDry > 100000 || PitchforkBarrelWearWet > 100000)
+		bool invalidToolWearLower = !(ShovelWearDry >= 0) || !(ShovelWearWet >= 0) || !(FieldShovelWearDry >= 0) || !(FieldShovelWearWet >= 0) || !(PitchforkWearDry >= 0) || !(PitchforkWearWet >= 0);
+		bool invalidBarrelWearLower = !(ShovelBarrelWearDry >= 0) || !(ShovelBarrelWearWet >= 0) || !(FieldShovelBarrelWearDry >= 0) || !(FieldShovelBarrelWearWet >= 0) || !(PitchforkBarrelWearDry >= 0) || !(PitchforkBarrelWearWet >= 0);
+		bool invalidToolWearUpper = ShovelWearDry > 100000 || ShovelWearWet > 100000 || FieldShovelWearDry > 100000 || FieldShovelWearWet > 100000 || PitchforkWearDry > 100000 || PitchforkWearWet > 100000;
+		bool invalidBarrelWearUpper = ShovelBarrelWearDry > 100000 || ShovelBarrelWearWet > 100000 || FieldShovelBarrelWearDry > 100000 || FieldShovelBarrelWearWet > 100000 || PitchforkBarrelWearDry > 100000 || PitchforkBarrelWearWet > 100000;
+		if (invalidToolWearLower || invalidBarrelWearLower || invalidToolWearUpper || invalidBarrelWearUpper)
 		{
 			errorMessage = "Wear settings must be between 0 and 100000 HP.";
 			return false;
@@ -233,11 +237,11 @@ class DZR26_CompostConfig
 		s_Settings = new DZR26_CompostSettings();
 		s_AllowedFoodClasses = new array<string>();
 		bool migratedConfig = false;
+		string saveError;
 		MakeDirectory("$profile:DayZRecycling26");
 
 		if (!FileExist(CONFIG_PATH))
 		{
-			string saveError;
 			if (!JsonFileLoader<DZR26_CompostSettings>.SaveFile(CONFIG_PATH, s_Settings, saveError))
 			{
 				s_Settings.Enabled = false;
@@ -291,11 +295,10 @@ class DZR26_CompostConfig
 
 		if (migratedConfig)
 		{
-			string saveError;
 			if (!JsonFileLoader<DZR26_CompostSettings>.SaveFile(CONFIG_PATH, s_Settings, saveError))
 				Print("[DayZRecycling26] ERROR: Compost settings were migrated in memory but the updated configuration could not be saved: " + saveError);
 			else
-				Print("[DayZRecycling26] Migrated compost configuration to version 4; recipe parameters are now hardcoded.");
+				Print("[DayZRecycling26] Migrated compost configuration to version 1; recipe parameters are now hardcoded.");
 		}
 
 		if (!s_Settings.Enabled)

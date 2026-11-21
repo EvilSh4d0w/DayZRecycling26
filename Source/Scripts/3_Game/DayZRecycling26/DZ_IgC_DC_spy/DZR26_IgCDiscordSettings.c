@@ -147,8 +147,9 @@ class DZR26_IgCDiscordConfig
 
 	static bool ApplyClientSettings(bool p2pEnabled, bool acEnabled, bool catchallEnabled, string p2pPrefix, string acPrefix)
 	{
-		if ((p2pEnabled && (p2pPrefix == "" || p2pPrefix.Length() > 32 || p2pPrefix.IndexOf("\n") != -1 || p2pPrefix.IndexOf("\r") != -1)) ||
-		    (acEnabled && (acPrefix == "" || acPrefix.Length() > 32 || acPrefix.IndexOf("\n") != -1 || acPrefix.IndexOf("\r") != -1)))
+		bool invalidP2PPrefix = p2pEnabled && (p2pPrefix == "" || p2pPrefix.Length() > 32 || p2pPrefix.IndexOf("\n") != -1 || p2pPrefix.IndexOf("\r") != -1);
+		bool invalidACPrefix = acEnabled && (acPrefix == "" || acPrefix.Length() > 32 || acPrefix.IndexOf("\n") != -1 || acPrefix.IndexOf("\r") != -1);
+		if (invalidP2PPrefix || invalidACPrefix)
 			return false;
 
 		s_ClientP2PEnabled = p2pEnabled;
