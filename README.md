@@ -15,6 +15,10 @@ Die beiden Bereiche lassen sich unabhängig voneinander aktivieren. Kompostieren
 
 Nach den Spieltests vom 21.11.2026 gelten Kompostierung, Verpackungsrecycling und die Vanilla-Discord-Chatweiterleitung nach Einschätzung des Betreibers vorerst als fertig; das Balancing der beiden Recyclingmodule ist abgeschlossen. Erweiterungen wie Munitions- und Schrottverwertung sind Ideen für später und noch nicht enthalten.
 
+Das neue Modul `DZR_CR` für Recycling und Crafting befindet sich in Entwicklung. Die Werkbank-Konfiguration und Ressourcen liegen unter `Source/DZR_CR`, das World-Script im eigenen `DZR_CR`-Scriptordner. Die Klasse `DZR_CR_Workbench` ist für Entwicklungstests spawnbar. Das Kit ist noch deaktiviert; Platzierung, Anbauteile, Rezepte und Craftingfunktionen fehlen. Die Modelle wurden noch nicht im Spiel geprüft.
+
+Die Werkbank- und Kitmodelle sowie ihre Texturen und Materialien stammen aus [HP Crafter Workbench von HIOH4IK](https://steamcommunity.com/sharedfiles/filedetails/?id=3133007745) und wurden für dieses Modul bearbeitet. Die ursprünglichen Anbau-Proxys sind in diesen Arbeitskopien entfernt und ihre Funktionen nicht integriert. Für Bestandteile Dritter gelten deren jeweilige Rechte und Nutzungsbedingungen.
+
 ## Aktueller Stand
 
 Die Mod ist mit Version `0.1.1` versioniert. Die Kompostierung hat Version `0.1.1`, Verpackungsrecycling und Discord-Chatweiterleitung jeweils `0.1.0`; geplante Module haben noch keine Version. Die Modulversionen sind unabhängig von den `ConfigVersion`-Werten der JSON-Dateien.

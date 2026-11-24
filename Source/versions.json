@@ -48,6 +48,13 @@
       "integrations": []
     },
     {
+      "id": "crafting-recycling",
+      "version": null,
+      "status": "in_development",
+      "components": [],
+      "integrations": []
+    },
+    {
       "id": "ammunition-recycling",
       "version": null,
       "status": "planned",
