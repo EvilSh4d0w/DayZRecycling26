@@ -15,7 +15,34 @@ Die beiden Bereiche lassen sich unabhängig voneinander aktivieren. Kompostieren
 
 Nach den Spieltests vom 21.11.2026 gelten Kompostierung, Verpackungsrecycling und die Vanilla-Discord-Chatweiterleitung nach Einschätzung des Betreibers vorerst als fertig; das Balancing der beiden Recyclingmodule ist abgeschlossen. Erweiterungen wie Munitions- und Schrottverwertung sind Ideen für später und noch nicht enthalten.
 
-Das neue Modul `DZR_CR` für Recycling und Crafting befindet sich in Entwicklung. Die Werkbank-Konfiguration und Ressourcen liegen unter `Source/DZR_CR`, das World-Script im eigenen `DZR_CR`-Scriptordner. Die Klasse `DZR_CR_Workbench` ist für Entwicklungstests spawnbar. Das Kit ist noch deaktiviert; Platzierung, Anbauteile, Rezepte und Craftingfunktionen fehlen. Die Modelle wurden noch nicht im Spiel geprüft.
+Das neue Modul `DZR_CR` für Recycling und Crafting befindet sich in Entwicklung. Das aufstellbare `DZR_CR_WorkbenchKit` erzeugt eine stationäre `DZR_CR_Workbench` mit einem vorläufigen Cargo von 10 × 50 Feldern. Eine leere Werkbank kann mit einem Schraubendreher wieder zu einem Kit abgebaut werden; Gegenstände und spätere Anbauteile müssen zuvor entfernt werden. Die Cargo-Größe kann in `Source/DZR_CR/CfgVehicles.hpp` geändert werden. Anbauteile, Rezepte und Craftingfunktionen sind noch nicht enthalten.
+
+Die Werkbank und das Kit werden nicht automatisch als Loot verteilt. Serverbetreiber können sie wie beim HP-Beispiel manuell bereitstellen, etwa über ein Admin-Tool oder einen Händler. Für die Central Economy können die folgenden Einträge in das bestehende `<types>`-Element der Missionsdatei `db/types.xml` übernommen werden. `nominal=0` verhindert den automatischen Loot-Spawn; `lifetime` ist hier beispielhaft auf 45 Tage gesetzt und kann serverseitig angepasst werden:
+
+```xml
+<type name="DZR_CR_Workbench">
+    <nominal>0</nominal>
+    <lifetime>3888000</lifetime>
+    <restock>0</restock>
+    <min>0</min>
+    <quantmin>-1</quantmin>
+    <quantmax>-1</quantmax>
+    <cost>100</cost>
+    <flags count_in_cargo="0" count_in_hoarder="0" count_in_map="1" count_in_player="0" crafted="0" deloot="0"/>
+</type>
+<type name="DZR_CR_WorkbenchKit">
+    <nominal>0</nominal>
+    <lifetime>3888000</lifetime>
+    <restock>0</restock>
+    <min>0</min>
+    <quantmin>-1</quantmin>
+    <quantmax>-1</quantmax>
+    <cost>100</cost>
+    <flags count_in_cargo="0" count_in_hoarder="0" count_in_map="1" count_in_player="0" crafted="0" deloot="0"/>
+</type>
+```
+
+Modell und Grunddarstellung der Werkbank wurden im Spiel gesehen. Platzierung, Abbau, Cargo und Persistenz dieser Implementierung wurden noch nicht getestet.
 
 Die Werkbank- und Kitmodelle sowie ihre Texturen und Materialien stammen aus [HP Crafter Workbench von HIOH4IK](https://steamcommunity.com/sharedfiles/filedetails/?id=3133007745) und wurden für dieses Modul bearbeitet. Die ursprünglichen Anbau-Proxys sind in diesen Arbeitskopien entfernt und ihre Funktionen nicht integriert. Für Bestandteile Dritter gelten deren jeweilige Rechte und Nutzungsbedingungen.
 
