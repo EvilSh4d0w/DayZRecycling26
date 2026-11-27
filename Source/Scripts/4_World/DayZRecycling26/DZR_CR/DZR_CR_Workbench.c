@@ -32,6 +32,10 @@ class DZR_CR_Workbench : Container_Base
 		if (!super.CanReceiveAttachment(attachment, slotId))
 			return false;
 
+		BarrelHoles_Red fireBarrel = BarrelHoles_Red.Cast(attachment);
+		if (fireBarrel && fireBarrel.IsBurning())
+			return false;
+
 		if (attachment && (attachment.IsKindOf("AmmoBox") || attachment.IsKindOf("WoodenCrate")))
 			return DZR_CR_StorageRules.CanAttachBox(attachment);
 

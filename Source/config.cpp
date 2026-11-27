@@ -13,7 +13,9 @@ class CfgPatches
 			"DZ_Gear_Camping",
 			"DZ_Gear_Food",
 			"DZ_Gear_Consumables",
-			"DZ_Gear_Drinks"
+			"DZ_Gear_Drinks",
+			"DZ_Gear_Tools",
+			"DZ_Weapons_Melee"
 		};
 		author = "EvilSh4d0w";
 		name = "DayZ Recycling 26";
