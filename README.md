@@ -15,7 +15,11 @@ Die beiden Bereiche lassen sich unabhängig voneinander aktivieren. Kompostieren
 
 Nach den Spieltests vom 21.11.2026 gelten Kompostierung, Verpackungsrecycling und die Vanilla-Discord-Chatweiterleitung nach Einschätzung des Betreibers vorerst als fertig; das Balancing der beiden Recyclingmodule ist abgeschlossen. Erweiterungen wie Munitions- und Schrottverwertung sind Ideen für später und noch nicht enthalten.
 
-Das neue Modul `DZR_CR` für Recycling und Crafting befindet sich in Entwicklung. Das aufstellbare `DZR_CR_WorkbenchKit` erzeugt eine stationäre `DZR_CR_Workbench` mit einem vorläufigen Cargo von 10 × 50 Feldern. Eine leere Werkbank kann mit einem Schraubendreher wieder zu einem Kit abgebaut werden; Gegenstände und spätere Anbauteile müssen zuvor entfernt werden. Die Cargo-Größe kann in `Source/DZR_CR/CfgVehicles.hpp` geändert werden. Anbauteile, Rezepte und Craftingfunktionen sind noch nicht enthalten.
+Das neue Modul `DZR_CR` für Recycling und Crafting befindet sich in Entwicklung. Das aufstellbare `DZR_CR_WorkbenchKit` erzeugt eine stationäre `DZR_CR_Workbench` mit einem vorläufigen Cargo von 10 × 50 Feldern. Eine leere Werkbank kann mit einem Schraubendreher wieder zu einem Kit abgebaut werden; Gegenstände und Anbauteile müssen zuvor entfernt werden. Die Cargo-Größe kann in `Source/DZR_CR/CfgVehicles.hpp` geändert werden. Rezepte und Craftingfunktionen sind noch nicht enthalten.
+
+Die Werkbank besitzt Inventarplätze für die Vanilla-Munitionskiste `AmmoBox`, die Holzkiste `WoodenCrate` als Waffenkiste sowie ein blaues und ein gelbes Fass. Sichtbare Modell-Proxys fehlen noch. Im Werkbank-Cargo sind Waffen, Waffenanbauteile, Magazine, Munition und Behälter mit eigenem Inventar gesperrt; Werkzeuge mit Nahkampffunktion bleiben erlaubt. Die angebrachte Munitionskiste nimmt nur lose und verpackte Munition auf. Die angebrachte Waffenkiste nimmt Waffen, Waffenanbauteile und leere Magazine auf; Magazine in Waffen müssen ebenfalls leer sein, eine Patrone im Patronenlager ist erlaubt. Diese Kistenregeln gelten nur an der Werkbank: Kisten mit unzulässigem Inhalt können nicht angebracht werden und ihr Inhalt wird nicht gelöscht. Die Fässer behalten zunächst ihre Vanilla-Funktion.
+
+Für später vorgemerkt: ein sichtbares rotes Feuerfass rechts neben der Werkbank. Vanilla verhindert das Anzünden eines angehängten Feuerfasses; eine passende Lösung einschließlich Modell-Proxy und Spielprüfung steht noch aus. Das blaue und das gelbe Fass sollen später links beziehungsweise davor sichtbar angebracht werden und eigene, noch festzulegende Lagerzwecke erhalten.
 
 Die Werkbank und das Kit werden nicht automatisch als Loot verteilt. Serverbetreiber können sie wie beim HP-Beispiel manuell bereitstellen, etwa über ein Admin-Tool oder einen Händler. Für die Central Economy können die folgenden Einträge in das bestehende `<types>`-Element der Missionsdatei `db/types.xml` übernommen werden. `nominal=0` verhindert den automatischen Loot-Spawn; `lifetime` ist hier beispielhaft auf 45 Tage gesetzt und kann serverseitig angepasst werden:
 
@@ -42,13 +46,17 @@ Die Werkbank und das Kit werden nicht automatisch als Loot verteilt. Serverbetre
 </type>
 ```
 
-Modell und Grunddarstellung der Werkbank wurden im Spiel gesehen. Platzierung, Abbau, Cargo und Persistenz dieser Implementierung wurden noch nicht getestet.
+Am 25.11.2026 kompilierte ein Dev-Build auf einem isolierten DayZ-Server `1.30.164289.70`. Serverseitige Prüfungen bestätigten die Cargo-Größe 10 × 50, das Einlagern eines Gegenstands, die Abbausperre bei gefülltem Cargo, die Erstellung des Kits und die direkte Werkbankerzeugung einschließlich Zustandsübertragung und Schutz gegen doppelte Erzeugung. Diese Prüfungen riefen Methoden direkt auf.
+
+Beim anschließenden Spieltest auf dem UDR-Testserver konnte der Betreiber das Kit per Admin-Tool erzeugen und aufstellen, auf das Inventar zugreifen und die Werkbank mit einem Schraubendreher abbauen; dabei erschien das Kit wieder. Die verwendete Abbauanimation wirkte wie Schlagen statt Schrauben und wurde danach auf die Vanilla-Interaktionsanimation umgestellt; diese Änderung ist noch nicht im Spiel geprüft. Das Einlagern im Client, Mehrspieler und Persistenz nach Neustart sind weiterhin offen.
+
+Am 27.11.2026 kompilierte ein separater Test-Build mit den Lagerplätzen auf DayZ-Server `1.30.164289.70`. Serverseitige Prüfungen umfassten beispielhafte Gegenstandsfilter, gefüllte und leere Magazine, vorbefüllte Kisten und die Erstellung aller vier Anbauten. Sie ersetzen keinen Spieltest: Bedienung und Darstellung im Client, Synchronisation, Umgehungsmöglichkeiten, Fremdmod-Gegenstände und Persistenz nach Neustart sind noch zu prüfen.
 
 Die Werkbank- und Kitmodelle sowie ihre Texturen und Materialien stammen aus [HP Crafter Workbench von HIOH4IK](https://steamcommunity.com/sharedfiles/filedetails/?id=3133007745) und wurden für dieses Modul bearbeitet. Die ursprünglichen Anbau-Proxys sind in diesen Arbeitskopien entfernt und ihre Funktionen nicht integriert. Für Bestandteile Dritter gelten deren jeweilige Rechte und Nutzungsbedingungen.
 
 ## Aktueller Stand
 
-Die Mod ist mit Version `0.1.1` versioniert. Die Kompostierung hat Version `0.1.1`, Verpackungsrecycling und Discord-Chatweiterleitung jeweils `0.1.0`; geplante Module haben noch keine Version. Die Modulversionen sind unabhängig von den `ConfigVersion`-Werten der JSON-Dateien.
+Der Entwicklungsstand der Mod ist mit `0.2.0-dev.1` versioniert; das Crafting-Recycling-Modul trägt `0.1.0-dev.1`. Der stabile Release-Stand bleibt `0.1.1`. Die Kompostierung hat Version `0.1.1`, Verpackungsrecycling und Discord-Chatweiterleitung jeweils `0.1.0`; geplante Module haben noch keine Version. Die Modulversionen sind unabhängig von den `ConfigVersion`-Werten der JSON-Dateien.
 
 Der aktuelle Release-PBO wurde mit DayZ Tools gebaut und auf seinen Inhalt geprüft (19 Einträge, darunter 15 Enforce-Scriptdateien). Am 22.11.2026 wurde derselbe PBO mit DayZ Server 1.30.164289.70 gestartet: Game-, World- und Mission-Scripts kompilierten und die Modulkonfigurationen wurden initialisiert. Die Signatur wurde mit dem beiliegenden öffentlichen Schlüssel geprüft. Der Server-Compile verwendete neue Standardkonfigurationen ohne CookZ; die Discord-Weiterleitung war deaktiviert. Der Betreiber bestätigte, dass die aktuellen Verpackungszeiten und Verschleißwerte während der Spieltests abgestimmt wurden. Die Discord-Weiterleitung wurde mit `*p2p`, `*AC` und Catchall im Spiel auf einem lokalen Vanilla-Testserver erfolgreich geprüft.
 

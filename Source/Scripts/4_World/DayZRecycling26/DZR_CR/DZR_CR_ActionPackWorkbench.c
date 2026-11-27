@@ -39,7 +39,7 @@ class DZR_CR_ActionPackWorkbench : ActionContinuousBase
 	void DZR_CR_ActionPackWorkbench()
 	{
 		m_CallbackClass = DZR_CR_ActionPackWorkbenchCB;
-		m_CommandUID = DayZPlayerConstants.CMD_ACTIONFB_DISASSEMBLE;
+		m_CommandUID = DayZPlayerConstants.CMD_ACTIONFB_INTERACT;
 		m_FullBody = true;
 		m_StanceMask = DayZPlayerConstants.STANCEMASK_ERECT;
 		m_Text = "#STR_DZR_CR_PACK_WORKBENCH";

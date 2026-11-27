@@ -27,6 +27,17 @@ class DZR_CR_Workbench : Container_Base
 		return false;
 	}
 
+	override bool CanReceiveAttachment(EntityAI attachment, int slotId)
+	{
+		if (!super.CanReceiveAttachment(attachment, slotId))
+			return false;
+
+		if (attachment && (attachment.IsKindOf("AmmoBox") || attachment.IsKindOf("WoodenCrate")))
+			return DZR_CR_StorageRules.CanAttachBox(attachment);
+
+		return true;
+	}
+
 	bool DZR_CR_CanPack()
 	{
 		if (m_DZR_CR_Packing || IsSetForDeletion() || GetHierarchyParent() || !GetInventory())
