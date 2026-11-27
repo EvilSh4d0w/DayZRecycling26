@@ -39,6 +39,10 @@ class CfgMods
 
 		class defs
 		{
+			class imageSets
+			{
+				files[] = {"DayZRecycling26/DZR_CR/data/gui/dzr_cr_hpicons.imageset"};
+			};
 			class gameScriptModule
 			{
 				value = "";

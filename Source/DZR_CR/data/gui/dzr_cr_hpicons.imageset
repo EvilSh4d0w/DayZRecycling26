@@ -1,0 +1,164 @@
+ImageSetClass {
+ Name "dzr_cr_hpicons"
+ RefSize 2048 2048
+ Textures {
+  ImageSetTextureClass {
+   mpix 1
+   path "DayZRecycling26/DZR_CR/data/gui/dzr_cr_hpicons.edds"
+  }
+ }
+ Images {
+  ImageSetDefClass HP_Anvil {
+   Name "HP_Anvil"
+   Pos 0 0
+   Size 170 170
+   Flags 0
+  }
+  ImageSetDefClass HP_Drill {
+   Name "HP_Drill"
+   Pos 340 0
+   Size 170 170
+   Flags 0
+  }
+  ImageSetDefClass HP_Grinder {
+   Name "HP_Grinder"
+   Pos 510 0
+   Size 170 170
+   Flags 0
+  }
+  ImageSetDefClass HP_File {
+   Name "HP_File"
+   Pos 680 0
+   Size 170 170
+   Flags 0
+  }
+  ImageSetDefClass HP_Oiler {
+   Name "HP_Oiler"
+   Pos 1360 340
+   Size 170 170
+   Flags 0
+  }
+  ImageSetDefClass HP_Payalnik {
+   Name "HP_Payalnik"
+   Pos 340 1020
+   Size 170 170
+   Flags 0
+  }
+  ImageSetDefClass HP_Vise {
+   Name "HP_Vise"
+   Pos 0 850
+   Size 170 170
+   Flags 0
+  }
+  ImageSetDefClass HP_Crowbar {
+   Name "HP_Crowbar"
+   Pos 680 340
+   Size 170 170
+   Flags 0
+  }
+  ImageSetDefClass HP_FHoe {
+   Name "HP_FHoe"
+   Pos 850 680
+   Size 170 170
+   Flags 0
+  }
+  ImageSetDefClass HP_FAxe {
+   Name "HP_FAxe"
+   Pos 170 680
+   Size 170 170
+   Flags 0
+  }
+  ImageSetDefClass HP_HSaw {
+   Name "HP_HSaw"
+   Pos 340 680
+   Size 170 170
+   Flags 0
+  }
+  ImageSetDefClass HP_Hammer {
+   Name "HP_Hammer"
+   Pos 1870 340
+   Size 170 170
+   Flags 0
+  }
+  ImageSetDefClass HP_HandSaw {
+   Name "HP_HandSaw"
+   Pos 1530 510
+   Size 170 170
+   Flags 0
+  }
+  ImageSetDefClass HP_Hatchet {
+   Name "HP_Hatchet"
+   Pos 170 850
+   Size 170 170
+   Flags 0
+  }
+  ImageSetDefClass HP_Balonnik {
+   Name "HP_Balonnik"
+   Pos 1863 4
+   Size 170 170
+   Flags 0
+  }
+  ImageSetDefClass HP_Pipe {
+   Name "HP_Pipe"
+   Pos 340 850
+   Size 170 170
+   Flags 0
+  }
+  ImageSetDefClass HP_Pickaxe {
+   Name "HP_Pickaxe"
+   Pos 850 0
+   Size 170 170
+   Flags 0
+  }
+  ImageSetDefClass HP_pipewrench {
+   Name "HP_pipewrench"
+   Pos 510 850
+   Size 170 170
+   Flags 0
+  }
+  ImageSetDefClass HP_Pliers {
+   Name "HP_Pliers"
+   Pos 1190 510
+   Size 170 170
+   Flags 0
+  }
+  ImageSetDefClass HP_Screwdriver {
+   Name "HP_Screwdriver"
+   Pos 680 510
+   Size 170 170
+   Flags 0
+  }
+  ImageSetDefClass HP_Shovel {
+   Name "HP_Shovel"
+   Pos 850 340
+   Size 170 170
+   Flags 0
+  }
+  ImageSetDefClass HP_SHammer {
+   Name "HP_SHammer"
+   Pos 1190 0
+   Size 170 170
+   Flags 0
+  }
+  ImageSetDefClass HP_Woodaxe {
+   Name "HP_Woodaxe"
+   Pos 170 0
+   Size 170 170
+   Flags 0
+  }
+  ImageSetDefClass HP_Wrench {
+   Name "HP_Wrench"
+   Pos 1700 0
+   Size 170 170
+   Flags 0
+  }
+  ImageSetDefClass HP_AmmoBox {
+   Name "HP_AmmoBox"
+   Pos 170 1020
+   Size 170 170
+   Flags 0
+  }
+ }
+ Groups {
+ }
+}

@@ -1,6 +1,66 @@
 class DZR_CR_Workbench : Container_Base
 {
 	protected bool m_DZR_CR_Packing;
+	protected bool m_DZR_CR_CreatingFirewoodStorage;
+	protected bool m_DZR_CR_Open;
+
+	void DZR_CR_Workbench()
+	{
+		RegisterNetSyncVariableBool("m_DZR_CR_Open");
+	}
+
+	override void SetActions()
+	{
+		super.SetActions();
+		AddAction(DZR_CR_ActionOpenWorkbench);
+		AddAction(DZR_CR_ActionCloseWorkbench);
+	}
+
+	override void Open()
+	{
+		if (!GetGame().IsServer() || m_DZR_CR_Open)
+			return;
+		m_DZR_CR_Open = true;
+		SetSynchDirty();
+	}
+
+	override void Close()
+	{
+		if (!GetGame().IsServer() || !m_DZR_CR_Open)
+			return;
+		m_DZR_CR_Open = false;
+		SetSynchDirty();
+	}
+
+	override bool IsOpen()
+	{
+		return m_DZR_CR_Open;
+	}
+
+	bool DZR_CR_CanAccessInventory()
+	{
+		return m_DZR_CR_Open || m_DZR_CR_CreatingFirewoodStorage;
+	}
+
+	override bool IsInventoryVisible()
+	{
+		return IsOpen() && super.IsInventoryVisible();
+	}
+
+	override bool CanDisplayCargo()
+	{
+		return IsOpen() && super.CanDisplayCargo();
+	}
+
+	override bool CanDisplayAttachmentSlot(int slot_id)
+	{
+		return IsOpen() && super.CanDisplayAttachmentSlot(slot_id);
+	}
+
+	override bool CanDisplayAttachmentCargo(EntityAI attachment)
+	{
+		return IsOpen() && super.CanDisplayAttachmentCargo(attachment);
+	}
 
 	override bool IsTakeable()
 	{
@@ -29,17 +89,71 @@ class DZR_CR_Workbench : Container_Base
 
 	override bool CanReceiveAttachment(EntityAI attachment, int slotId)
 	{
+		if (!DZR_CR_CanAccessInventory())
+			return false;
+
 		if (!super.CanReceiveAttachment(attachment, slotId))
 			return false;
 
-		BarrelHoles_Red fireBarrel = BarrelHoles_Red.Cast(attachment);
-		if (fireBarrel && fireBarrel.IsBurning())
+		if (attachment && attachment.IsInherited(DZR_CR_FirewoodStorage) && !m_DZR_CR_CreatingFirewoodStorage)
 			return false;
+
+		BarrelHoles_Red fireBarrel = BarrelHoles_Red.Cast(attachment);
+		if (fireBarrel)
+		{
+			CargoBase barrelCargo = fireBarrel.GetInventory().GetCargo();
+			if (fireBarrel.IsBurning() || (barrelCargo && barrelCargo.GetItemCount() > 0))
+				return false;
+		}
 
 		if (attachment && (attachment.IsKindOf("AmmoBox") || attachment.IsKindOf("WoodenCrate")))
 			return DZR_CR_StorageRules.CanAttachBox(attachment);
 
 		return true;
+	}
+
+	override void EEInit()
+	{
+		super.EEInit();
+		if (GetGame().IsServer())
+			GetGame().GetCallQueue(CALL_CATEGORY_SYSTEM).CallLater(DZR_CR_EnsureFirewoodStorage, 1000, false);
+	}
+
+	override void EEItemAttached(EntityAI item, string slot_name)
+	{
+		super.EEItemAttached(item, slot_name);
+		if (GetGame().IsServer() && slot_name == "DZR_CR_FireBarrel")
+			GetGame().GetCallQueue(CALL_CATEGORY_SYSTEM).CallLater(DZR_CR_EnsureFirewoodStorage, 1000, false);
+	}
+
+	override void EEItemDetached(EntityAI item, string slot_name)
+	{
+		super.EEItemDetached(item, slot_name);
+		if (!GetGame().IsServer() || slot_name != "DZR_CR_FireBarrel")
+			return;
+
+		DZR_CR_FirewoodStorage storage = DZR_CR_GetFirewoodStorage();
+		if (storage && storage.GetInventory().GetCargo().GetItemCount() == 0)
+			storage.DeleteSafe();
+		else if (storage)
+			Error("[DZR_CR] Fire barrel removed while firewood storage still contained items; storage was preserved.");
+	}
+
+	DZR_CR_FirewoodStorage DZR_CR_GetFirewoodStorage()
+	{
+		return DZR_CR_FirewoodStorage.Cast(FindAttachmentBySlotName("DZR_CR_FirewoodStorage"));
+	}
+
+	void DZR_CR_EnsureFirewoodStorage()
+	{
+		if (!GetGame().IsServer() || IsSetForDeletion() || !FindAttachmentBySlotName("DZR_CR_FireBarrel") || DZR_CR_GetFirewoodStorage())
+			return;
+
+		m_DZR_CR_CreatingFirewoodStorage = true;
+		EntityAI storage = GetInventory().CreateAttachment("DZR_CR_FirewoodStorage");
+		m_DZR_CR_CreatingFirewoodStorage = false;
+		if (!storage)
+			Error("[DZR_CR] Could not create firewood storage for the attached fire barrel.");
 	}
 
 	bool DZR_CR_CanPack()

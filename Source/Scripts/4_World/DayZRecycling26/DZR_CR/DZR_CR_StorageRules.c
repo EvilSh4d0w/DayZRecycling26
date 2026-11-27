@@ -1,5 +1,13 @@
 class DZR_CR_StorageRules
 {
+	static bool CanAccessWorkbenchInventory(EntityAI entity)
+	{
+		if (!entity)
+			return true;
+		DZR_CR_Workbench workbench = DZR_CR_Workbench.Cast(entity.GetHierarchyRoot());
+		return !workbench || workbench.DZR_CR_CanAccessInventory();
+	}
+
 	static bool IsTool(EntityAI item)
 	{
 		return item.IsInherited(ToolBase) || item.IsKindOf("Shovel") || item.IsKindOf("FieldShovel") || item.IsKindOf("FarmingHoe") || item.IsKindOf("Pitchfork");
@@ -137,6 +145,24 @@ class DZR_CR_StorageRules
 			parent = parent.GetHierarchyParent();
 		}
 		return false;
+	}
+}
+
+modded class ItemBase
+{
+	override bool AreChildrenAccessible()
+	{
+		return DZR_CR_StorageRules.CanAccessWorkbenchInventory(this) && super.AreChildrenAccessible();
+	}
+
+	override bool CanReceiveItemIntoCargo(EntityAI item)
+	{
+		return DZR_CR_StorageRules.CanAccessWorkbenchInventory(this) && super.CanReceiveItemIntoCargo(item);
+	}
+
+	override bool CanReleaseCargo(EntityAI cargo)
+	{
+		return DZR_CR_StorageRules.CanAccessWorkbenchInventory(this) && super.CanReleaseCargo(cargo);
 	}
 }
 

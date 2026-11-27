@@ -4,37 +4,37 @@ class CfgSlots
 	{
 		name = "DZR_CR_AmmoBox";
 		displayName = "$STR_DZR_CR_SLOT_AMMO";
-		ghostIcon = "set:dayz_inventory image:cat_common_cargo";
+		ghostIcon = "set:dzr_cr_hpicons image:HP_AmmoBox";
 	};
 	class Slot_DZR_CR_WeaponCrate
 	{
 		name = "DZR_CR_WeaponCrate";
 		displayName = "$STR_DZR_CR_SLOT_WEAPONS";
-		ghostIcon = "set:dayz_inventory image:cat_common_cargo";
+		ghostIcon = "set:dayz_inventory image:woodcrate";
 	};
 	class Slot_DZR_CR_BlueBarrel
 	{
 		name = "DZR_CR_BlueBarrel";
 		displayName = "$STR_DZR_CR_SLOT_BLUE";
-		ghostIcon = "set:dayz_inventory image:cat_common_cargo";
+		ghostIcon = "set:dayz_inventory image:barrel";
 	};
 	class Slot_DZR_CR_YellowBarrel
 	{
 		name = "DZR_CR_YellowBarrel";
 		displayName = "$STR_DZR_CR_SLOT_YELLOW";
-		ghostIcon = "set:dayz_inventory image:cat_common_cargo";
+		ghostIcon = "set:dayz_inventory image:barrel";
 	};
 	class Slot_DZR_CR_FireBarrel
 	{
 		name = "DZR_CR_FireBarrel";
 		displayName = "$STR_DZR_CR_SLOT_FIRE";
-		ghostIcon = "set:dayz_inventory image:cat_common_cargo";
+		ghostIcon = "set:dayz_inventory image:barrel";
 	};
 	class Slot_DZR_CR_FirewoodStorage
 	{
 		name = "DZR_CR_FirewoodStorage";
 		displayName = "$STR_DZR_CR_SLOT_FIREWOOD";
-		ghostIcon = "set:dayz_inventory image:cat_common_cargo";
+		ghostIcon = "set:dayz_inventory image:firewood";
 	};
 	#include "CfgHPAttachmentSlots.hpp"
 };
@@ -93,8 +93,6 @@ class CfgVehicles
 		soundImpactType = "metal";
 		attachments[] =
 		{
-			"DZR_CR_AmmoBox","DZR_CR_WeaponCrate","DZR_CR_BlueBarrel","DZR_CR_YellowBarrel",
-			"DZR_CR_FireBarrel","DZR_CR_FirewoodStorage",
 			"DZR_CR_HP_Anvil","DZR_CR_HP_Drill","DZR_CR_HP_Grinder","DZR_CR_HP_File",
 			"DZR_CR_HP_Oiler","DZR_CR_HP_Vise","DZR_CR_HP_SolderingIron",
 			"DZR_CR_HP_Wrench","DZR_CR_HP_WoodAxe","DZR_CR_HP_SledgeHammer",
@@ -102,7 +100,9 @@ class CfgVehicles
 			"DZR_CR_HP_Pliers","DZR_CR_HP_Pipewrench","DZR_CR_HP_Pickaxe","DZR_CR_HP_Pipe",
 			"DZR_CR_HP_LugWrench","DZR_CR_HP_Hatchet","DZR_CR_HP_HandSaw","DZR_CR_HP_Hammer",
 			"DZR_CR_HP_Hacksaw","DZR_CR_HP_FirefighterAxe","DZR_CR_HP_FarmingHoe",
-			"DZR_CR_HP_Crowbar","Material_L1_Nails"
+			"DZR_CR_HP_Crowbar","Material_L1_Nails",
+			"DZR_CR_BlueBarrel","DZR_CR_YellowBarrel","DZR_CR_FireBarrel",
+			"DZR_CR_AmmoBox","DZR_CR_WeaponCrate","DZR_CR_FirewoodStorage"
 		};
 		class Cargo
 		{
