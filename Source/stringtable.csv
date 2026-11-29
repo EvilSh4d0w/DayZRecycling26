@@ -6,6 +6,9 @@ STR_DZR_CR_SLOT_BLUE,Blue barrel,Blue barrel,Blaues Fass,Blue barrel,Blue barrel
 STR_DZR_CR_SLOT_YELLOW,Yellow barrel,Yellow barrel,Gelbes Fass,Yellow barrel,Yellow barrel,Yellow barrel,Yellow barrel,Yellow barrel,Yellow barrel,Yellow barrel,Yellow barrel,Yellow barrel
 STR_DZR_CR_SLOT_FIRE,Red fire barrel,Red fire barrel,Rotes Feuerfass,Red fire barrel,Red fire barrel,Red fire barrel,Red fire barrel,Red fire barrel,Red fire barrel,Red fire barrel,Red fire barrel,Red fire barrel
 STR_DZR_CR_SLOT_FIREWOOD,Firewood storage,Firewood storage,Brennholzlager,Firewood storage,Firewood storage,Firewood storage,Firewood storage,Firewood storage,Firewood storage,Firewood storage,Firewood storage,Firewood storage
+STR_DZR_CR_OPEN_FIRE_BARREL,Open fire barrel,Open fire barrel,Feuerfass öffnen,Open fire barrel,Open fire barrel,Open fire barrel,Open fire barrel,Open fire barrel,Open fire barrel,Open fire barrel,Open fire barrel,Open fire barrel
+STR_DZR_CR_CLOSE_FIRE_BARREL,Close fire barrel,Close fire barrel,Feuerfass schließen,Close fire barrel,Close fire barrel,Close fire barrel,Close fire barrel,Close fire barrel,Close fire barrel,Close fire barrel,Close fire barrel,Close fire barrel
+STR_DZR_CR_FIRE_BARREL_HINT,F (hold): %1,F (hold): %1,F (halten): %1,F (hold): %1,F (hold): %1,F (hold): %1,F (hold): %1,F (hold): %1,F (hold): %1,F (hold): %1,F (hold): %1,F (hold): %1
 STR_DZR_CR_HP_ANVIL,Anvil,Anvil,Amboss,Anvil,Anvil,Anvil,Anvil,Anvil,Anvil,Anvil,Anvil,Anvil
 STR_DZR_CR_HP_DRILL,Drill press,Drill press,Bohrmaschine,Drill press,Drill press,Drill press,Drill press,Drill press,Drill press,Drill press,Drill press,Drill press
 STR_DZR_CR_HP_GRINDER,Bench grinder,Bench grinder,Schleifgerät,Bench grinder,Bench grinder,Bench grinder,Bench grinder,Bench grinder,Bench grinder,Bench grinder,Bench grinder,Bench grinder

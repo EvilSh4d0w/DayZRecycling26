@@ -1,5 +1,107 @@
 class DZR_CR_FirewoodStorage : Container_Base
 {
+	protected int m_DZR_CR_WoodStage;
+
+	void DZR_CR_FirewoodStorage()
+	{
+		RegisterNetSyncVariableInt("m_DZR_CR_WoodStage", 0, 4);
+	}
+
+	override void EEInit()
+	{
+		super.EEInit();
+		DZR_CR_UpdateWoodVisual();
+		if (GetGame().IsServer())
+			DZR_CR_QueueWoodUpdate();
+	}
+
+	void ~DZR_CR_FirewoodStorage()
+	{
+		if (GetGame())
+			GetGame().GetCallQueue(CALL_CATEGORY_SYSTEM).Remove(DZR_CR_UpdateWoodStock);
+	}
+
+	override void EEOnAfterLoad()
+	{
+		super.EEOnAfterLoad();
+		DZR_CR_QueueWoodUpdate();
+	}
+
+	override void OnAttachmentQuantityChangedEx(ItemBase item, float delta)
+	{
+		super.OnAttachmentQuantityChangedEx(item, delta);
+		if (item && item.IsKindOf("Firewood"))
+			DZR_CR_QueueWoodUpdate();
+	}
+
+	override void OnVariablesSynchronized()
+	{
+		super.OnVariablesSynchronized();
+		DZR_CR_UpdateWoodVisual();
+	}
+
+	protected void DZR_CR_UpdateWoodVisual()
+	{
+		if (m_DZR_CR_WoodStage >= 1)
+			SetAnimationPhase("wood_layer_1", 0);
+		else
+			SetAnimationPhase("wood_layer_1", 1);
+		if (m_DZR_CR_WoodStage >= 2)
+			SetAnimationPhase("wood_layer_2", 0);
+		else
+			SetAnimationPhase("wood_layer_2", 1);
+		if (m_DZR_CR_WoodStage >= 3)
+			SetAnimationPhase("wood_layer_3", 0);
+		else
+			SetAnimationPhase("wood_layer_3", 1);
+		if (m_DZR_CR_WoodStage >= 4)
+			SetAnimationPhase("wood_layer_4", 0);
+		else
+			SetAnimationPhase("wood_layer_4", 1);
+	}
+
+	void DZR_CR_QueueWoodUpdate()
+	{
+		if (!GetGame().IsServer() || IsSetForDeletion())
+			return;
+		GetGame().GetCallQueue(CALL_CATEGORY_SYSTEM).Remove(DZR_CR_UpdateWoodStock);
+		GetGame().GetCallQueue(CALL_CATEGORY_SYSTEM).CallLater(DZR_CR_UpdateWoodStock, 100, false);
+	}
+
+	protected void DZR_CR_UpdateWoodStock()
+	{
+		if (!GetGame().IsServer() || IsSetForDeletion())
+			return;
+
+		CargoBase cargo = GetInventory().GetCargo();
+		float quantity;
+		float stackMax;
+		if (cargo)
+		{
+			for (int i = 0; i < cargo.GetItemCount(); i++)
+			{
+				ItemBase wood = ItemBase.Cast(cargo.GetItem(i));
+				if (wood && wood.IsKindOf("Firewood"))
+				{
+					quantity += wood.GetQuantity();
+					stackMax = wood.GetQuantityMax();
+				}
+			}
+		}
+
+		int stage;
+		// Vanilla firewood occupies 5x2 cells; this cargo holds 20 full stacks.
+		if (quantity > 0 && stackMax > 0)
+			stage = Math.Clamp(Math.Ceil(quantity * 4 / (stackMax * 20)), 1, 4);
+
+		if (stage != m_DZR_CR_WoodStage)
+		{
+			m_DZR_CR_WoodStage = stage;
+			DZR_CR_UpdateWoodVisual();
+			SetSynchDirty();
+		}
+	}
+
 	override bool CanReceiveItemIntoCargo(EntityAI item)
 	{
 		DZR_CR_Workbench workbench = DZR_CR_Workbench.Cast(GetHierarchyParent());
@@ -13,6 +115,39 @@ class DZR_CR_FirewoodStorage : Container_Base
 		if (parent && parent.IsInherited(DZR_CR_Workbench))
 			return false;
 		return super.CanDetachAttachment(parent);
+	}
+}
+
+modded class Firewood
+{
+	override void EEItemLocationChanged(notnull InventoryLocation oldLoc, notnull InventoryLocation newLoc)
+	{
+		super.EEItemLocationChanged(oldLoc, newLoc);
+		if (!GetGame().IsServer())
+			return;
+
+		DZR_CR_FirewoodStorage oldStorage = DZR_CR_FirewoodStorage.Cast(oldLoc.GetParent());
+		DZR_CR_FirewoodStorage newStorage = DZR_CR_FirewoodStorage.Cast(newLoc.GetParent());
+		if (oldStorage)
+			oldStorage.DZR_CR_QueueWoodUpdate();
+		if (newStorage && newStorage != oldStorage)
+			newStorage.DZR_CR_QueueWoodUpdate();
+	}
+
+	override void EEOnAfterLoad()
+	{
+		super.EEOnAfterLoad();
+		DZR_CR_FirewoodStorage storage = DZR_CR_FirewoodStorage.Cast(GetHierarchyParent());
+		if (storage)
+			storage.DZR_CR_QueueWoodUpdate();
+	}
+
+	override void EEDelete(EntityAI parent)
+	{
+		super.EEDelete(parent);
+		DZR_CR_FirewoodStorage storage = DZR_CR_FirewoodStorage.Cast(parent);
+		if (storage)
+			storage.DZR_CR_QueueWoodUpdate();
 	}
 }
 

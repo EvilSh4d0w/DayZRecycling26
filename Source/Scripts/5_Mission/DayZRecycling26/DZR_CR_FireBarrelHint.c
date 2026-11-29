@@ -1,0 +1,42 @@
+modded class ActionTargetsCursor
+{
+	protected Widget m_DZR_CR_FireBarrelHint;
+	protected TextWidget m_DZR_CR_FireBarrelHintText;
+
+	override protected void OnWidgetScriptInit(Widget w)
+	{
+		super.OnWidgetScriptInit(w);
+
+		m_DZR_CR_FireBarrelHint = GetGame().GetWorkspace().CreateWidgets("DayZRecycling26/DZR_CR/data/gui/fire_barrel_hint.layout", m_Root);
+		if (!m_DZR_CR_FireBarrelHint)
+		{
+			Error("[DZR_CR] Could not create the fire barrel action hint.");
+			return;
+		}
+
+		m_DZR_CR_FireBarrelHintText = TextWidget.Cast(m_DZR_CR_FireBarrelHint.FindAnyWidget("DZR_CR_FireBarrelHintText"));
+		if (!m_DZR_CR_FireBarrelHintText)
+			Error("[DZR_CR] Fire barrel action hint text widget is missing.");
+	}
+
+	override protected void PrepareCursorContent()
+	{
+		super.PrepareCursorContent();
+
+		if (!m_DZR_CR_FireBarrelHint || !m_DZR_CR_FireBarrelHintText)
+			return;
+
+		ActionBase action;
+		if (m_AM && m_Target && m_AM.GetActionState() < 1)
+			action = m_AM.GetPossibleAction(DZR_CR_FireBarrelInput);
+
+		bool showHint = action && action.CanBeStarted();
+		m_DZR_CR_FireBarrelHint.Show(showHint);
+		if (showHint)
+		{
+			string actionText = Widget.TranslateString(action.GetText());
+			string hint = Widget.TranslateString("#STR_DZR_CR_FIRE_BARREL_HINT");
+			m_DZR_CR_FireBarrelHintText.SetText(string.Format(hint, actionText));
+		}
+	}
+}

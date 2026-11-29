@@ -30,6 +30,7 @@ class CfgMods
 		dir = "DayZRecycling26";
 		name = "DayZ Recycling 26";
 		type = "mod";
+		inputs = "DayZRecycling26/DZR_CR/inputs.xml";
 		dependencies[] =
 		{
 			"Game",

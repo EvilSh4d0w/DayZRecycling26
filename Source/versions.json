@@ -2,7 +2,7 @@
   "mod": {
     "id": "DayZRecycling26",
     "name": "DayZ Recycling 26",
-    "version": "0.2.0-dev.2",
+    "version": "0.2.0-dev.3",
     "status": "in_development",
     "author": "EvilSh4d0w",
     "repository": "https://github.com/EvilSh4d0w/DayZRecycling26"
@@ -49,7 +49,7 @@
     },
     {
       "id": "crafting-recycling",
-      "version": "0.1.0-dev.2",
+      "version": "0.1.0-dev.3",
       "status": "in_development",
       "components": [],
       "integrations": []

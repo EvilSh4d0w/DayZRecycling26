@@ -14,6 +14,8 @@ class DZR_CR_Workbench : Container_Base
 		super.SetActions();
 		AddAction(DZR_CR_ActionOpenWorkbench);
 		AddAction(DZR_CR_ActionCloseWorkbench);
+		AddAction(DZR_CR_ActionOpenFireBarrel);
+		AddAction(DZR_CR_ActionCloseFireBarrel);
 	}
 
 	override void Open()
@@ -21,6 +23,7 @@ class DZR_CR_Workbench : Container_Base
 		if (!GetGame().IsServer() || m_DZR_CR_Open)
 			return;
 		m_DZR_CR_Open = true;
+		DZR_CR_SyncStorageBarrels();
 		SetSynchDirty();
 	}
 
@@ -29,7 +32,29 @@ class DZR_CR_Workbench : Container_Base
 		if (!GetGame().IsServer() || !m_DZR_CR_Open)
 			return;
 		m_DZR_CR_Open = false;
+		DZR_CR_SyncStorageBarrels();
 		SetSynchDirty();
+	}
+
+	protected void DZR_CR_SyncStorageBarrels()
+	{
+		if (!GetGame().IsServer() || IsSetForDeletion())
+			return;
+
+		DZR_CR_SyncStorageBarrel(Barrel_ColorBase.Cast(FindAttachmentBySlotName("DZR_CR_BlueBarrel")));
+		DZR_CR_SyncStorageBarrel(Barrel_ColorBase.Cast(FindAttachmentBySlotName("DZR_CR_YellowBarrel")));
+	}
+
+	protected void DZR_CR_SyncStorageBarrel(Barrel_ColorBase barrel)
+	{
+		if (!barrel || barrel.IsOpen() == m_DZR_CR_Open)
+			return;
+
+		if (m_DZR_CR_Open)
+			barrel.Open();
+		else
+			barrel.Close();
+		barrel.SetSynchDirty();
 	}
 
 	override bool IsOpen()
@@ -116,14 +141,21 @@ class DZR_CR_Workbench : Container_Base
 	{
 		super.EEInit();
 		if (GetGame().IsServer())
+		{
 			GetGame().GetCallQueue(CALL_CATEGORY_SYSTEM).CallLater(DZR_CR_EnsureFirewoodStorage, 1000, false);
+			GetGame().GetCallQueue(CALL_CATEGORY_SYSTEM).CallLater(DZR_CR_SyncStorageBarrels, 1000, false);
+		}
 	}
 
 	override void EEItemAttached(EntityAI item, string slot_name)
 	{
 		super.EEItemAttached(item, slot_name);
-		if (GetGame().IsServer() && slot_name == "DZR_CR_FireBarrel")
+		if (!GetGame().IsServer())
+			return;
+		if (slot_name == "DZR_CR_FireBarrel")
 			GetGame().GetCallQueue(CALL_CATEGORY_SYSTEM).CallLater(DZR_CR_EnsureFirewoodStorage, 1000, false);
+		else if (slot_name == "DZR_CR_BlueBarrel" || slot_name == "DZR_CR_YellowBarrel")
+			GetGame().GetCallQueue(CALL_CATEGORY_SYSTEM).CallLater(DZR_CR_SyncStorageBarrels, 100, false);
 	}
 
 	override void EEItemDetached(EntityAI item, string slot_name)

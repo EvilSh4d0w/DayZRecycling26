@@ -73,6 +73,18 @@ class CfgVehicles
 		inventorySlot[] = {"DZR_CR_FirewoodStorage"};
 		weight = 10000;
 		itemSize[] = {10,10};
+		class AnimationSources
+		{
+			class wood_layer_1
+			{
+				source = "user";
+				animPeriod = 0.01;
+				initPhase = 1;
+			};
+			class wood_layer_2: wood_layer_1 {};
+			class wood_layer_3: wood_layer_1 {};
+			class wood_layer_4: wood_layer_1 {};
+		};
 		class Cargo
 		{
 			itemsCargoSize[] = {10,20};
