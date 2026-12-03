@@ -61,6 +61,52 @@
 		weight = 50;
 		itemSize[] = {6,4};
 	};
+	class DZR_CR_HP_Component: Inventory_Base
+	{
+		scope = 0;
+		weight = 1;
+		itemBehaviour = 0;
+		class DamageSystem
+		{
+			class GlobalHealth
+			{
+				class Health
+				{
+					hitpoints = 250;
+				};
+			};
+		};
+	};
+	class DZR_CR_HP_Battery: DZR_CR_HP_Component
+	{
+		scope = 2;
+		displayName = "$STR_DZR_CR_HP_BATTERY";
+		model = "DayZRecycling26\DZR_CR\models\hp\battery\dzr_cr_hp_battery.p3d";
+		itemSize[] = {1,1};
+	};
+	class DZR_CR_HP_CircuitBoard: DZR_CR_HP_Component
+	{
+		scope = 2;
+		displayName = "$STR_DZR_CR_HP_CIRCUIT";
+		model = "DayZRecycling26\DZR_CR\models\hp\plata\dzr_cr_hp_plata.p3d";
+		itemSize[] = {1,1};
+	};
+	class DZR_CR_HP_Tester: DZR_CR_HP_Component
+	{
+		scope = 2;
+		displayName = "$STR_DZR_CR_HP_TESTER";
+		model = "DayZRecycling26\DZR_CR\models\hp\tester\dzr_cr_hp_tester.p3d";
+		itemSize[] = {1,2};
+	};
+	class DZR_CR_HP_PipeComponent: DZR_CR_HP_Component
+	{
+		scope = 2;
+		displayName = "$STR_DZR_CR_HP_PIPE_COMPONENT";
+		model = "DayZRecycling26\DZR_CR\models\hp\tryba\dzr_cr_hp_pipe.p3d";
+		hiddenSelections[] = {"zbytek"};
+		hiddenSelectionsTextures[] = {"DayZRecycling26\DZR_CR\models\hp\tryba\data\metal_pipe_co.paa"};
+		itemSize[] = {1,2};
+	};
 	class Crowbar: Inventory_Base
 	{
 		inventorySlot[] += {"DZR_CR_HP_Crowbar"};

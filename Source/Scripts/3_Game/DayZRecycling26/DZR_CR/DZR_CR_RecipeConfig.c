@@ -1,0 +1,320 @@
+class DZR_CR_RecipeComponent
+{
+	string Classname;
+	int Amount;
+	bool Destroy;
+}
+
+class DZR_CR_RecipeTool
+{
+	string Classname;
+	int Amount;
+	float WearHP;
+	bool Destroy;
+}
+
+class DZR_CR_RecipeResult
+{
+	string Classname;
+	int Amount;
+}
+
+class DZR_CR_Recipe
+{
+	string Id;
+	string RecipeName;
+	string Result;
+	int ResultCount;
+	ref array<ref DZR_CR_RecipeResult> Results;
+	int DurationSeconds;
+	ref array<ref DZR_CR_RecipeComponent> CraftComponents;
+	ref array<ref DZR_CR_RecipeTool> ToolAttachmentsNeed;
+	ref array<string> AttachmentsNeed;
+	string CategoryName;
+
+	bool Validate(out string errorMessage)
+	{
+		if (Id == "" || RecipeName == "")
+		{
+			errorMessage = "Id and RecipeName are required.";
+			return false;
+		}
+		if (DurationSeconds < 1)
+		{
+			errorMessage = "DurationSeconds must be positive.";
+			return false;
+		}
+		if (!ValidateResults(errorMessage))
+			return false;
+		if (!CraftComponents || CraftComponents.Count() == 0)
+		{
+			errorMessage = "At least one CraftComponents entry is required.";
+			return false;
+		}
+		foreach (DZR_CR_RecipeComponent component : CraftComponents)
+		{
+			if (!component || component.Amount < 1)
+			{
+				errorMessage = "Every component needs a positive Amount.";
+				return false;
+			}
+			if (!ValidateClass(component.Classname, errorMessage))
+				return false;
+		}
+		if (ToolAttachmentsNeed)
+		{
+			foreach (DZR_CR_RecipeTool tool : ToolAttachmentsNeed)
+			{
+				if (!tool || tool.Amount < 1 || !(tool.WearHP >= 0))
+				{
+					errorMessage = "Every tool needs a positive Amount and non-negative WearHP.";
+					return false;
+				}
+				if (tool.Destroy)
+				{
+					errorMessage = "Tool attachments cannot be consumed or deleted.";
+					return false;
+				}
+				if (!ValidateClass(tool.Classname, errorMessage))
+					return false;
+			}
+		}
+		if (AttachmentsNeed)
+		{
+			foreach (string attachment : AttachmentsNeed)
+			{
+				if (!ValidateClass(attachment, errorMessage))
+					return false;
+			}
+		}
+		errorMessage = "";
+		return true;
+	}
+
+	protected bool ValidateResults(out string errorMessage)
+	{
+		if (!Results || Results.Count() == 0)
+		{
+			if (ResultCount < 1)
+			{
+				errorMessage = "ResultCount must be positive when Results is empty.";
+				return false;
+			}
+			return ValidateClass(Result, errorMessage);
+		}
+
+		if (Result != "" || ResultCount != 0)
+		{
+			errorMessage = "Use either Result and ResultCount or Results, not both.";
+			return false;
+		}
+		foreach (DZR_CR_RecipeResult result : Results)
+		{
+			if (!result || result.Amount < 1)
+			{
+				errorMessage = "Every result needs a positive Amount.";
+				return false;
+			}
+			if (!ValidateClass(result.Classname, errorMessage))
+				return false;
+		}
+		return true;
+	}
+
+	protected bool ValidateClass(string className, out string errorMessage)
+	{
+		if (className == "")
+		{
+			errorMessage = "A required item class is empty.";
+			return false;
+		}
+		if (!GetGame().ConfigIsExisting("CfgVehicles " + className) && !GetGame().ConfigIsExisting("CfgWeapons " + className) && !GetGame().ConfigIsExisting("CfgMagazines " + className))
+		{
+			errorMessage = "Unknown item class: " + className;
+			return false;
+		}
+		errorMessage = "";
+		return true;
+	}
+}
+
+class DZR_CR_RecipeCategory
+{
+	string CategoryName;
+	ref array<ref DZR_CR_Recipe> CraftItems;
+}
+
+class DZR_CR_RecipeFile
+{
+	int ConfigVersion;
+	ref array<ref DZR_CR_RecipeCategory> Categories;
+}
+
+class DZR_CR_RecipeConfig
+{
+	static const string ROOT = "$profile:DayZRecycling26\\DZR_CR";
+	protected static ref array<ref DZR_CR_Recipe> s_Recipes;
+	protected static bool s_Loaded;
+
+	static bool IsLoaded()
+	{
+		return s_Loaded;
+	}
+
+	static int Count()
+	{
+		if (!s_Recipes)
+			return 0;
+		return s_Recipes.Count();
+	}
+
+	static DZR_CR_Recipe FindRecipe(string id)
+	{
+		if (!s_Loaded || !s_Recipes)
+			return null;
+		id.ToLower();
+		foreach (DZR_CR_Recipe recipe : s_Recipes)
+		{
+			string recipeId = recipe.Id;
+			recipeId.ToLower();
+			if (recipeId == id)
+				return recipe;
+		}
+		return null;
+	}
+
+	static void Initialize()
+	{
+		s_Loaded = false;
+		s_Recipes = null;
+		Load();
+	}
+
+	static void Load()
+	{
+		string errorMessage;
+		if (!EnsureDirectory("$profile:DayZRecycling26", errorMessage) || !EnsureDirectory(ROOT, errorMessage) || !EnsureDirectory(ROOT + "\\C", errorMessage) || !EnsureDirectory(ROOT + "\\R", errorMessage))
+		{
+			ReportLoadError(errorMessage);
+			return;
+		}
+		ref array<ref DZR_CR_Recipe> recipes = new array<ref DZR_CR_Recipe>();
+		ref array<string> ids = new array<string>();
+		if (!LoadDirectory(ROOT + "\\C", recipes, ids, errorMessage) || !LoadDirectory(ROOT + "\\R", recipes, ids, errorMessage))
+		{
+			ReportLoadError(errorMessage);
+			return;
+		}
+		s_Recipes = recipes;
+		s_Loaded = true;
+		Print("[DZR_CR] Loaded " + recipes.Count().ToString() + " recipes. Recipe execution is not implemented.");
+	}
+
+	protected static void ReportLoadError(string errorMessage)
+	{
+		if (s_Loaded)
+			Print("[DZR_CR] ERROR: Recipe loading failed; retaining the last valid recipe list: " + errorMessage);
+		else
+			Print("[DZR_CR] ERROR: Recipe loading failed; no recipe list is available: " + errorMessage);
+	}
+
+	protected static bool EnsureDirectory(string path, out string errorMessage)
+	{
+		if (FileExist(path) || MakeDirectory(path))
+			return true;
+		errorMessage = "Could not create or access directory " + path;
+		return false;
+	}
+
+	protected static bool LoadDirectory(string directory, array<ref DZR_CR_Recipe> recipes, array<string> ids, out string errorMessage)
+	{
+		string name;
+		FileAttr attributes;
+		FindFileHandle handle = FindFile(directory + "\\*", name, attributes, FindFileFlags.ALL);
+		if (!handle)
+			return true;
+		ref array<string> directories = new array<string>();
+		bool success = true;
+		bool next = true;
+		while (next)
+		{
+			if (name != "." && name != "..")
+			{
+				string path = directory + "\\" + name;
+				if (attributes & FileAttr.DIRECTORY)
+					directories.Insert(path);
+				else
+				{
+					string lowerName = name;
+					lowerName.ToLower();
+					if (lowerName.Length() >= 5 && lowerName.Substring(lowerName.Length() - 5, 5) == ".json")
+					{
+						if (!LoadFile(path, recipes, ids, errorMessage))
+						{
+							success = false;
+							break;
+						}
+					}
+				}
+			}
+			next = FindNextFile(handle, name, attributes);
+		}
+		CloseFindFile(handle);
+		if (!success)
+			return false;
+		foreach (string child : directories)
+		{
+			if (!LoadDirectory(child, recipes, ids, errorMessage))
+				return false;
+		}
+		return true;
+	}
+
+	protected static bool LoadFile(string path, array<ref DZR_CR_Recipe> recipes, array<string> ids, out string errorMessage)
+	{
+		DZR_CR_RecipeFile file = new DZR_CR_RecipeFile();
+		string detail;
+		if (!JsonFileLoader<DZR_CR_RecipeFile>.LoadFile(path, file, detail))
+		{
+			errorMessage = path + ": " + detail;
+			return false;
+		}
+		if (!file || file.ConfigVersion != 2 || !file.Categories || file.Categories.Count() == 0)
+		{
+			errorMessage = path + ": ConfigVersion must be 2 and Categories must contain at least one category.";
+			return false;
+		}
+		foreach (DZR_CR_RecipeCategory category : file.Categories)
+		{
+			if (!category || category.CategoryName == "" || !category.CraftItems || category.CraftItems.Count() == 0)
+			{
+				errorMessage = path + ": every category needs a CategoryName and at least one CraftItems entry.";
+				return false;
+			}
+			foreach (DZR_CR_Recipe recipe : category.CraftItems)
+			{
+				if (!recipe)
+				{
+					errorMessage = path + ": category " + category.CategoryName + " contains an empty recipe.";
+					return false;
+				}
+				if (!recipe.Validate(detail))
+				{
+					errorMessage = path + ": category " + category.CategoryName + ", recipe " + recipe.Id + ": " + detail;
+					return false;
+				}
+				string id = recipe.Id;
+				id.ToLower();
+				if (ids.Find(id) != -1)
+				{
+					errorMessage = path + ": duplicate recipe Id: " + recipe.Id;
+					return false;
+				}
+				recipe.CategoryName = category.CategoryName;
+				ids.Insert(id);
+				recipes.Insert(recipe);
+			}
+		}
+		return true;
+	}
+}

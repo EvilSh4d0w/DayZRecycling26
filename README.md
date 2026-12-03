@@ -15,7 +15,75 @@ Die beiden Bereiche lassen sich unabhängig voneinander aktivieren. Kompostieren
 
 Nach den Spieltests vom 21.11.2026 gelten Kompostierung, Verpackungsrecycling und die Vanilla-Discord-Chatweiterleitung nach Einschätzung des Betreibers vorerst als fertig; das Balancing der beiden Recyclingmodule ist abgeschlossen. Erweiterungen wie Munitions- und Schrottverwertung sind Ideen für später und noch nicht enthalten.
 
-Das neue Modul `DZR_CR` für Recycling und Crafting befindet sich in Entwicklung. Das aufstellbare `DZR_CR_WorkbenchKit` erzeugt eine stationäre `DZR_CR_Workbench` mit einem vorläufigen Cargo von 10 × 50 Feldern. Die Werkbank muss über die Aktion „Öffnen“ geöffnet werden, bevor ihr Inventar einschließlich der Anbauten und deren Inhalte zugänglich ist. Über „Schließen“ wird der Zugriff wieder gesperrt; nach einem Serverneustart ist sie zunächst geschlossen. Eingelagerte Gegenstände bleiben erhalten. Eine leere Werkbank kann mit einem Schraubendreher wieder zu einem Kit abgebaut werden; Gegenstände und Anbauteile müssen zuvor entfernt werden. Die Cargo-Größe kann in `Source/DZR_CR/CfgVehicles.hpp` geändert werden. Rezepte und Craftingfunktionen sind noch nicht enthalten.
+Das neue Modul `DZR_CR` für Recycling und Crafting befindet sich in Entwicklung. Das aufstellbare `DZR_CR_WorkbenchKit` erzeugt eine stationäre `DZR_CR_Workbench` mit einem vorläufigen Cargo von 10 × 50 Feldern. Die Werkbank muss über die Aktion „Öffnen“ geöffnet werden, bevor ihr Inventar einschließlich der Anbauten und deren Inhalte zugänglich ist. Über „Schließen“ wird der Zugriff wieder gesperrt; nach einem Serverneustart ist sie zunächst geschlossen. Eingelagerte Gegenstände bleiben erhalten. Eine leere Werkbank kann mit einem Schraubendreher wieder zu einem Kit abgebaut werden; Gegenstände und Anbauteile müssen zuvor entfernt werden. Die Cargo-Größe kann in `Source/DZR_CR/CfgVehicles.hpp` geändert werden. Rezeptdateien können eingelesen, aber noch nicht ausgeführt werden.
+
+Die Kollisionsbox der Werkbankvorschau wird am Modell ausgerichtet; die übrigen Platzierungsprüfungen bleiben aktiv. Die Platzierung in Gebäuden, insbesondere von anderen Mods, muss noch im Spiel geprüft werden.
+
+### Rezeptdateien der Werkbank (Entwicklungsstand)
+
+Der Server legt unter seinem Profil `$profile:DayZRecycling26\DZR_CR` die Ordner `C` für Crafting und `R` für Reparatur/Recycling an. JSON-Dateien können unmittelbar dort oder in beliebigen Unterordnern wie `C\Vanilla` und `C\MeineMod` liegen. Jede Datei enthält eine oder mehrere Kategorien; jede Kategorie enthält ein oder mehrere Rezepte. Beispiel:
+
+```json
+{
+  "ConfigVersion": 2,
+  "Categories": [
+    {
+      "CategoryName": "Medizin",
+      "CraftItems": [
+        {
+          "Id": "beispiel_verband",
+          "RecipeName": "Beispiel: Verband",
+          "Result": "BandageDressing",
+          "ResultCount": 1,
+          "DurationSeconds": 30,
+          "CraftComponents": [
+            { "Classname": "Rag", "Amount": 2, "Destroy": true }
+          ],
+          "ToolAttachmentsNeed": [],
+          "AttachmentsNeed": []
+        }
+      ]
+    }
+  ]
+}
+```
+
+Weitere Rezeptobjekte können durch Kommas getrennt in derselben `CraftItems`-Liste stehen oder auf mehrere Dateien verteilt werden. `CategoryName` wird mit jedem Rezept gespeichert und soll später dessen Kategorie im Menü bestimmen. Die `Id` muss über alle Dateien hinweg eindeutig sein. Das Beispiel dient nur zur Erprobung und ist kein abgestimmtes Spielrezept; es wird nicht automatisch angelegt.
+
+Alternativ zu `Result` und `ResultCount` kann ein Rezept mit `Results` mehrere Ausgaben beschreiben, beispielsweise für das spätere Recycling:
+
+```json
+"Results": [
+  { "Classname": "Nail", "Amount": 3 },
+  { "Classname": "WoodenStick", "Amount": 2 }
+]
+```
+
+Diese Liste ersetzt `Result` und `ResultCount` im jeweiligen Rezept; beide Formen gleichzeitig sind nicht zulässig. Jede Klasse muss existieren und jede Menge positiv sein. Das Beispiel zeigt nur das Format und legt keine Rezeptausführung oder Stapelverarbeitung fest.
+
+`DurationSeconds` beschreibt die geplante Dauer in Sekunden. `CraftComponents` enthält Materialien: `Destroy: true` bedeutet Verbrauch, `false` keinen Verbrauch; bei fehlendem `Destroy` gilt `false`. `Amount` soll später Einzelstücke beziehungsweise bei Stapelgegenständen die Einheiten im Stapel zählen, nicht vollständige Stapel. `ToolAttachmentsNeed` beschreibt anzubauende Werkzeuge und deren Verschleiß `WearHP` in HP. Die Werkzeuge dürfen durch den Verschleiß ruiniert, aber nicht gelöscht werden; ruinierte Werkzeuge sollen nicht verwendbar sein. `AttachmentsNeed` enthält weitere benötigte Geräteklassen. Leere Listen bedeuten, dass keine entsprechenden Anbauten benötigt werden.
+
+Das vorherige Format mit `ConfigVersion: 1` und `Recipes` wird nicht automatisch übernommen und muss auf Version 2 umgestellt werden. Diese Versionsnummer betrifft nur das Rezeptformat; die Einstellungen in `Crafting_Recycling.json` behalten ihre eigene `ConfigVersion`. Eine Kategorieanzeige, Mengenverarbeitung, Zeitmessung, Verschleiß und die Prüfung tatsächlicher Anbauten sind noch nicht implementiert.
+
+Beim Serverstart und bei aktiviertem automatischem Nachladen danach regelmäßig werden alle Rezeptdateien eingelesen; die IDs müssen über `C` und `R` hinweg eindeutig sein, auch unabhängig von Groß- und Kleinschreibung. Fehlendes Format, unbekannte Klassen und nicht positive Mengen führen zu einer Fehlermeldung mit Dateipfad im Serverlog. Bei einem Fehler bleibt die letzte vollständig gültige Rezeptliste erhalten; war noch keine gültige Liste verfügbar, bleiben die Rezepte ungeladen.
+
+Der Server erstellt `$profile:DayZRecycling26\Crafting_Recycling.json` mit folgendem Standard:
+
+```json
+{
+  "ConfigVersion": 1,
+  "AutoReloadEnabled": true,
+  "ReloadIntervalSeconds": 30
+}
+```
+
+`AutoReloadEnabled` schaltet das automatische Nachladen mit `true` ein und mit `false` aus. `ReloadIntervalSeconds` bestimmt das Intervall in Sekunden; zulässig sind ganze Zahlen von 1 bis 86400, auch wenn das Nachladen ausgeschaltet ist. Änderungen werden beim nächsten geplanten Nachladen übernommen. Nach dem Ausschalten werden weder Einstellungen noch Rezepte automatisch geprüft; zum Wiedereinschalten die Einstellung ändern und den Server neu starten. Beim Neustart werden die Rezepte unabhängig vom Schalter einmal eingelesen.
+
+Ist die Einstellung während des Betriebs ungültig oder nicht lesbar, bleibt die bisherige Einstellung aktiv und ein Fehler wird protokolliert. Ist sie bereits beim Serverstart ungültig, ist das automatische Nachladen deaktiviert, bis sie korrigiert und der Server neu gestartet wurde. Jeder Ladevorgang wird im Serverlog gemeldet.
+
+Der Betreiber sollte Rezepte vor dem Hochladen vollständig vorbereiten und Dateien möglichst atomar ersetzen, beispielsweise durch Hochladen unter anderem Namen und anschließendes Umbenennen. Eine gültige, aber noch unvollständige Datei kann sonst bereits übernommen werden; gelöschte Dateien entfernen ihre Rezepte beim nächsten erfolgreichen Einlesen. Neue Mods oder Gegenstandsklassen erfordern weiterhin einen Serverneustart. Die Rezeptausführung, die Unterscheidung der Verarbeitung für Crafting/Reparatur/Recycling, Bücher, das Menü und eine Client-Synchronisation sind noch nicht implementiert.
+
+Ein isolierter Test-Build auf DayZ-Server `1.30.164423` bestand 243 serverseitige Prüfungen, darunter das neue Rezeptformat, automatisches Nachladen, ungültige Eingaben, bestehende Werkbankregressionen und das Erzeugen der vier zusätzlichen HP-Gegenstände. Weitere isolierte Serverstarts prüften Voreinstellungen, Aus- und Wiedereinschalten sowie die Erholung nach ungültigen Rezepten beim Start. Darstellung und Bedienung im Client, Mehrspielerbetrieb und Persistenz wurden damit nicht geprüft.
 
 Die Werkbank besitzt Inventarplätze für die Vanilla-Munitionskiste `AmmoBox`, die Holzkiste `WoodenCrate` als Waffenkiste sowie ein blaues und ein gelbes Fass. Im Werkbank-Cargo sind Waffen, Waffenanbauteile, Magazine, Munition und Behälter mit eigenem Inventar gesperrt; Werkzeuge mit Nahkampffunktion bleiben erlaubt. Die angebrachte Munitionskiste nimmt nur lose und verpackte Munition auf. Die angebrachte Waffenkiste nimmt Waffen, Waffenanbauteile und leere Magazine auf; Magazine in Waffen müssen ebenfalls leer sein, eine Patrone im Patronenlager ist erlaubt. Diese Kistenregeln gelten nur an der Werkbank: Kisten mit unzulässigem Inhalt können nicht angebracht werden und ihr Inhalt wird nicht gelöscht. Die angebrachten blauen und gelben Fässer werden mit der Werkbank geöffnet und geschlossen; dabei ändern sich auch ihr Vanilla-Cargozugriff und ihre Regenwasseraufnahme.
 
@@ -28,6 +96,8 @@ Das angebaute Feuerfass behält seine drei Vanilla-Kochplätze; darauf sind nur 
 Für die PC-Inventaransicht gibt es eine neue einklappbare Darstellung der Cargo-Bereiche von Munitionskiste, Waffenkiste, blauem und gelbem Fass sowie Holzlager, sofern sie keine eigene Anbauansicht benötigen. Der Klappzustand gilt nur für die aktuelle Inventaransicht. Die Werkzeugplätze und das Feuerfass behalten ihre bisherige Darstellung; die neue Bedienung einschließlich Ziehen und Ablegen ist noch nicht im Client getestet.
 
 Die Werkbank besitzt außerdem die HP-Werkzeug- und Geräteslots einschließlich Nägeln und Metallblechen. Sieben HP-Geräte sind als eigene Gegenstände verfügbar: `DZR_CR_HP_Anvil`, `DZR_CR_HP_Drill`, `DZR_CR_HP_Grinder`, `DZR_CR_HP_File`, `DZR_CR_HP_Oiler`, `DZR_CR_HP_SolderingIron` und `DZR_CR_HP_Vise`. Die Geräte müssen vorerst beispielsweise per Admin-Werkzeug bereitgestellt werden; Herstellungsrezepte gibt es noch nicht. Der ursprüngliche Mikroskop-Proxy bleibt ohne Inventarslot und Funktion.
+
+Zusätzlich sind die HP-Modelle als eigene Gegenstände `DZR_CR_HP_Battery`, `DZR_CR_HP_CircuitBoard`, `DZR_CR_HP_Tester` und `DZR_CR_HP_PipeComponent` verfügbar. Sie besitzen noch keine eigenen Rezepte oder Funktionen; das HP-Rohrbauteil ersetzt nicht das Vanilla-Rohr am Werkbankslot.
 
 Die Werkbank und das Kit werden nicht automatisch als Loot verteilt. Serverbetreiber können sie wie beim HP-Beispiel manuell bereitstellen, etwa über ein Admin-Tool oder einen Händler. Für die Central Economy können die folgenden Einträge in das bestehende `<types>`-Element der Missionsdatei `db/types.xml` übernommen werden. `nominal=0` verhindert den automatischen Loot-Spawn; `lifetime` ist hier beispielhaft auf 45 Tage gesetzt und kann serverseitig angepasst werden:
 

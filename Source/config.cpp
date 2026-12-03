@@ -51,7 +51,8 @@ class CfgMods
 				{
 					"DayZRecycling26/Scripts/3_Game/DayZRecycling26/Composting",
 					"DayZRecycling26/Scripts/3_Game/DayZRecycling26/PackagingRecycling",
-					"DayZRecycling26/Scripts/3_Game/DayZRecycling26/DZ_IgC_DC_spy"
+					"DayZRecycling26/Scripts/3_Game/DayZRecycling26/DZ_IgC_DC_spy",
+					"DayZRecycling26/Scripts/3_Game/DayZRecycling26/DZR_CR"
 				};
 			};
 
