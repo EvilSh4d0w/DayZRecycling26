@@ -63,10 +63,10 @@ class DZR26_IgCDiscordServer
 		}
 
 		string json;
-		string serializationError;
-		if (!JsonFileLoader<DZR26_IgCDiscordPayload>.MakeData(payload, json, serializationError, false))
+		JsonSerializer serializer = new JsonSerializer();
+		if (!serializer.WriteToString(payload, false, json))
 		{
-			Print("[DZ_IgC_DC_spy] ERROR: Could not serialize a Discord chat message: " + serializationError);
+			Print("[DZ_IgC_DC_spy] ERROR: Could not serialize a Discord chat message: " + json);
 			return;
 		}
 

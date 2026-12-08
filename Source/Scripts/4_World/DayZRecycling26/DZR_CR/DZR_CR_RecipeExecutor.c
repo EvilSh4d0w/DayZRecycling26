@@ -243,8 +243,9 @@ class DZR_CR_RecipeExecutor
 		while (remainingAmount > 0)
 		{
 			int outputIndex = outputs.Count();
-			float offsetX = -0.25 + (outputIndex % 3) * 0.25;
-			float offsetZ = -0.2 + ((outputIndex / 3) % 3) * 0.2;
+			float offsetX = -0.25 + Math.ModFloat(outputIndex, 3) * 0.25;
+			int rowIndex = outputIndex / 3;
+			float offsetZ = -0.2 + Math.ModFloat(rowIndex, 3) * 0.2;
 			vector outputPosition = workbench.ModelToWorld(Vector(offsetX, 0.9, offsetZ));
 			Object createdObject = GetGame().CreateObjectEx(className, outputPosition, ECE_CREATEPHYSICS);
 			ItemBase createdItem = ItemBase.Cast(createdObject);
