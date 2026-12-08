@@ -1,0 +1,207 @@
+FrameWidgetClass DZR_CR_WorkbenchMenuRoot {
+ visible 1
+ ignorepointer 0
+ position 0.05 0.06
+ size 0.9 0.88
+ halign center_ref
+ valign center_ref
+ hexactpos 0
+ vexactpos 0
+ hexactsize 0
+ vexactsize 0
+ {
+  ImageWidgetClass DZR_CR_MenuFrameTexture {
+   visible 1
+   ignorepointer 1
+   position 0 0
+   size 1 1
+   hexactpos 0
+   vexactpos 0
+   hexactsize 0
+   vexactsize 0
+   image0 ""
+  }
+  PanelWidgetClass DZR_CR_MenuBackground {
+   visible 1
+   color 0 0 0 0.92
+   position 0.016 0.016
+   size 0.968 0.968
+   hexactpos 0
+   vexactpos 0
+   hexactsize 0
+   vexactsize 0
+   {
+    TextWidgetClass DZR_CR_MenuTitle {
+     position 0.03 0.02
+     size 0.5 0.06
+     hexactpos 0
+     vexactpos 0
+     hexactsize 0
+     vexactsize 0
+     text "DZR Werkbank"
+     font "gui/fonts/MetronBook24"
+    }
+    ButtonWidgetClass DZR_CR_CraftingTab {
+     position 0.03 0.1
+     size 0.18 0.06
+     hexactpos 0
+     vexactpos 0
+     hexactsize 0
+     vexactsize 0
+     text "Herstellen"
+    }
+    ButtonWidgetClass DZR_CR_RepairTab {
+     position 0.22 0.1
+     size 0.18 0.06
+     hexactpos 0
+     vexactpos 0
+     hexactsize 0
+     text "Reparieren"
+    }
+    ButtonWidgetClass DZR_CR_RecyclingTab {
+     position 0.41 0.1
+     size 0.18 0.06
+     hexactpos 0
+     vexactpos 0
+     hexactsize 0
+     text "Recycling"
+    }
+    TextWidgetClass DZR_CR_SearchLabel {
+     position 0.64 0.07
+     size 0.25 0.03
+     hexactpos 0
+     vexactpos 0
+     hexactsize 0
+     vexactsize 0
+     text ""
+    }
+    EditBoxWidgetClass DZR_CR_SearchBox {
+     position 0.64 0.1
+     size 0.25 0.06
+     hexactpos 0
+     vexactpos 0
+     hexactsize 0
+     vexactsize 0
+     text ""
+    }
+    TextWidgetClass DZR_CR_CategoryLabel {
+     position 0.03 0.19
+     size 0.18 0.05
+     hexactpos 0
+     vexactpos 0
+     hexactsize 0
+     vexactsize 0
+     text "Kategorien"
+    }
+    ScrollWidgetClass DZR_CR_CategoryScroll {
+     position 0.03 0.25
+     size 0.19 0.62
+     hexactpos 0
+     vexactpos 0
+     hexactsize 0
+     vexactsize 0
+     "Scrollbar V" 1
+     {
+      WrapSpacerWidgetClass DZR_CR_CategoryRows {
+       position 0 0
+       size 0.98 500
+       hexactpos 0
+       vexactpos 0
+       hexactsize 0
+       vexactsize 1
+       "Size To Content V" 1
+      }
+     }
+    }
+    TextWidgetClass DZR_CR_RecipeLabel {
+     position 0.24 0.19
+     size 0.28 0.05
+     hexactpos 0
+     vexactpos 0
+     hexactsize 0
+     vexactsize 0
+     text "Rezepte"
+    }
+    ScrollWidgetClass DZR_CR_RecipeScroll {
+     position 0.24 0.25
+     size 0.29 0.62
+     hexactpos 0
+     vexactpos 0
+     hexactsize 0
+     vexactsize 0
+     "Scrollbar V" 1
+     {
+      WrapSpacerWidgetClass DZR_CR_RecipeRows {
+       position 0 0
+       size 0.98 500
+       hexactpos 0
+       vexactpos 0
+       hexactsize 0
+       vexactsize 1
+       "Size To Content V" 1
+      }
+     }
+    }
+    MultilineTextWidgetClass DZR_CR_Details {
+     position 0.55 0.2
+     size 0.42 0.55
+     hexactpos 0
+     vexactpos 0
+     hexactsize 0
+     vexactsize 0
+     text ""
+     font "gui/fonts/MetronBook18"
+     "text valign" top
+    }
+    ImageWidgetClass DZR_CR_PreviewImage {
+     visible 0
+     ignorepointer 1
+     position 0.55 0.2
+     size 0.42 0.14
+     hexactpos 0
+     vexactpos 0
+     hexactsize 0
+     vexactsize 0
+     image0 ""
+    }
+    TextWidgetClass DZR_CR_Status {
+     position 0.55 0.77
+     size 0.42 0.04
+     hexactpos 0
+     vexactpos 0
+     hexactsize 0
+     vexactsize 0
+     text ""
+     font "gui/fonts/MetronBook18"
+    }
+    ProgressBarWidgetClass DZR_CR_Progress {
+     position 0.55 0.82
+     size 0.42 0.03
+     hexactpos 0
+     vexactpos 0
+     hexactsize 0
+     vexactsize 0
+     current 0
+    }
+    ButtonWidgetClass DZR_CR_StartButton {
+     position 0.64 0.89
+     size 0.18 0.07
+     hexactpos 0
+     vexactpos 0
+     hexactsize 0
+     vexactsize 0
+     text "Vorgang starten"
+    }
+    ButtonWidgetClass DZR_CR_CloseButton {
+     position 0.83 0.89
+     size 0.14 0.07
+     hexactpos 0
+     vexactpos 0
+     hexactsize 0
+     vexactsize 0
+     text "Schließen"
+    }
+   }
+  }
+ }
+}

@@ -13,15 +13,15 @@ werden geeignete geöffnete Dosen und Boxen gegen leere CookZ-Verpackungen getau
 
 Die beiden Bereiche lassen sich unabhängig voneinander aktivieren. Kompostieren ist standardmäßig eingeschaltet, Verpackungsrecycling ausgeschaltet.
 
-Nach den Spieltests vom 21.11.2026 gelten Kompostierung, Verpackungsrecycling und die Vanilla-Discord-Chatweiterleitung nach Einschätzung des Betreibers vorerst als fertig; das Balancing der beiden Recyclingmodule ist abgeschlossen. Erweiterungen wie Munitions- und Schrottverwertung sind Ideen für später und noch nicht enthalten.
+Nach den Spieltests vom 21.11.2026 gelten Kompostierung, Verpackungsrecycling und die Vanilla-Discord-Chatweiterleitung nach Einschätzung des Betreibers vorerst als fertig; das Balancing der beiden Recyclingmodule ist abgeschlossen. Munitions- und Schrottverwertung werden als Rezepte in die Werkbank integriert und nicht als eigenständige Module entwickelt.
 
-Das neue Modul `DZR_CR` für Recycling und Crafting befindet sich in Entwicklung. Das aufstellbare `DZR_CR_WorkbenchKit` erzeugt eine stationäre `DZR_CR_Workbench` mit einem vorläufigen Cargo von 10 × 50 Feldern. Die Werkbank muss über die Aktion „Öffnen“ geöffnet werden, bevor ihr Inventar einschließlich der Anbauten und deren Inhalte zugänglich ist. Über „Schließen“ wird der Zugriff wieder gesperrt; nach einem Serverneustart ist sie zunächst geschlossen. Eingelagerte Gegenstände bleiben erhalten. Eine leere Werkbank kann mit einem Schraubendreher wieder zu einem Kit abgebaut werden; Gegenstände und Anbauteile müssen zuvor entfernt werden. Die Cargo-Größe kann in `Source/DZR_CR/CfgVehicles.hpp` geändert werden. Rezeptdateien können eingelesen, aber noch nicht ausgeführt werden.
+Das Werkbankmodul `DZR_CR` ist in Entwicklung. Das aufstellbare `DZR_CR_WorkbenchKit` erzeugt eine stationäre `DZR_CR_Workbench` mit einem vorläufigen Cargo von 10 × 50 Feldern. Die Werkbank muss über die Aktion „Öffnen“ geöffnet werden, bevor ihr Inventar einschließlich der Anbauten und deren Inhalte zugänglich ist. Über „Schließen“ wird der Zugriff wieder gesperrt; nach einem Serverneustart ist sie zunächst geschlossen. Eingelagerte Gegenstände bleiben erhalten. Eine leere Werkbank kann mit einem Schraubendreher wieder zu einem Kit abgebaut werden; Gegenstände und Anbauteile müssen zuvor entfernt werden. Die Cargo-Größe kann in `Source/DZR_CR/CfgVehicles.hpp` geändert werden. Das Rezeptmenü öffnet sich standardmäßig mit `K`; Crafting- und Recyclingvorgänge starten über die Schaltfläche. Während der eingestellten Dauer ist die Werkbank gesperrt. Reparaturrezepte sind vorerst deaktiviert.
 
 Die Kollisionsbox der Werkbankvorschau wird am Modell ausgerichtet; die übrigen Platzierungsprüfungen bleiben aktiv. Die Platzierung in Gebäuden, insbesondere von anderen Mods, muss noch im Spiel geprüft werden.
 
 ### Rezeptdateien der Werkbank (Entwicklungsstand)
 
-Der Server legt unter seinem Profil `$profile:DayZRecycling26\DZR_CR` die Ordner `C` für Crafting und `R` für Reparatur/Recycling an. JSON-Dateien können unmittelbar dort oder in beliebigen Unterordnern wie `C\Vanilla` und `C\MeineMod` liegen. Jede Datei enthält eine oder mehrere Kategorien; jede Kategorie enthält ein oder mehrere Rezepte. Beispiel:
+Der Server legt unter seinem Profil `$profile:DayZRecycling26\DZR_CR` die Ordner `C` für Crafting und `R` für Recycling an. Rezepte in `R` können mit `OperationType: "Repair"` als Reparaturen markiert werden; diese bleiben deaktiviert, bis die Reparaturregeln umgesetzt sind. JSON-Dateien können unmittelbar dort oder in beliebigen Unterordnern wie `C\Vanilla` und `R\MeineMod` liegen. Jede Datei enthält eine oder mehrere Kategorien; jede Kategorie enthält ein oder mehrere Rezepte. Beispiel:
 
 ```json
 {
@@ -33,6 +33,7 @@ Der Server legt unter seinem Profil `$profile:DayZRecycling26\DZR_CR` die Ordner
         {
           "Id": "beispiel_verband",
           "RecipeName": "Beispiel: Verband",
+          "OperationType": "Crafting",
           "Result": "BandageDressing",
           "ResultCount": 1,
           "DurationSeconds": 30,
@@ -48,9 +49,11 @@ Der Server legt unter seinem Profil `$profile:DayZRecycling26\DZR_CR` die Ordner
 }
 ```
 
-Weitere Rezeptobjekte können durch Kommas getrennt in derselben `CraftItems`-Liste stehen oder auf mehrere Dateien verteilt werden. `CategoryName` wird mit jedem Rezept gespeichert und soll später dessen Kategorie im Menü bestimmen. Die `Id` muss über alle Dateien hinweg eindeutig sein. Das Beispiel dient nur zur Erprobung und ist kein abgestimmtes Spielrezept; es wird nicht automatisch angelegt.
+Weitere Rezeptobjekte können durch Kommas getrennt in derselben `CraftItems`-Liste stehen oder auf mehrere Dateien verteilt werden. `CategoryName` bestimmt die Kategorie im Menü. `OperationType` ist optional: Ohne Angabe gilt in `C` `Crafting` und in `R` `Recycling`; möglich sind `Crafting`, `Recycling` und `Repair`. Die `Id` muss über alle Dateien hinweg eindeutig sein. Das Beispiel dient nur zur Erprobung und ist kein abgestimmtes Spielrezept; es wird nicht automatisch angelegt.
 
-Alternativ zu `Result` und `ResultCount` kann ein Rezept mit `Results` mehrere Ausgaben beschreiben, beispielsweise für das spätere Recycling:
+Rezepte können optional mit `PreviewImage` einen Client-seitig verfügbaren Bildpfad oder ImageSet-Verweis angeben, zum Beispiel `"PreviewImage": "DayZRecycling26/DZR_CR/data/previews/verband.paa"`. Ohne Feld oder mit leerem Wert wird kein Bild angezeigt. Die Bilddatei muss im Client verfügbar sein (etwa in einem geladenen Mod-PBO); Dateien im Server-Profil werden nicht an Clients übertragen. Kann ein angegebener Pfad nicht geladen werden, bleibt die Vorschau verborgen und der Client protokolliert den Fehler.
+
+Alternativ zu `Result` und `ResultCount` kann ein Rezept mit `Results` mehrere Ausgaben beschreiben, beispielsweise für Recyclingrezepte:
 
 ```json
 "Results": [
@@ -59,11 +62,11 @@ Alternativ zu `Result` und `ResultCount` kann ein Rezept mit `Results` mehrere A
 ]
 ```
 
-Diese Liste ersetzt `Result` und `ResultCount` im jeweiligen Rezept; beide Formen gleichzeitig sind nicht zulässig. Jede Klasse muss existieren und jede Menge positiv sein. Das Beispiel zeigt nur das Format und legt keine Rezeptausführung oder Stapelverarbeitung fest.
+Diese Liste ersetzt `Result` und `ResultCount` im jeweiligen Rezept; beide Formen gleichzeitig sind nicht zulässig. Jede Klasse muss existieren und jede Menge positiv sein. Mengen bei Stapelgegenständen beziehen sich auf Einheiten im Stapel; Ausgaben werden auf gültige Stapelgrößen verteilt.
 
-`DurationSeconds` beschreibt die geplante Dauer in Sekunden. `CraftComponents` enthält Materialien: `Destroy: true` bedeutet Verbrauch, `false` keinen Verbrauch; bei fehlendem `Destroy` gilt `false`. `Amount` soll später Einzelstücke beziehungsweise bei Stapelgegenständen die Einheiten im Stapel zählen, nicht vollständige Stapel. `ToolAttachmentsNeed` beschreibt anzubauende Werkzeuge und deren Verschleiß `WearHP` in HP. Die Werkzeuge dürfen durch den Verschleiß ruiniert, aber nicht gelöscht werden; ruinierte Werkzeuge sollen nicht verwendbar sein. `AttachmentsNeed` enthält weitere benötigte Geräteklassen. Leere Listen bedeuten, dass keine entsprechenden Anbauten benötigt werden.
+`DurationSeconds` legt die Verarbeitungszeit fest. Materialien werden aus dem Cargo der Werkbank und angebauten Lagern entnommen; das Spielerinventar wird nicht als Materialquelle verwendet. `CraftComponents` enthält Materialien: `Destroy: true` bedeutet Verbrauch, `false` bedeutet, dass die Menge nur vorhanden sein muss; bei fehlendem `Destroy` gilt `false`. `Amount` zählt Einzelstücke beziehungsweise Einheiten im Stapel. `ToolAttachmentsNeed` beschreibt Werkzeuge, die direkt an der Werkbank angebracht sein müssen, und deren Verschleiß `WearHP` in HP. Ein Werkzeug wird nicht verbraucht und kann einen Vorgang nicht starten, wenn es den vorgesehenen Verschleiß nicht mehr übersteht. `AttachmentsNeed` enthält weitere benötigte Werkbankanbauten. Leere Listen bedeuten, dass keine entsprechenden Anbauten benötigt werden.
 
-Das vorherige Format mit `ConfigVersion: 1` und `Recipes` wird nicht automatisch übernommen und muss auf Version 2 umgestellt werden. Diese Versionsnummer betrifft nur das Rezeptformat; die Einstellungen in `Crafting_Recycling.json` behalten ihre eigene `ConfigVersion`. Eine Kategorieanzeige, Mengenverarbeitung, Zeitmessung, Verschleiß und die Prüfung tatsächlicher Anbauten sind noch nicht implementiert.
+Das vorherige Format mit `ConfigVersion: 1` und `Recipes` wird nicht automatisch übernommen und muss auf Version 2 umgestellt werden. Diese Versionsnummer betrifft nur das Rezeptformat; die Einstellungen in `Crafting_Recycling.json` behalten ihre eigene `ConfigVersion`.
 
 Beim Serverstart und bei aktiviertem automatischem Nachladen danach regelmäßig werden alle Rezeptdateien eingelesen; die IDs müssen über `C` und `R` hinweg eindeutig sein, auch unabhängig von Groß- und Kleinschreibung. Fehlendes Format, unbekannte Klassen und nicht positive Mengen führen zu einer Fehlermeldung mit Dateipfad im Serverlog. Bei einem Fehler bleibt die letzte vollständig gültige Rezeptliste erhalten; war noch keine gültige Liste verfügbar, bleiben die Rezepte ungeladen.
 
@@ -73,7 +76,7 @@ Der Server erstellt `$profile:DayZRecycling26\Crafting_Recycling.json` mit folge
 {
   "ConfigVersion": 1,
   "AutoReloadEnabled": true,
-  "ReloadIntervalSeconds": 30
+  "ReloadIntervalSeconds": 600
 }
 ```
 
@@ -81,15 +84,21 @@ Der Server erstellt `$profile:DayZRecycling26\Crafting_Recycling.json` mit folge
 
 Ist die Einstellung während des Betriebs ungültig oder nicht lesbar, bleibt die bisherige Einstellung aktiv und ein Fehler wird protokolliert. Ist sie bereits beim Serverstart ungültig, ist das automatische Nachladen deaktiviert, bis sie korrigiert und der Server neu gestartet wurde. Jeder Ladevorgang wird im Serverlog gemeldet.
 
-Der Betreiber sollte Rezepte vor dem Hochladen vollständig vorbereiten und Dateien möglichst atomar ersetzen, beispielsweise durch Hochladen unter anderem Namen und anschließendes Umbenennen. Eine gültige, aber noch unvollständige Datei kann sonst bereits übernommen werden; gelöschte Dateien entfernen ihre Rezepte beim nächsten erfolgreichen Einlesen. Neue Mods oder Gegenstandsklassen erfordern weiterhin einen Serverneustart. Die Rezeptausführung, die Unterscheidung der Verarbeitung für Crafting/Reparatur/Recycling, Bücher, das Menü und eine Client-Synchronisation sind noch nicht implementiert.
+Der Betreiber sollte Rezepte vor dem Hochladen vollständig vorbereiten und Dateien möglichst atomar ersetzen, beispielsweise durch Hochladen unter anderem Namen und anschließendes Umbenennen. Eine gültige, aber noch unvollständige Datei kann sonst bereits übernommen werden; gelöschte Dateien entfernen ihre Rezepte beim nächsten erfolgreichen Einlesen. Neue Mods oder Gegenstandsklassen erfordern weiterhin einen Serverneustart. Rezepte und Kategorien werden beim Öffnen des Menüs an den Client synchronisiert; Änderungen während eines geöffneten Menüs werden beim nächsten Öffnen übernommen. Verarbeitungsstatus wird per RPC gemeldet. Die Ergebnisse werden mit einer noch ungeprüften festen Position auf der Werkbank erzeugt. Reparatur, Bücher/Baupläne, Ergebniszustandsregeln und Client-/Mehrspielertests sind noch offen. Ein laufender Vorgang behält seine geladene Rezeptversion, läuft auch weiter, wenn der Spieler weggeht, und wird nicht gespeichert: Bei einem Serverneustart endet er ohne Zutatenverbrauch.
 
-Ein isolierter Test-Build auf DayZ-Server `1.30.164423` bestand 243 serverseitige Prüfungen, darunter das neue Rezeptformat, automatisches Nachladen, ungültige Eingaben, bestehende Werkbankregressionen und das Erzeugen der vier zusätzlichen HP-Gegenstände. Weitere isolierte Serverstarts prüften Voreinstellungen, Aus- und Wiedereinschalten sowie die Erholung nach ungültigen Rezepten beim Start. Darstellung und Bedienung im Client, Mehrspielerbetrieb und Persistenz wurden damit nicht geprüft.
+Ein früherer isolierter Test-Build auf DayZ-Server `1.30.164423` bestand 243 serverseitige Prüfungen, darunter das Rezeptformat, automatisches Nachladen, ungültige Eingaben, bestehende Werkbankregressionen und das Erzeugen der vier zusätzlichen HP-Gegenstände. Weitere isolierte Serverstarts prüften Voreinstellungen, Aus- und Wiedereinschalten sowie die Erholung nach ungültigen Rezepten beim Start. Diese Prüfungen stammen von vor der aktuellen Menü- und Ausführungsänderung; deren Scriptkompilierung, Clientdarstellung, Mehrspielerbetrieb und Persistenz sind noch nicht getestet.
 
 Die Werkbank besitzt Inventarplätze für die Vanilla-Munitionskiste `AmmoBox`, die Holzkiste `WoodenCrate` als Waffenkiste sowie ein blaues und ein gelbes Fass. Im Werkbank-Cargo sind Waffen, Waffenanbauteile, Magazine, Munition und Behälter mit eigenem Inventar gesperrt; Werkzeuge mit Nahkampffunktion bleiben erlaubt. Die angebrachte Munitionskiste nimmt nur lose und verpackte Munition auf. Die angebrachte Waffenkiste nimmt Waffen, Waffenanbauteile und leere Magazine auf; Magazine in Waffen müssen ebenfalls leer sein, eine Patrone im Patronenlager ist erlaubt. Diese Kistenregeln gelten nur an der Werkbank: Kisten mit unzulässigem Inhalt können nicht angebracht werden und ihr Inhalt wird nicht gelöscht. Die angebrachten blauen und gelben Fässer werden mit der Werkbank geöffnet und geschlossen; dabei ändern sich auch ihr Vanilla-Cargozugriff und ihre Regenwasseraufnahme.
 
-Die Modell-Proxys für die Holzkiste unter der Werkbank sowie für das blaue, gelbe und rote Fass verweisen auf die Vanilla-Modelle. Die Munitionskiste hat noch keinen sichtbaren Proxy; ihre Position wird später festgelegt. Beim Anbringen des roten Vanilla-Feuerfasses entsteht automatisch das Holzlager `DZR_CR_FirewoodStorage` mit vorläufig 10 × 20 Cargo-Feldern ausschließlich für `Firewood`. Es kann nicht einzeln entfernt werden; zum Abnehmen des Feuerfasses muss das Holzlager leer und das Fass selbst leer und nicht brennend sein. Eine offene Kiste soll den eingelagerten Holzbestand mit Vanilla-Holz-Proxys in vier Stufen anzeigen; die Darstellung ist noch nicht im Spiel geprüft. Das allgemeine Cargo des angebauten Feuerfasses wird gesperrt; bereits vorhandener Inhalt bleibt zugänglich und wird nicht gelöscht. Ein Fass mit Cargo-Inhalt kann nicht neu angebaut werden.
+Die Modell-Proxys für die Holzkiste unter der Werkbank sowie für das blaue, gelbe und rote Fass verweisen auf die Vanilla-Modelle. Die Munitionskiste hat noch keinen sichtbaren Proxy; ihre Position wird später festgelegt. Beim Anbringen des roten Vanilla-Feuerfasses entsteht automatisch das unsichtbare Holzlager `DZR_CR_FirewoodStorage` mit 10 × 6 Cargo-Feldern ausschließlich für `Firewood` (sechs Vanilla-Stapel). Es kann nicht einzeln entfernt werden; zum Abnehmen des Feuerfasses muss das Holzlager leer und das Fass selbst leer und nicht brennend sein. Die Füllstandsanzeige des Holzlagers wurde entfernt, sein Modell zeigt aber weiterhin die Kiste; die gewünschte sichtbare Pyramide aus Vanilla-Brennholz ist noch nicht umgesetzt. Das allgemeine Cargo des angebauten Feuerfasses wird gesperrt; bereits vorhandener Inhalt bleibt zugänglich und wird nicht gelöscht. Ein Fass mit Cargo-Inhalt kann nicht neu angebaut werden. Ein leeres Cargo des angebauten Feuerfasses wird in der Inventaransicht ausgeblendet; Clientdarstellung und Lagerverhalten bleiben zu testen.
 
-Für Feuerzeug, Streichhölzer und Handbohrer gibt es eine zusätzliche Anzündaktion an der Werkbank, wenn das Feuerfass angebracht und mit Zunder vorbereitet ist. Im Client-Spieltest konnte das Fass mit einem Feuerzeug entzündet werden. Bei geöffneter Werkbank und Blick auf die Werkbank soll das angebaute Feuerfass durch Halten von `F` geöffnet oder geschlossen werden. Ein Hinweis in der Zielanzeige zeigt die jeweils verfügbare Aktion an. Die feste Belegung ist nicht im Einstellungsmenü sichtbar und kann mit anderen Belegungen kollidieren. Wie bei Vanilla lässt sich das Fass nicht öffnen, solange ein direkter Kochplatz belegt ist. Die Taste, der HUD-Hinweis und die Kopplung der Lagerfässer müssen noch im Client und Mehrspielerbetrieb getestet werden.
+**Vor einem Update von 10 × 20 auf 10 × 6:** Alle bestehenden Holzlager vollständig leeren und den Serverstand sichern. Es gibt keine automatische Migration; das Laden alter Cargo-Positionen außerhalb des kleineren Rasters ist nicht geprüft.
+
+Das angebaute rote Feuerfass soll keinen Vanilla-Feuerflächenschaden erzeugen. Wärme, Kochfunktion und andere Schadensquellen bleiben unverändert; dies ist noch im Spiel zu prüfen. Freistehende Feuerfässer behalten den Vanilla-Flächenschaden.
+
+Bei der Werkbank wurde im Spieltest keine Spielerkollision festgestellt; die Ursache ist noch nicht geklärt und die Geometry-LOD-Kollision muss am Modell geprüft werden.
+
+Für Feuerzeug, Streichhölzer und Handbohrer gibt es eine zusätzliche Anzündaktion an der Werkbank, wenn das Feuerfass angebracht und mit Zunder vorbereitet ist. Im Client-Spieltest konnte das Fass mit einem Feuerzeug entzündet werden. Bei geöffneter Werkbank und Blick auf die Werkbank soll das angebaute Feuerfass durch Halten von `F` geöffnet oder geschlossen werden. Der mod-eigene Hinweis bleibt erhalten und soll wie die Vanilla-Aktionshinweise im Format `F (halten): <Aktion>` erscheinen; die Darstellung ist noch im Client zu prüfen. Die feste Belegung ist nicht im Einstellungsmenü sichtbar und kann mit anderen Belegungen kollidieren. Wie bei Vanilla lässt sich das Fass nicht öffnen, solange ein direkter Kochplatz belegt ist. Taste und Kopplung der Lagerfässer müssen noch im Client und Mehrspielerbetrieb getestet werden.
 
 Das angebaute Feuerfass behält seine drei Vanilla-Kochplätze; darauf sind nur Kochtöpfe erlaubt. Pfannen, Kessel, direktes Grillen und Räuchern sind dort gesperrt. Bereits vorhandene, nicht mehr erlaubte Anbauten bleiben entnehmbar, werden aber nicht weiter zum Kochen oder Räuchern verarbeitet. Zunder und Brennstoff bleiben nutzbar. Wie bei Vanilla ist das Fass zum Befüllen mit Zunder und Brennstoff zu öffnen und für die Kochplätze zu schließen; dies ist unabhängig vom Öffnungszustand der Werkbank. Nicht angebaute Feuerfässer behalten ihre Vanilla-Regeln.
 
@@ -144,7 +153,7 @@ Die Werkbank- und Kitmodelle, HP-Gerätemodelle und Werkzeug-Proxys sowie ihre T
 
 ## Aktueller Stand
 
-Der Entwicklungsstand der Mod ist mit `0.2.0-dev.2` versioniert; das Crafting-Recycling-Modul trägt `0.1.0-dev.2`. Der stabile Release-Stand bleibt `0.1.1`. Die Kompostierung hat Version `0.1.1`, Verpackungsrecycling und Discord-Chatweiterleitung jeweils `0.1.0`; geplante Module haben noch keine Version. Die Modulversionen sind unabhängig von den `ConfigVersion`-Werten der JSON-Dateien.
+Der Entwicklungsstand der Mod ist mit `0.2.0-dev.4` versioniert; das Crafting-Recycling-Modul trägt `0.1.0-dev.4`. Der stabile Release-Stand bleibt `0.1.1`. Die Kompostierung hat Version `0.1.1`, Verpackungsrecycling und Discord-Chatweiterleitung jeweils `0.1.0`; geplante Module haben noch keine Version. Die Modulversionen sind unabhängig von den `ConfigVersion`-Werten der JSON-Dateien.
 
 Der aktuelle Release-PBO wurde mit DayZ Tools gebaut und auf seinen Inhalt geprüft (19 Einträge, darunter 15 Enforce-Scriptdateien). Am 22.11.2026 wurde derselbe PBO mit DayZ Server 1.30.164289.70 gestartet: Game-, World- und Mission-Scripts kompilierten und die Modulkonfigurationen wurden initialisiert. Die Signatur wurde mit dem beiliegenden öffentlichen Schlüssel geprüft. Der Server-Compile verwendete neue Standardkonfigurationen ohne CookZ; die Discord-Weiterleitung war deaktiviert. Der Betreiber bestätigte, dass die aktuellen Verpackungszeiten und Verschleißwerte während der Spieltests abgestimmt wurden. Die Discord-Weiterleitung wurde mit `*p2p`, `*AC` und Catchall im Spiel auf einem lokalen Vanilla-Testserver erfolgreich geprüft.
 
@@ -242,13 +251,9 @@ Die folgenden Funktionen sind Ideen für die weitere Entwicklung und noch nicht 
 
 Die CookZ-Kompostliste bleibt bis zu einem verlässlichen Rotten-/Burned-Stage-Prädikator unbenutzbar. Das Verpackungsmodul setzt CookZ auch für Vanilla-Dosen voraus, da alle Dosen mit `CookZ_EmptyCan` zurückgegeben werden. Die explizit geöffneten CookZ-Eingabetypen ergeben `CookZ_EmptyCan` oder `CookZ_EmptyBox`; beim Start werden die benötigten CookZ-Klassen geprüft und das Verpackungsmodul verweigert die Aktivierung, wenn CookZ fehlt.
 
-### Munitionsrecycling
+### Werkbankrezepte: Munition und Schrott
 
-Ein eigenes Recyclingmodul soll es ermöglichen, Munition in ihre wiederverwendbaren Bestandteile zu zerlegen. Diese Materialien könnten anschließend als Zutaten für den Bau neuer Munition dienen. Welche Munitionsarten, Bestandteile und Herstellungsrezepte unterstützt werden, muss noch festgelegt und im Spiel ausbalanciert werden.
-
-### Schrottverwertung
-
-Auch die Verwertung von Schrott ist geplant. Die Grundidee: Gegenstände, die in der Spielwelt gefunden werden, lassen sich zerlegen und liefern Ressourcen, aus denen sich andere Gegenstände herstellen lassen. Welche Fundstücke verwertet werden können und welche Materialien oder Rezepte daraus entstehen, ist noch offen.
+Munitions- und Schrottverwertung gehören in `DZR_CR`: Munition und Schrott werden als Recyclingrezepte definiert und die gewonnenen Materialien können in Craftingrezepten wiederverwendet werden. Es wird dafür keine separaten Recyclingmodule geben. Die konkreten Rezeptlisten und Erträge müssen noch festgelegt und im Spiel ausbalanciert werden.
 
 ### Kompatibilität mit anderen Mods
 
@@ -262,4 +267,4 @@ Die möglichen Items sollen in häufige, seltene und sehr seltene Pools fallen. 
 
 Es wurden dafür noch keine Konfigurationsdateien, Klassen oder Scripts erstellt. Umsetzung und Tests erfolgen erst nach Abschluss der Konzept- und Balanceentscheidungen.
 
-Die Erweiterungen sollen schrittweise als getrennte, optionale Module entwickelt werden. So können Serverbetreiber die gewünschten Recyclingbereiche und unterstützten Mod-Rezepte passend zu ihrer Modliste auswählen.
+Zusätzliche Rezepte für Vanilla- und Mod-Gegenstände sollen in den Kategorien der Werkbank ergänzt werden können, ohne dafür separate Module vorauszusetzen.

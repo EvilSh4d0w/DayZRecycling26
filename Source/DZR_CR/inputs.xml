@@ -3,11 +3,15 @@
 	<inputs>
 		<actions>
 			<input name="UADZRCRFireBarrel" visible="false"/>
+			<input name="UADZRCRWorkbenchMenu" visible="true"/>
 		</actions>
 	</inputs>
 	<preset>
 		<input name="UADZRCRFireBarrel">
 			<btn name="kF"/>
+		</input>
+		<input name="UADZRCRWorkbenchMenu">
+			<btn name="kK"/>
 		</input>
 	</preset>
 </modded_inputs>

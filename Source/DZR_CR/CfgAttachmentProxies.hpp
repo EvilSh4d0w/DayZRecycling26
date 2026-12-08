@@ -29,7 +29,7 @@ class CfgNonAIVehicles
 	{
 		scope = 1;
 		inventorySlot = "DZR_CR_FirewoodStorage";
-		model = "DayZRecycling26\DZR_CR\models\storage\dzr_cr_firewoodstorage.p3d";
+		model = "";
 	};
 	class Proxydzr_cr_hp_anvil: ProxyAttachment
 	{

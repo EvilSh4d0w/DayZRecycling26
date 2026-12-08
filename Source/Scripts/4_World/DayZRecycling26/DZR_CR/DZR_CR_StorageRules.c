@@ -164,6 +164,16 @@ modded class ItemBase
 	{
 		return DZR_CR_StorageRules.CanAccessWorkbenchInventory(this) && super.CanReleaseCargo(cargo);
 	}
+
+	override bool CanReleaseAttachment(EntityAI attachment)
+	{
+		return DZR_CR_StorageRules.CanAccessWorkbenchInventory(this) && super.CanReleaseAttachment(attachment);
+	}
+
+	override bool CanDetachAttachment(EntityAI parent)
+	{
+		return DZR_CR_StorageRules.CanAccessWorkbenchInventory(parent) && super.CanDetachAttachment(parent);
+	}
 }
 
 modded class Container_Base

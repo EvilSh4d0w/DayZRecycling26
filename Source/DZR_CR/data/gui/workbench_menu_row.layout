@@ -1,0 +1,11 @@
+ButtonWidgetClass DZR_CR_WorkbenchMenuRow {
+ visible 1
+ ignorepointer 0
+ position 0 0
+ size 1 38
+ hexactpos 0
+ vexactpos 0
+ hexactsize 0
+ vexactsize 1
+ text ""
+}

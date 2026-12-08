@@ -65,6 +65,7 @@ modded class MissionGameplay
 			DZR26_CompostConfig.ResetClient();
 			DZR26_PackagingConfig.ResetClient();
 			DZR26_IgCDiscordConfig.ResetClient();
+			DZR_CR_RecipeConfig.ResetClient();
 		}
 		else
 		{

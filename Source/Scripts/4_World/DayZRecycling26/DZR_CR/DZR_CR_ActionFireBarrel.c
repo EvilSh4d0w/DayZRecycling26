@@ -27,7 +27,7 @@ class DZR_CR_ActionOpenFireBarrel : ActionInteractBase
 		if (!target)
 			return false;
 		DZR_CR_Workbench workbench = DZR_CR_Workbench.Cast(target.GetObject());
-		if (!workbench || !workbench.IsOpen())
+		if (!workbench || !workbench.IsOpen() || workbench.IsBusy())
 			return false;
 		BarrelHoles_Red barrel = BarrelHoles_Red.Cast(workbench.FindAttachmentBySlotName("DZR_CR_FireBarrel"));
 		return barrel && !barrel.IsOpen() && !barrel.DirectCookingSlotsInUse();
@@ -68,7 +68,7 @@ class DZR_CR_ActionCloseFireBarrel : ActionInteractBase
 		if (!workbench || !workbench.IsOpen())
 			return false;
 		BarrelHoles_Red barrel = BarrelHoles_Red.Cast(workbench.FindAttachmentBySlotName("DZR_CR_FireBarrel"));
-		return barrel && barrel.IsOpen();
+		return barrel && barrel.IsOpen() && !workbench.IsBusy();
 	}
 
 	override void OnExecuteServer(ActionData action_data)

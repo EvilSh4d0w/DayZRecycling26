@@ -23,6 +23,8 @@ class DZR_CR_Recipe
 {
 	string Id;
 	string RecipeName;
+	string PreviewImage;
+	string OperationType;
 	string Result;
 	int ResultCount;
 	ref array<ref DZR_CR_RecipeResult> Results;
@@ -37,6 +39,11 @@ class DZR_CR_Recipe
 		if (Id == "" || RecipeName == "")
 		{
 			errorMessage = "Id and RecipeName are required.";
+			return false;
+		}
+		if (OperationType != "Crafting" && OperationType != "Repair" && OperationType != "Recycling")
+		{
+			errorMessage = "OperationType must be Crafting, Repair or Recycling.";
 			return false;
 		}
 		if (DurationSeconds < 1)
@@ -150,9 +157,22 @@ class DZR_CR_RecipeFile
 	ref array<ref DZR_CR_RecipeCategory> Categories;
 }
 
+class DZR_CR_RecipeSyncData
+{
+	int ConfigVersion;
+	ref array<ref DZR_CR_Recipe> Recipes;
+}
+
 class DZR_CR_RecipeConfig
 {
 	static const string ROOT = "$profile:DayZRecycling26\\DZR_CR";
+	static const int SYNC_RPC = 193260108;
+	static const int START_RPC = 193260109;
+	static const int STATUS_RPC = 193260110;
+	static const int STATUS_REJECTED = 0;
+	static const int STATUS_STARTED = 1;
+	static const int STATUS_COMPLETED = 2;
+	static const int STATUS_FAILED = 3;
 	protected static ref array<ref DZR_CR_Recipe> s_Recipes;
 	protected static bool s_Loaded;
 
@@ -168,6 +188,13 @@ class DZR_CR_RecipeConfig
 		return s_Recipes.Count();
 	}
 
+	static DZR_CR_Recipe GetRecipeAt(int index)
+	{
+		if (!s_Recipes || index < 0 || index >= s_Recipes.Count())
+			return null;
+		return s_Recipes.Get(index);
+	}
+
 	static DZR_CR_Recipe FindRecipe(string id)
 	{
 		if (!s_Loaded || !s_Recipes)
@@ -181,6 +208,43 @@ class DZR_CR_RecipeConfig
 				return recipe;
 		}
 		return null;
+	}
+
+	static void ResetClient()
+	{
+		s_Recipes = null;
+		s_Loaded = false;
+	}
+
+	static bool SerializeForClient(out string data, out string errorMessage)
+	{
+		if (!s_Loaded || !s_Recipes)
+		{
+			errorMessage = "The server recipe list has not been loaded.";
+			return false;
+		}
+
+		DZR_CR_RecipeSyncData syncData = new DZR_CR_RecipeSyncData();
+		syncData.ConfigVersion = 1;
+		syncData.Recipes = s_Recipes;
+		return JsonFileLoader<DZR_CR_RecipeSyncData>.MakeData(syncData, data, errorMessage, false);
+	}
+
+	static bool ApplyServerData(string data, out string errorMessage)
+	{
+		ResetClient();
+		DZR_CR_RecipeSyncData syncData = new DZR_CR_RecipeSyncData();
+		if (!JsonFileLoader<DZR_CR_RecipeSyncData>.LoadData(data, syncData, errorMessage))
+			return false;
+		if (!syncData || syncData.ConfigVersion != 1 || !syncData.Recipes)
+		{
+			errorMessage = "The synchronized recipe list has an invalid format.";
+			return false;
+		}
+
+		s_Recipes = syncData.Recipes;
+		s_Loaded = true;
+		return true;
 	}
 
 	static void Initialize()
@@ -200,14 +264,14 @@ class DZR_CR_RecipeConfig
 		}
 		ref array<ref DZR_CR_Recipe> recipes = new array<ref DZR_CR_Recipe>();
 		ref array<string> ids = new array<string>();
-		if (!LoadDirectory(ROOT + "\\C", recipes, ids, errorMessage) || !LoadDirectory(ROOT + "\\R", recipes, ids, errorMessage))
+		if (!LoadDirectory(ROOT + "\\C", "Crafting", recipes, ids, errorMessage) || !LoadDirectory(ROOT + "\\R", "Recycling", recipes, ids, errorMessage))
 		{
 			ReportLoadError(errorMessage);
 			return;
 		}
 		s_Recipes = recipes;
 		s_Loaded = true;
-		Print("[DZR_CR] Loaded " + recipes.Count().ToString() + " recipes. Recipe execution is not implemented.");
+		Print("[DZR_CR] Loaded " + recipes.Count().ToString() + " recipes.");
 	}
 
 	protected static void ReportLoadError(string errorMessage)
@@ -226,7 +290,7 @@ class DZR_CR_RecipeConfig
 		return false;
 	}
 
-	protected static bool LoadDirectory(string directory, array<ref DZR_CR_Recipe> recipes, array<string> ids, out string errorMessage)
+	protected static bool LoadDirectory(string directory, string defaultOperationType, array<ref DZR_CR_Recipe> recipes, array<string> ids, out string errorMessage)
 	{
 		string name;
 		FileAttr attributes;
@@ -249,7 +313,7 @@ class DZR_CR_RecipeConfig
 					lowerName.ToLower();
 					if (lowerName.Length() >= 5 && lowerName.Substring(lowerName.Length() - 5, 5) == ".json")
 					{
-						if (!LoadFile(path, recipes, ids, errorMessage))
+						if (!LoadFile(path, defaultOperationType, recipes, ids, errorMessage))
 						{
 							success = false;
 							break;
@@ -264,13 +328,13 @@ class DZR_CR_RecipeConfig
 			return false;
 		foreach (string child : directories)
 		{
-			if (!LoadDirectory(child, recipes, ids, errorMessage))
+			if (!LoadDirectory(child, defaultOperationType, recipes, ids, errorMessage))
 				return false;
 		}
 		return true;
 	}
 
-	protected static bool LoadFile(string path, array<ref DZR_CR_Recipe> recipes, array<string> ids, out string errorMessage)
+	protected static bool LoadFile(string path, string defaultOperationType, array<ref DZR_CR_Recipe> recipes, array<string> ids, out string errorMessage)
 	{
 		DZR_CR_RecipeFile file = new DZR_CR_RecipeFile();
 		string detail;
@@ -298,6 +362,8 @@ class DZR_CR_RecipeConfig
 					errorMessage = path + ": category " + category.CategoryName + " contains an empty recipe.";
 					return false;
 				}
+				if (recipe.OperationType == "")
+					recipe.OperationType = defaultOperationType;
 				if (!recipe.Validate(detail))
 				{
 					errorMessage = path + ": category " + category.CategoryName + ", recipe " + recipe.Id + ": " + detail;

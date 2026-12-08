@@ -3,10 +3,21 @@ class DZR_CR_Workbench : Container_Base
 	protected bool m_DZR_CR_Packing;
 	protected bool m_DZR_CR_CreatingFirewoodStorage;
 	protected bool m_DZR_CR_Open;
+	protected bool m_DZR_CR_Busy;
+	protected ref DZR_CR_Recipe m_DZR_CR_ActiveRecipe;
+	protected PlayerBase m_DZR_CR_ActivePlayer;
+	protected PlayerIdentity m_DZR_CR_ActiveIdentity;
 
 	void DZR_CR_Workbench()
 	{
 		RegisterNetSyncVariableBool("m_DZR_CR_Open");
+		RegisterNetSyncVariableBool("m_DZR_CR_Busy");
+	}
+
+	void ~DZR_CR_Workbench()
+	{
+		if (GetGame())
+			GetGame().GetCallQueue(CALL_CATEGORY_SYSTEM).Remove(DZR_CR_CompleteRecipe);
 	}
 
 	override void SetActions()
@@ -14,13 +25,14 @@ class DZR_CR_Workbench : Container_Base
 		super.SetActions();
 		AddAction(DZR_CR_ActionOpenWorkbench);
 		AddAction(DZR_CR_ActionCloseWorkbench);
+		AddAction(DZR_CR_ActionWorkbenchMenu);
 		AddAction(DZR_CR_ActionOpenFireBarrel);
 		AddAction(DZR_CR_ActionCloseFireBarrel);
 	}
 
 	override void Open()
 	{
-		if (!GetGame().IsServer() || m_DZR_CR_Open)
+		if (!GetGame().IsServer() || m_DZR_CR_Open || m_DZR_CR_Busy)
 			return;
 		m_DZR_CR_Open = true;
 		DZR_CR_SyncStorageBarrels();
@@ -29,7 +41,7 @@ class DZR_CR_Workbench : Container_Base
 
 	override void Close()
 	{
-		if (!GetGame().IsServer() || !m_DZR_CR_Open)
+		if (!GetGame().IsServer() || !m_DZR_CR_Open || m_DZR_CR_Busy)
 			return;
 		m_DZR_CR_Open = false;
 		DZR_CR_SyncStorageBarrels();
@@ -62,29 +74,46 @@ class DZR_CR_Workbench : Container_Base
 		return m_DZR_CR_Open;
 	}
 
+	override void OnVariablesSynchronized()
+	{
+		super.OnVariablesSynchronized();
+		DZR_CR_WorkbenchMenu.RefreshActive();
+	}
+
+	bool IsBusy()
+	{
+		return m_DZR_CR_Busy;
+	}
+
 	bool DZR_CR_CanAccessInventory()
 	{
-		return m_DZR_CR_Open || m_DZR_CR_CreatingFirewoodStorage;
+		return !m_DZR_CR_Busy && (m_DZR_CR_Open || m_DZR_CR_CreatingFirewoodStorage);
 	}
 
 	override bool IsInventoryVisible()
 	{
-		return IsOpen() && super.IsInventoryVisible();
+		return !m_DZR_CR_Busy && IsOpen() && super.IsInventoryVisible();
 	}
 
 	override bool CanDisplayCargo()
 	{
-		return IsOpen() && super.CanDisplayCargo();
+		return !m_DZR_CR_Busy && IsOpen() && super.CanDisplayCargo();
 	}
 
 	override bool CanDisplayAttachmentSlot(int slot_id)
 	{
-		return IsOpen() && super.CanDisplayAttachmentSlot(slot_id);
+		return !m_DZR_CR_Busy && IsOpen() && super.CanDisplayAttachmentSlot(slot_id);
 	}
 
 	override bool CanDisplayAttachmentCargo(EntityAI attachment)
 	{
-		return IsOpen() && super.CanDisplayAttachmentCargo(attachment);
+		if (attachment && attachment == FindAttachmentBySlotName("DZR_CR_FireBarrel"))
+		{
+			CargoBase cargo = attachment.GetInventory().GetCargo();
+			if (!cargo || cargo.GetItemCount() == 0)
+				return false;
+		}
+		return !m_DZR_CR_Busy && IsOpen() && super.CanDisplayAttachmentCargo(attachment);
 	}
 
 	override bool IsTakeable()
@@ -135,6 +164,11 @@ class DZR_CR_Workbench : Container_Base
 			return DZR_CR_StorageRules.CanAttachBox(attachment);
 
 		return true;
+	}
+
+	override bool CanReleaseAttachment(EntityAI attachment)
+	{
+		return !m_DZR_CR_Busy && super.CanReleaseAttachment(attachment);
 	}
 
 	override void EEInit()
@@ -190,11 +224,78 @@ class DZR_CR_Workbench : Container_Base
 
 	bool DZR_CR_CanPack()
 	{
-		if (m_DZR_CR_Packing || IsSetForDeletion() || GetHierarchyParent() || !GetInventory())
+		if (m_DZR_CR_Packing || m_DZR_CR_Busy || IsSetForDeletion() || GetHierarchyParent() || !GetInventory())
 			return false;
 
 		CargoBase cargo = GetInventory().GetCargo();
 		return cargo && cargo.GetItemCount() == 0 && GetInventory().AttachmentCount() == 0;
+	}
+
+	bool DZR_CR_StartRecipe(PlayerBase player, PlayerIdentity identity, string recipeId)
+	{
+		if (!GetGame().IsServer() || !player || !identity || player.GetIdentity() != identity || IsSetForDeletion())
+			return false;
+		if (!m_DZR_CR_Open || m_DZR_CR_Busy || (player.GetPosition() - GetPosition()).Length() > 4.5)
+		{
+			DZR_CR_RecipeSync.SendStatus(player, identity, DZR_CR_RecipeConfig.STATUS_REJECTED, "Die Werkbank ist nicht verfügbar.", 0);
+			return false;
+		}
+
+		DZR_CR_Recipe recipe = DZR_CR_RecipeConfig.FindRecipe(recipeId);
+		if (!recipe || (recipe.OperationType != "Crafting" && recipe.OperationType != "Recycling"))
+		{
+			DZR_CR_RecipeSync.SendStatus(player, identity, DZR_CR_RecipeConfig.STATUS_REJECTED, "Dieses Rezept kann noch nicht ausgeführt werden.", 0);
+			return false;
+		}
+
+		DZR_CR_RecipePlan plan;
+		string errorMessage;
+		if (!DZR_CR_RecipeExecutor.BuildPlan(this, recipe, plan, errorMessage))
+		{
+			DZR_CR_RecipeSync.SendStatus(player, identity, DZR_CR_RecipeConfig.STATUS_REJECTED, errorMessage, 0);
+			return false;
+		}
+
+		m_DZR_CR_Busy = true;
+		m_DZR_CR_ActiveRecipe = recipe;
+		m_DZR_CR_ActivePlayer = player;
+		m_DZR_CR_ActiveIdentity = identity;
+		SetSynchDirty();
+		DZR_CR_RecipeSync.SendStatus(player, identity, DZR_CR_RecipeConfig.STATUS_STARTED, "Vorgang gestartet.", recipe.DurationSeconds);
+		GetGame().GetCallQueue(CALL_CATEGORY_SYSTEM).CallLater(DZR_CR_CompleteRecipe, recipe.DurationSeconds * 1000, false);
+		return true;
+	}
+
+	protected void DZR_CR_CompleteRecipe()
+	{
+		if (!GetGame().IsServer() || !m_DZR_CR_Busy)
+			return;
+
+		string errorMessage;
+		DZR_CR_RecipePlan plan;
+		array<EntityAI> outputs;
+		bool success = m_DZR_CR_ActiveRecipe && DZR_CR_RecipeExecutor.BuildPlan(this, m_DZR_CR_ActiveRecipe, plan, errorMessage);
+		if (success)
+			success = DZR_CR_RecipeExecutor.CreateOutputs(this, m_DZR_CR_ActiveRecipe, outputs, errorMessage);
+		if (success && !DZR_CR_RecipeExecutor.ApplyPlan(this, plan, errorMessage))
+		{
+			DZR_CR_RecipeExecutor.DeleteOutputs(outputs);
+			success = false;
+		}
+
+		if (m_DZR_CR_ActivePlayer && m_DZR_CR_ActiveIdentity)
+		{
+			if (success)
+				DZR_CR_RecipeSync.SendStatus(m_DZR_CR_ActivePlayer, m_DZR_CR_ActiveIdentity, DZR_CR_RecipeConfig.STATUS_COMPLETED, "Vorgang abgeschlossen.", 0);
+			else
+				DZR_CR_RecipeSync.SendStatus(m_DZR_CR_ActivePlayer, m_DZR_CR_ActiveIdentity, DZR_CR_RecipeConfig.STATUS_FAILED, errorMessage, 0);
+		}
+
+		m_DZR_CR_Busy = false;
+		m_DZR_CR_ActiveRecipe = null;
+		m_DZR_CR_ActivePlayer = null;
+		m_DZR_CR_ActiveIdentity = null;
+		SetSynchDirty();
 	}
 
 	void DZR_CR_Pack(PlayerBase player)

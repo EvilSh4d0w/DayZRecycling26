@@ -34,7 +34,7 @@ class DZR_CR_RecipeReloadConfig
 				return false;
 			}
 			// JsonFileLoader serializes booleans as 0/1; keep the default JSON explicit.
-			FPrint(handle, "{\n  \"ConfigVersion\": 1,\n  \"AutoReloadEnabled\": true,\n  \"ReloadIntervalSeconds\": 30\n}\n");
+			FPrint(handle, "{\n  \"ConfigVersion\": 1,\n  \"AutoReloadEnabled\": true,\n  \"ReloadIntervalSeconds\": 600\n}\n");
 			CloseFile(handle);
 			Print("[DZR_CR] Created recipe reload settings at " + CONFIG_PATH);
 		}
