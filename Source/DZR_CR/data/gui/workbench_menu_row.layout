@@ -7,5 +7,8 @@ ButtonWidgetClass DZR_CR_WorkbenchMenuRow {
  vexactpos 0
  hexactsize 0
  vexactsize 1
+ scaled 1
  text ""
+ font "gui/fonts/sdf_MetronBook24"
+ text_proportion 0.5
 }

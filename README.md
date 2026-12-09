@@ -98,7 +98,7 @@ Das angebaute rote Feuerfass soll keinen Vanilla-Feuerflächenschaden erzeugen. 
 
 Bei der Werkbank wurde im Spieltest keine Spielerkollision festgestellt; die Ursache ist noch nicht geklärt und die Geometry-LOD-Kollision muss am Modell geprüft werden.
 
-Für Feuerzeug, Streichhölzer und Handbohrer gibt es eine zusätzliche Anzündaktion an der Werkbank, wenn das Feuerfass angebracht und mit Zunder vorbereitet ist. Im Client-Spieltest konnte das Fass mit einem Feuerzeug entzündet werden. Bei geöffneter Werkbank und Blick auf die Werkbank soll das angebaute Feuerfass durch Halten von `F` geöffnet oder geschlossen werden. Der mod-eigene Hinweis bleibt erhalten und soll wie die Vanilla-Aktionshinweise im Format `F (halten): <Aktion>` erscheinen; die Darstellung ist noch im Client zu prüfen. Die feste Belegung ist nicht im Einstellungsmenü sichtbar und kann mit anderen Belegungen kollidieren. Wie bei Vanilla lässt sich das Fass nicht öffnen, solange ein direkter Kochplatz belegt ist. Taste und Kopplung der Lagerfässer müssen noch im Client und Mehrspielerbetrieb getestet werden.
+Für Feuerzeug, Streichhölzer und Handbohrer gibt es eine zusätzliche Anzündaktion an der Werkbank, wenn das Feuerfass angebracht und mit Zunder vorbereitet ist. Im Client-Spieltest konnte das Fass mit einem Feuerzeug entzündet werden. Bei geöffneter Werkbank und Blick auf die Werkbank soll das angebaute Feuerfass durch Halten von `F` geöffnet oder geschlossen werden. Die Hinweise für das Fass und das Rezeptmenü verwenden das Vanilla-Tastensymbol und zeigen die jeweilige Eingabebelegung an; die Darstellung ist noch im Client zu prüfen. Die Fassbelegung ist nicht im Einstellungsmenü sichtbar und kann mit anderen Belegungen kollidieren. Wie bei Vanilla lässt sich das Fass nicht öffnen, solange ein direkter Kochplatz belegt ist. Taste und Kopplung der Lagerfässer müssen noch im Client und Mehrspielerbetrieb getestet werden.
 
 Das angebaute Feuerfass behält seine drei Vanilla-Kochplätze; darauf sind nur Kochtöpfe erlaubt. Pfannen, Kessel, direktes Grillen und Räuchern sind dort gesperrt. Bereits vorhandene, nicht mehr erlaubte Anbauten bleiben entnehmbar, werden aber nicht weiter zum Kochen oder Räuchern verarbeitet. Zunder und Brennstoff bleiben nutzbar. Wie bei Vanilla ist das Fass zum Befüllen mit Zunder und Brennstoff zu öffnen und für die Kochplätze zu schließen; dies ist unabhängig vom Öffnungszustand der Werkbank. Nicht angebaute Feuerfässer behalten ihre Vanilla-Regeln.
 
@@ -131,7 +131,19 @@ Die Werkbank und das Kit werden nicht automatisch als Loot verteilt. Serverbetre
     <cost>100</cost>
     <flags count_in_cargo="0" count_in_hoarder="0" count_in_map="1" count_in_player="0" crafted="0" deloot="0"/>
 </type>
+<type name="DZR_CR_FirewoodStorage">
+    <nominal>0</nominal>
+    <lifetime>3888000</lifetime>
+    <restock>0</restock>
+    <min>0</min>
+    <quantmin>-1</quantmin>
+    <quantmax>-1</quantmax>
+    <cost>100</cost>
+    <flags count_in_cargo="0" count_in_hoarder="0" count_in_map="0" count_in_player="0" crafted="0" deloot="0"/>
+</type>
 ```
+
+Das Holzlager wird automatisch als Anbau erzeugt und nicht als eigenständiger Loot verteilt. In einem isolierten Neustart- und Update-Test mit Einträgen für Werkbank und Holzlager blieb eine ausgestattete Werkbank erhalten. Die Ursache des auf einem anderen Server gemeldeten Verschwindens ist damit nicht geklärt; vor Änderungen an dessen Economy oder Modversion sollten die Serverdaten gesichert werden.
 
 Am 25.11.2026 kompilierte ein Dev-Build auf einem isolierten DayZ-Server `1.30.164289.70`. Serverseitige Prüfungen bestätigten die Cargo-Größe 10 × 50, das Einlagern eines Gegenstands, die Abbausperre bei gefülltem Cargo, die Erstellung des Kits und die direkte Werkbankerzeugung einschließlich Zustandsübertragung und Schutz gegen doppelte Erzeugung. Diese Prüfungen riefen Methoden direkt auf.
 
@@ -153,7 +165,7 @@ Die Werkbank- und Kitmodelle, HP-Gerätemodelle und Werkzeug-Proxys sowie ihre T
 
 ## Aktueller Stand
 
-Der Entwicklungsstand der Mod ist mit `0.2.0-dev.4` versioniert; das Crafting-Recycling-Modul trägt `0.1.0-dev.4`. Der stabile Release-Stand bleibt `0.1.1`. Die Kompostierung hat Version `0.1.1`, Verpackungsrecycling und Discord-Chatweiterleitung jeweils `0.1.0`; geplante Module haben noch keine Version. Die Modulversionen sind unabhängig von den `ConfigVersion`-Werten der JSON-Dateien.
+Der Entwicklungsstand der Mod ist mit `0.2.0-dev.5` versioniert; das Crafting-Recycling-Modul trägt `0.1.0-dev.5`. Der stabile Release-Stand bleibt `0.1.1`. Die Kompostierung hat Version `0.1.1`, Verpackungsrecycling und Discord-Chatweiterleitung jeweils `0.1.0`; geplante Module haben noch keine Version. Die Modulversionen sind unabhängig von den `ConfigVersion`-Werten der JSON-Dateien.
 
 Der aktuelle Release-PBO wurde mit DayZ Tools gebaut und auf seinen Inhalt geprüft (19 Einträge, darunter 15 Enforce-Scriptdateien). Am 22.11.2026 wurde derselbe PBO mit DayZ Server 1.30.164289.70 gestartet: Game-, World- und Mission-Scripts kompilierten und die Modulkonfigurationen wurden initialisiert. Die Signatur wurde mit dem beiliegenden öffentlichen Schlüssel geprüft. Der Server-Compile verwendete neue Standardkonfigurationen ohne CookZ; die Discord-Weiterleitung war deaktiviert. Der Betreiber bestätigte, dass die aktuellen Verpackungszeiten und Verschleißwerte während der Spieltests abgestimmt wurden. Die Discord-Weiterleitung wurde mit `*p2p`, `*AC` und Catchall im Spiel auf einem lokalen Vanilla-Testserver erfolgreich geprüft.
 

@@ -127,7 +127,7 @@ class CfgVehicles
 	class DZR_CR_WorkbenchKitPlacing: DZR_CR_WorkbenchKit
 	{
 		scope = 2;
-		model = "DayZRecycling26\DZR_CR\models\table\dzr_cr_table.p3d";
+		model = "DayZRecycling26\DZR_CR\models\table\dzr_cr_table_placing.p3d";
 	};
 };
 

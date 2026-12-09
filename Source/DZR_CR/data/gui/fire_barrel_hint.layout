@@ -4,18 +4,47 @@ PanelWidgetClass DZR_CR_FireBarrelHint {
  inheritalpha 0
  ignorepointer 1
  color 0 0 0 0
- size 350 30
+ size 350 40
  hexactsize 1
  vexactsize 1
  scaled 1
  {
-  TextWidgetClass DZR_CR_FireBarrelHintText {
-   visible 1
-   clipchildren 0
-   inheritalpha 0
+  ImageWidgetClass DZR_CR_FireBarrelHintIcon {
    ignorepointer 1
    position 10 0
-   size 340 30
+   size 40 40
+   hexactpos 1
+   vexactpos 1
+   hexactsize 1
+   vexactsize 1
+   scaled 1
+   fixaspect inside
+   image0 "set:dayz_gui image:key_icon"
+   mode blend
+   "src alpha" 1
+  }
+  TextWidgetClass DZR_CR_FireBarrelHintKey {
+   ignorepointer 1
+   position 19 9
+   size 22 22
+   hexactpos 1
+   vexactpos 1
+   hexactsize 1
+   vexactsize 1
+   scaled 1
+   font "gui/fonts/sdf_MetronBook72"
+   "outline size" 1
+   "shadow size" 3
+   "shadow offset" 2 2
+   "bold text" 1
+   "text halign" center
+   "text valign" center
+  }
+  TextWidgetClass DZR_CR_FireBarrelHintText {
+   clipchildren 0
+   ignorepointer 1
+   position 70 12
+   size 270 16
    hexactpos 1
    vexactpos 1
    hexactsize 1
