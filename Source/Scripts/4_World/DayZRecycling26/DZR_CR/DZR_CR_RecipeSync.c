@@ -10,7 +10,7 @@ class DZR_CR_RecipeSync
 		if (!DZR_CR_RecipeConfig.SerializeForClient(data, errorMessage))
 		{
 			Print("[DZR_CR] ERROR: Could not synchronize recipes: " + errorMessage);
-			SendStatus(player, identity, DZR_CR_RecipeConfig.STATUS_REJECTED, "Die Rezeptliste konnte nicht geladen werden.", 0);
+			SendStatus(player, identity, DZR_CR_RecipeConfig.STATUS_REJECTED, "#STR_DZR_CR_STATUS_LOAD_FAILED", 0);
 			return;
 		}
 
@@ -73,14 +73,14 @@ modded class PlayerBase
 		string recipeId;
 		if (!sender || sender != GetIdentity() || !ctx.Read(target) || !ctx.Read(recipeId))
 		{
-			DZR_CR_RecipeSync.SendStatus(this, sender, DZR_CR_RecipeConfig.STATUS_REJECTED, "Ungültige Rezeptanfrage.", 0);
+			DZR_CR_RecipeSync.SendStatus(this, sender, DZR_CR_RecipeConfig.STATUS_REJECTED, "#STR_DZR_CR_STATUS_INVALID_REQUEST", 0);
 			return;
 		}
 
 		DZR_CR_Workbench workbench = DZR_CR_Workbench.Cast(target);
 		if (!workbench)
 		{
-			DZR_CR_RecipeSync.SendStatus(this, sender, DZR_CR_RecipeConfig.STATUS_REJECTED, "Die Werkbank ist nicht verfügbar.", 0);
+			DZR_CR_RecipeSync.SendStatus(this, sender, DZR_CR_RecipeConfig.STATUS_REJECTED, "#STR_DZR_CR_STATUS_WORKBENCH_UNAVAILABLE", 0);
 			return;
 		}
 

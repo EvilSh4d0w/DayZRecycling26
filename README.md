@@ -51,6 +51,8 @@ Der Server legt unter seinem Profil `$profile:DayZRecycling26\DZR_CR` die Ordner
 
 Weitere Rezeptobjekte können durch Kommas getrennt in derselben `CraftItems`-Liste stehen oder auf mehrere Dateien verteilt werden. `CategoryName` bestimmt die Kategorie im Menü. `OperationType` ist optional: Ohne Angabe gilt in `C` `Crafting` und in `R` `Recycling`; möglich sind `Crafting`, `Recycling` und `Repair`. Die `Id` muss über alle Dateien hinweg eindeutig sein. Das Beispiel dient nur zur Erprobung und ist kein abgestimmtes Spielrezept; es wird nicht automatisch angelegt.
 
+Die festen Menütexte und Statusmeldungen sind für die Sprachen der DayZ-Stringtable hinterlegt. Gegenstandsnamen stammen aus der jeweiligen Spiel- oder Modkonfiguration. `CategoryName` und `RecipeName` sind dagegen momentan freie Texte aus der Serverdatei und werden allen Spielern unverändert angezeigt; eine sprachabhängige Übersetzung dieser Felder ist noch nicht umgesetzt.
+
 Rezepte können optional mit `PreviewImage` einen Client-seitig verfügbaren Bildpfad oder ImageSet-Verweis angeben, zum Beispiel `"PreviewImage": "DayZRecycling26/DZR_CR/data/previews/verband.paa"`. Ohne Feld oder mit leerem Wert wird kein Bild angezeigt. Die Bilddatei muss im Client verfügbar sein (etwa in einem geladenen Mod-PBO); Dateien im Server-Profil werden nicht an Clients übertragen. Kann ein angegebener Pfad nicht geladen werden, bleibt die Vorschau verborgen und der Client protokolliert den Fehler.
 
 Alternativ zu `Result` und `ResultCount` kann ein Rezept mit `Results` mehrere Ausgaben beschreiben, beispielsweise für Recyclingrezepte:
@@ -165,7 +167,7 @@ Die Werkbank- und Kitmodelle, HP-Gerätemodelle und Werkzeug-Proxys sowie ihre T
 
 ## Aktueller Stand
 
-Der Entwicklungsstand der Mod ist mit `0.2.0-dev.5` versioniert; das Crafting-Recycling-Modul trägt `0.1.0-dev.5`. Der stabile Release-Stand bleibt `0.1.1`. Die Kompostierung hat Version `0.1.1`, Verpackungsrecycling und Discord-Chatweiterleitung jeweils `0.1.0`; geplante Module haben noch keine Version. Die Modulversionen sind unabhängig von den `ConfigVersion`-Werten der JSON-Dateien.
+Der Entwicklungsstand der Mod ist mit `0.2.0-dev.6` versioniert; das Crafting-Recycling-Modul trägt `0.1.0-dev.6`. Der stabile Release-Stand bleibt `0.1.1`. Die Kompostierung hat Version `0.1.1`, Verpackungsrecycling und Discord-Chatweiterleitung jeweils `0.1.0`; geplante Module haben noch keine Version. Die Modulversionen sind unabhängig von den `ConfigVersion`-Werten der JSON-Dateien.
 
 Der aktuelle Release-PBO wurde mit DayZ Tools gebaut und auf seinen Inhalt geprüft (19 Einträge, darunter 15 Enforce-Scriptdateien). Am 22.11.2026 wurde derselbe PBO mit DayZ Server 1.30.164289.70 gestartet: Game-, World- und Mission-Scripts kompilierten und die Modulkonfigurationen wurden initialisiert. Die Signatur wurde mit dem beiliegenden öffentlichen Schlüssel geprüft. Der Server-Compile verwendete neue Standardkonfigurationen ohne CookZ; die Discord-Weiterleitung war deaktiviert. Der Betreiber bestätigte, dass die aktuellen Verpackungszeiten und Verschleißwerte während der Spieltests abgestimmt wurden. Die Discord-Weiterleitung wurde mit `*p2p`, `*AC` und Catchall im Spiel auf einem lokalen Vanilla-Testserver erfolgreich geprüft.
 

@@ -10,6 +10,8 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 	protected ImageWidget m_FrameTexture;
 	protected TextWidget m_Title;
 	protected TextWidget m_SearchLabel;
+	protected TextWidget m_CategoryLabel;
+	protected TextWidget m_RecipeLabel;
 	protected EditBoxWidget m_SearchBox;
 	protected WrapSpacerWidget m_CategoryRows;
 	protected WrapSpacerWidget m_RecipeRows;
@@ -71,6 +73,8 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 		m_FrameTexture = ImageWidget.Cast(layoutRoot.FindAnyWidget("DZR_CR_MenuFrameTexture"));
 		m_Title = TextWidget.Cast(layoutRoot.FindAnyWidget("DZR_CR_MenuTitle"));
 		m_SearchLabel = TextWidget.Cast(layoutRoot.FindAnyWidget("DZR_CR_SearchLabel"));
+		m_CategoryLabel = TextWidget.Cast(layoutRoot.FindAnyWidget("DZR_CR_CategoryLabel"));
+		m_RecipeLabel = TextWidget.Cast(layoutRoot.FindAnyWidget("DZR_CR_RecipeLabel"));
 		m_SearchBox = EditBoxWidget.Cast(layoutRoot.FindAnyWidget("DZR_CR_SearchBox"));
 		m_CategoryRows = WrapSpacerWidget.Cast(layoutRoot.FindAnyWidget("DZR_CR_CategoryRows"));
 		m_RecipeRows = WrapSpacerWidget.Cast(layoutRoot.FindAnyWidget("DZR_CR_RecipeRows"));
@@ -79,7 +83,7 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 		m_Status = TextWidget.Cast(layoutRoot.FindAnyWidget("DZR_CR_Status"));
 		m_Progress = ProgressBarWidget.Cast(layoutRoot.FindAnyWidget("DZR_CR_Progress"));
 
-		if (!m_CraftingTab || !m_RepairTab || !m_RecyclingTab || !m_StartButton || !m_CloseButton || !m_FrameTexture || !m_Title || !m_SearchLabel || !m_SearchBox || !m_CategoryRows || !m_RecipeRows || !m_Details || !m_PreviewImage || !m_Status || !m_Progress)
+		if (!m_CraftingTab || !m_RepairTab || !m_RecyclingTab || !m_StartButton || !m_CloseButton || !m_FrameTexture || !m_Title || !m_SearchLabel || !m_CategoryLabel || !m_RecipeLabel || !m_SearchBox || !m_CategoryRows || !m_RecipeRows || !m_Details || !m_PreviewImage || !m_Status || !m_Progress)
 		{
 			Error("[DZR_CR] The workbench menu layout is missing a required widget.");
 			return layoutRoot;
@@ -98,6 +102,8 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 		m_StartButton.SetText(Widget.TranslateString("#STR_DZR_CR_MENU_START"));
 		m_CloseButton.SetText(Widget.TranslateString("#STR_DZR_CR_MENU_CLOSE"));
 		m_SearchLabel.SetText(Widget.TranslateString("#STR_DZR_CR_MENU_SEARCH"));
+		m_CategoryLabel.SetText(Widget.TranslateString("#STR_DZR_CR_MENU_CATEGORIES"));
+		m_RecipeLabel.SetText(Widget.TranslateString("#STR_DZR_CR_MENU_RECIPES"));
 		m_Status.SetText(Widget.TranslateString("#STR_DZR_CR_MENU_LOADING"));
 		m_PreviewImage.Show(false);
 		m_Progress.Show(false);
@@ -193,7 +199,15 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 	{
 		if (!m_Status)
 			return;
-		m_Status.SetText(message);
+		int separator = message.IndexOf("|");
+		if (separator != -1)
+		{
+			string messageKey = message.Substring(0, separator);
+			string className = message.Substring(separator + 1, message.Length() - separator - 1);
+			m_Status.SetText(Widget.TranslateString(messageKey) + ": " + ItemDisplayName(className));
+		}
+		else
+			m_Status.SetText(Widget.TranslateString(message));
 		if (status == DZR_CR_RecipeConfig.STATUS_STARTED)
 		{
 			m_ProgressStartTime = GetGame().GetTime();

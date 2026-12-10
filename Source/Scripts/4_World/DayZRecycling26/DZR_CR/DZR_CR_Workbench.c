@@ -237,14 +237,14 @@ class DZR_CR_Workbench : Container_Base
 			return false;
 		if (!m_DZR_CR_Open || m_DZR_CR_Busy || (player.GetPosition() - GetPosition()).Length() > 4.5)
 		{
-			DZR_CR_RecipeSync.SendStatus(player, identity, DZR_CR_RecipeConfig.STATUS_REJECTED, "Die Werkbank ist nicht verfügbar.", 0);
+			DZR_CR_RecipeSync.SendStatus(player, identity, DZR_CR_RecipeConfig.STATUS_REJECTED, "#STR_DZR_CR_STATUS_WORKBENCH_UNAVAILABLE", 0);
 			return false;
 		}
 
 		DZR_CR_Recipe recipe = DZR_CR_RecipeConfig.FindRecipe(recipeId);
 		if (!recipe || (recipe.OperationType != "Crafting" && recipe.OperationType != "Recycling"))
 		{
-			DZR_CR_RecipeSync.SendStatus(player, identity, DZR_CR_RecipeConfig.STATUS_REJECTED, "Dieses Rezept kann noch nicht ausgeführt werden.", 0);
+			DZR_CR_RecipeSync.SendStatus(player, identity, DZR_CR_RecipeConfig.STATUS_REJECTED, "#STR_DZR_CR_STATUS_RECIPE_UNAVAILABLE", 0);
 			return false;
 		}
 
@@ -261,7 +261,7 @@ class DZR_CR_Workbench : Container_Base
 		m_DZR_CR_ActivePlayer = player;
 		m_DZR_CR_ActiveIdentity = identity;
 		SetSynchDirty();
-		DZR_CR_RecipeSync.SendStatus(player, identity, DZR_CR_RecipeConfig.STATUS_STARTED, "Vorgang gestartet.", recipe.DurationSeconds);
+		DZR_CR_RecipeSync.SendStatus(player, identity, DZR_CR_RecipeConfig.STATUS_STARTED, "#STR_DZR_CR_STATUS_STARTED", recipe.DurationSeconds);
 		GetGame().GetCallQueue(CALL_CATEGORY_SYSTEM).CallLater(DZR_CR_CompleteRecipe, recipe.DurationSeconds * 1000, false);
 		return true;
 	}
@@ -271,7 +271,7 @@ class DZR_CR_Workbench : Container_Base
 		if (!GetGame().IsServer() || !m_DZR_CR_Busy)
 			return;
 
-		string errorMessage;
+		string errorMessage = "#STR_DZR_CR_STATUS_RECIPE_UNAVAILABLE";
 		DZR_CR_RecipePlan plan;
 		array<EntityAI> outputs;
 		bool success = m_DZR_CR_ActiveRecipe && DZR_CR_RecipeExecutor.BuildPlan(this, m_DZR_CR_ActiveRecipe, plan, errorMessage);
@@ -286,7 +286,7 @@ class DZR_CR_Workbench : Container_Base
 		if (m_DZR_CR_ActivePlayer && m_DZR_CR_ActiveIdentity)
 		{
 			if (success)
-				DZR_CR_RecipeSync.SendStatus(m_DZR_CR_ActivePlayer, m_DZR_CR_ActiveIdentity, DZR_CR_RecipeConfig.STATUS_COMPLETED, "Vorgang abgeschlossen.", 0);
+				DZR_CR_RecipeSync.SendStatus(m_DZR_CR_ActivePlayer, m_DZR_CR_ActiveIdentity, DZR_CR_RecipeConfig.STATUS_COMPLETED, "#STR_DZR_CR_STATUS_COMPLETED", 0);
 			else
 				DZR_CR_RecipeSync.SendStatus(m_DZR_CR_ActivePlayer, m_DZR_CR_ActiveIdentity, DZR_CR_RecipeConfig.STATUS_FAILED, errorMessage, 0);
 		}

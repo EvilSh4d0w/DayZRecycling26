@@ -48,7 +48,7 @@ class DZR_CR_RecipeExecutor
 		plan = null;
 		if (!workbench || !recipe || recipe.OperationType == "Repair")
 		{
-			errorMessage = "Reparaturrezepte sind noch nicht verfügbar.";
+			errorMessage = "#STR_DZR_CR_STATUS_REPAIR_UNAVAILABLE";
 			return false;
 		}
 
@@ -88,7 +88,7 @@ class DZR_CR_RecipeExecutor
 
 			if (remainingAmount > 0)
 			{
-				errorMessage = "Es fehlen Zutaten: " + component.Classname;
+				errorMessage = "#STR_DZR_CR_STATUS_MISSING_MATERIAL|" + component.Classname;
 				plan = null;
 				return false;
 			}
@@ -118,7 +118,7 @@ class DZR_CR_RecipeExecutor
 
 				if (remainingTools > 0)
 				{
-					errorMessage = "Werkzeug fehlt oder hat nicht genug Haltbarkeit: " + tool.Classname;
+					errorMessage = "#STR_DZR_CR_STATUS_MISSING_TOOL|" + tool.Classname;
 					plan = null;
 					return false;
 				}
@@ -142,7 +142,7 @@ class DZR_CR_RecipeExecutor
 
 				if (!foundAttachment)
 				{
-					errorMessage = "Benötigter Werkbankanbau fehlt: " + requiredAttachment;
+					errorMessage = "#STR_DZR_CR_STATUS_MISSING_ATTACHMENT|" + requiredAttachment;
 					plan = null;
 					return false;
 				}
@@ -182,12 +182,12 @@ class DZR_CR_RecipeExecutor
 		{
 			if (!inputUse || !inputUse.Item || inputUse.Item.IsSetForDeletion() || !IsInsideWorkbench(workbench, inputUse.Item))
 			{
-				errorMessage = "Eine benötigte Zutat ist nicht mehr in der Werkbank.";
+				errorMessage = "#STR_DZR_CR_STATUS_MATERIAL_REMOVED";
 				return false;
 			}
 			if (inputUse.HasQuantity && inputUse.Item.GetQuantity() < inputUse.Amount)
 			{
-				errorMessage = "Die Menge einer benötigten Zutat hat sich geändert.";
+				errorMessage = "#STR_DZR_CR_STATUS_MATERIAL_CHANGED";
 				return false;
 			}
 		}
@@ -196,7 +196,7 @@ class DZR_CR_RecipeExecutor
 		{
 			if (!toolUse || !toolUse.Item || toolUse.Item.IsSetForDeletion() || toolUse.Item.GetHierarchyParent() != workbench || toolUse.Item.IsRuined() || toolUse.Item.GetHealth("", "") <= toolUse.WearHP)
 			{
-				errorMessage = "Ein benötigtes Werkzeug ist nicht mehr verwendbar.";
+				errorMessage = "#STR_DZR_CR_STATUS_TOOL_UNUSABLE";
 				return false;
 			}
 		}
@@ -253,7 +253,7 @@ class DZR_CR_RecipeExecutor
 			{
 				if (createdObject)
 					GetGame().ObjectDelete(createdObject);
-				errorMessage = "Das Ergebnis konnte nicht auf der Werkbank erzeugt werden: " + className;
+				errorMessage = "#STR_DZR_CR_STATUS_OUTPUT_FAILED|" + className;
 				return false;
 			}
 
@@ -263,7 +263,7 @@ class DZR_CR_RecipeExecutor
 				if (stackCapacity < 1)
 				{
 					GetGame().ObjectDelete(createdItem);
-					errorMessage = "Ungültige Stapelgröße für das Ergebnis: " + className;
+					errorMessage = "#STR_DZR_CR_STATUS_INVALID_STACK|" + className;
 					return false;
 				}
 				int stackAmount = remainingAmount;

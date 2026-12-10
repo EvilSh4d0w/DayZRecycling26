@@ -75,6 +75,7 @@
 					hitpoints = 250;
 				};
 			};
+			class DamageZones {};
 		};
 	};
 	class DZR_CR_HP_Battery: DZR_CR_HP_Component
