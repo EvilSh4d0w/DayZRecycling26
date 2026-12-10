@@ -15,7 +15,9 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 	protected EditBoxWidget m_SearchBox;
 	protected WrapSpacerWidget m_CategoryRows;
 	protected WrapSpacerWidget m_RecipeRows;
-	protected MultilineTextWidget m_Details;
+	protected ScrollWidget m_DetailsScroll;
+	protected WrapSpacerWidget m_DetailsRows;
+	protected ref array<Widget> m_DetailWidgets;
 	protected ImageWidget m_PreviewImage;
 	protected TextWidget m_Status;
 	protected ProgressBarWidget m_Progress;
@@ -38,6 +40,7 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 		m_Categories = new array<string>;
 		m_RecipeButtons = new array<Widget>;
 		m_VisibleRecipes = new array<ref DZR_CR_Recipe>;
+		m_DetailWidgets = new array<Widget>;
 	}
 
 	static void Open(DZR_CR_Workbench workbench)
@@ -78,12 +81,21 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 		m_SearchBox = EditBoxWidget.Cast(layoutRoot.FindAnyWidget("DZR_CR_SearchBox"));
 		m_CategoryRows = WrapSpacerWidget.Cast(layoutRoot.FindAnyWidget("DZR_CR_CategoryRows"));
 		m_RecipeRows = WrapSpacerWidget.Cast(layoutRoot.FindAnyWidget("DZR_CR_RecipeRows"));
-		m_Details = MultilineTextWidget.Cast(layoutRoot.FindAnyWidget("DZR_CR_Details"));
+		m_DetailsScroll = ScrollWidget.Cast(layoutRoot.FindAnyWidget("DZR_CR_DetailsScroll"));
+		m_DetailsRows = WrapSpacerWidget.Cast(layoutRoot.FindAnyWidget("DZR_CR_DetailsRows"));
 		m_PreviewImage = ImageWidget.Cast(layoutRoot.FindAnyWidget("DZR_CR_PreviewImage"));
 		m_Status = TextWidget.Cast(layoutRoot.FindAnyWidget("DZR_CR_Status"));
 		m_Progress = ProgressBarWidget.Cast(layoutRoot.FindAnyWidget("DZR_CR_Progress"));
 
-		if (!m_CraftingTab || !m_RepairTab || !m_RecyclingTab || !m_StartButton || !m_CloseButton || !m_FrameTexture || !m_Title || !m_SearchLabel || !m_CategoryLabel || !m_RecipeLabel || !m_SearchBox || !m_CategoryRows || !m_RecipeRows || !m_Details || !m_PreviewImage || !m_Status || !m_Progress)
+		array<Widget> required = {m_CraftingTab, m_RepairTab, m_RecyclingTab, m_StartButton, m_CloseButton, m_FrameTexture, m_Title, m_SearchLabel, m_CategoryLabel, m_RecipeLabel, m_SearchBox, m_CategoryRows, m_RecipeRows, m_DetailsScroll, m_DetailsRows, m_PreviewImage, m_Status, m_Progress};
+		bool widgetsMissing = false;
+		foreach (Widget requiredWidget : required)
+		{
+			if (!requiredWidget)
+				widgetsMissing = true;
+		}
+
+		if (widgetsMissing)
 		{
 			Error("[DZR_CR] The workbench menu layout is missing a required widget.");
 			return layoutRoot;
@@ -95,13 +107,18 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 			m_FrameTexture.Show(false);
 		}
 		m_Title.SetText(Widget.TranslateString("#STR_DZR_CR_WORKBENCH"));
-		m_CraftingTab.SetText(Widget.TranslateString("#STR_DZR_CR_MENU_CRAFT"));
-		m_RepairTab.SetText(Widget.TranslateString("#STR_DZR_CR_MENU_REPAIR_DISABLED"));
+		SetLabel("DZR_CR_CraftingTabLabel", Widget.TranslateString("#STR_DZR_CR_MENU_CRAFT"));
+		SetLabel("DZR_CR_RepairTabLabel", Widget.TranslateString("#STR_DZR_CR_MENU_REPAIR_DISABLED"));
 		m_RepairTab.Enable(false);
-		m_RecyclingTab.SetText(Widget.TranslateString("#STR_DZR_CR_MENU_RECYCLING"));
-		m_StartButton.SetText(Widget.TranslateString("#STR_DZR_CR_MENU_START"));
-		m_CloseButton.SetText(Widget.TranslateString("#STR_DZR_CR_MENU_CLOSE"));
-		m_SearchLabel.SetText(Widget.TranslateString("#STR_DZR_CR_MENU_SEARCH"));
+		SetLabel("DZR_CR_RecyclingTabLabel", Widget.TranslateString("#STR_DZR_CR_MENU_RECYCLING"));
+		SetLabel("DZR_CR_StartButtonLabel", Widget.TranslateString("#STR_DZR_CR_MENU_START"));
+		SetLabel("DZR_CR_CloseButtonLabel", Widget.TranslateString("#STR_DZR_CR_MENU_CLOSE"));
+		SetButtonState("DZR_CR_CloseButton", true);
+		m_Title.SetColor(ARGB(255, 225, 228, 240));
+		m_SearchLabel.SetColor(ARGB(255, 200, 200, 200));
+		m_CategoryLabel.SetColor(ARGB(255, 225, 228, 240));
+		m_RecipeLabel.SetColor(ARGB(255, 225, 228, 240));
+		m_Status.SetColor(ARGB(255, 170, 170, 170));		m_SearchLabel.SetText(Widget.TranslateString("#STR_DZR_CR_MENU_SEARCH"));
 		m_CategoryLabel.SetText(Widget.TranslateString("#STR_DZR_CR_MENU_CATEGORIES"));
 		m_RecipeLabel.SetText(Widget.TranslateString("#STR_DZR_CR_MENU_RECIPES"));
 		m_Status.SetText(Widget.TranslateString("#STR_DZR_CR_MENU_LOADING"));
@@ -155,7 +172,8 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 			return true;
 		}
 
-		int categoryIndex = m_CategoryButtons.Find(w);
+		Widget owner = w.GetParent();
+		int categoryIndex = m_CategoryButtons.Find(owner);
 		if (categoryIndex != -1)
 		{
 			m_SelectedCategory = m_Categories.Get(categoryIndex);
@@ -164,7 +182,7 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 			return true;
 		}
 
-		int recipeIndex = m_RecipeButtons.Find(w);
+		int recipeIndex = m_RecipeButtons.Find(owner);
 		if (recipeIndex != -1)
 		{
 			DZR_CR_Recipe selectedRecipe = m_VisibleRecipes.Get(recipeIndex);
@@ -172,6 +190,7 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 			{
 				m_SelectedRecipeId = selectedRecipe.Id;
 				ShowSelectedRecipe();
+				UpdateSelection();
 			}
 			return true;
 		}
@@ -241,7 +260,7 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 
 		foreach (string categoryName : m_Categories)
 		{
-			ButtonWidget categoryButton = CreateRow(m_CategoryRows, categoryName);
+			Widget categoryButton = CreateRow(m_CategoryRows, categoryName);
 			if (categoryButton)
 				m_CategoryButtons.Insert(categoryButton);
 		}
@@ -251,11 +270,12 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 			ClearRecipePreview();
 			m_SelectedCategory = "";
 			m_SelectedRecipeId = "";
-			m_Details.SetText(Widget.TranslateString("#STR_DZR_CR_MENU_NO_RECIPES"));
+			SetDetailsMessage(Widget.TranslateString("#STR_DZR_CR_MENU_NO_RECIPES"));
 			m_Status.SetText(Widget.TranslateString("#STR_DZR_CR_MENU_NO_RECIPES"));
 			ClearRows(m_RecipeRows, m_RecipeButtons);
 			m_VisibleRecipes.Clear();
 			UpdateStartButton();
+			UpdateSelection();
 			return;
 		}
 
@@ -284,7 +304,7 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 			if (searchText != "" && searchTarget.IndexOf(searchText) == -1)
 				continue;
 
-			ButtonWidget recipeButton = CreateRow(m_RecipeRows, recipe.RecipeName);
+			Widget recipeButton = CreateRow(m_RecipeRows, recipe.RecipeName);
 			if (recipeButton)
 			{
 				m_RecipeButtons.Insert(recipeButton);
@@ -296,7 +316,7 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 		{
 			ClearRecipePreview();
 			m_SelectedRecipeId = "";
-			m_Details.SetText(Widget.TranslateString("#STR_DZR_CR_MENU_NO_MATCHES"));
+			SetDetailsMessage(Widget.TranslateString("#STR_DZR_CR_MENU_NO_MATCHES"));
 		}
 		else
 		{
@@ -317,12 +337,13 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 			ShowSelectedRecipe();
 		}
 		UpdateStartButton();
+		UpdateSelection();
 	}
 
 	protected void ShowSelectedRecipe()
 	{
 		DZR_CR_Recipe recipe = DZR_CR_RecipeConfig.FindRecipe(m_SelectedRecipeId);
-		if (!recipe || !m_Details || !m_PreviewImage)
+		if (!recipe || !m_DetailsRows || !m_PreviewImage)
 			return;
 
 		bool previewLoaded = false;
@@ -335,54 +356,60 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 		m_PreviewImage.Show(previewLoaded);
 		if (previewLoaded)
 		{
-			m_Details.SetPos(0.55, 0.36);
-			m_Details.SetSize(0.42, 0.39);
+			m_DetailsScroll.SetPos(0.58, 0.41);
+			m_DetailsScroll.SetSize(0.385, 0.43);
 		}
 		else
 		{
-			m_Details.SetPos(0.55, 0.2);
-			m_Details.SetSize(0.42, 0.55);
+			m_DetailsScroll.SetPos(0.58, 0.23);
+			m_DetailsScroll.SetSize(0.385, 0.61);
 		}
 
-		string details = recipe.RecipeName + "\n\n";
+		ClearDetails();
+		AddDetail(recipe.RecipeName, ARGB(255, 235, 238, 250), 28);
 		if (recipe.OperationType == "Recycling")
-			details += Widget.TranslateString("#STR_DZR_CR_MENU_RECYCLING") + "\n";
+			AddDetail(Widget.TranslateString("#STR_DZR_CR_MENU_RECYCLING"), ARGB(255, 225, 228, 240), 22);
 		else
-			details += Widget.TranslateString("#STR_DZR_CR_MENU_CRAFT") + "\n";
-		details += Widget.TranslateString("#STR_DZR_CR_MENU_DURATION") + ": " + recipe.DurationSeconds.ToString() + " s\n\n";
-		details += Widget.TranslateString("#STR_DZR_CR_MENU_MATERIALS") + ":\n";
+			AddDetail(Widget.TranslateString("#STR_DZR_CR_MENU_CRAFT"), ARGB(255, 225, 228, 240), 22);
+		AddDetail("", 0, 14);
+		AddDetail(Widget.TranslateString("#STR_DZR_CR_MENU_DURATION") + ":", ARGB(255, 150, 150, 150), 18);
+		AddDetail(recipe.DurationSeconds.ToString() + " s", ARGB(255, 225, 225, 225), 20);
+		AddDetail("", 0, 14);
+		AddDetail(Widget.TranslateString("#STR_DZR_CR_MENU_MATERIALS") + ":", ARGB(255, 150, 150, 150), 18);
 		foreach (DZR_CR_RecipeComponent component : recipe.CraftComponents)
 		{
 			if (component.Destroy)
-				details += "- " + component.Amount.ToString() + " x " + ItemDisplayName(component.Classname) + " (" + Widget.TranslateString("#STR_DZR_CR_MENU_CONSUMED") + ")\n";
+				AddDetail(component.Amount.ToString() + " x " + ItemDisplayName(component.Classname) + " (" + Widget.TranslateString("#STR_DZR_CR_MENU_CONSUMED") + ")", ARGB(255, 225, 225, 225), 20);
 			else
-				details += "- " + component.Amount.ToString() + " x " + ItemDisplayName(component.Classname) + "\n";
+				AddDetail(component.Amount.ToString() + " x " + ItemDisplayName(component.Classname), ARGB(255, 225, 225, 225), 20);
 		}
 
 		if (recipe.ToolAttachmentsNeed && recipe.ToolAttachmentsNeed.Count() > 0)
 		{
-			details += "\n" + Widget.TranslateString("#STR_DZR_CR_MENU_TOOLS") + ":\n";
+			AddDetail("", 0, 14);
+			AddDetail(Widget.TranslateString("#STR_DZR_CR_MENU_TOOLS") + ":", ARGB(255, 150, 150, 150), 18);
 			foreach (DZR_CR_RecipeTool tool : recipe.ToolAttachmentsNeed)
-				details += "- " + tool.Amount.ToString() + " x " + ItemDisplayName(tool.Classname) + ", " + Widget.TranslateString("#STR_DZR_CR_MENU_WEAR") + " " + tool.WearHP.ToString() + " HP\n";
+				AddDetail(tool.Amount.ToString() + " x " + ItemDisplayName(tool.Classname) + ", " + Widget.TranslateString("#STR_DZR_CR_MENU_WEAR") + " " + tool.WearHP.ToString() + " HP", ARGB(255, 225, 225, 225), 20);
 		}
 
 		if (recipe.AttachmentsNeed && recipe.AttachmentsNeed.Count() > 0)
 		{
-			details += "\n" + Widget.TranslateString("#STR_DZR_CR_MENU_ATTACHMENTS") + ":\n";
+			AddDetail("", 0, 14);
+			AddDetail(Widget.TranslateString("#STR_DZR_CR_MENU_ATTACHMENTS") + ":", ARGB(255, 150, 150, 150), 18);
 			foreach (string requiredAttachment : recipe.AttachmentsNeed)
-				details += "- " + ItemDisplayName(requiredAttachment) + "\n";
+				AddDetail(ItemDisplayName(requiredAttachment), ARGB(255, 225, 225, 225), 20);
 		}
 
-		details += "\n" + Widget.TranslateString("#STR_DZR_CR_MENU_RESULTS") + ":\n";
+		AddDetail("", 0, 14);
+		AddDetail(Widget.TranslateString("#STR_DZR_CR_MENU_RESULTS") + ":", ARGB(255, 150, 150, 150), 18);
 		if (recipe.Results && recipe.Results.Count() > 0)
 		{
 			foreach (DZR_CR_RecipeResult result : recipe.Results)
-				details += "- " + result.Amount.ToString() + " x " + ItemDisplayName(result.Classname) + "\n";
+				AddDetail(result.Amount.ToString() + " x " + ItemDisplayName(result.Classname), ARGB(255, 225, 225, 225), 20);
 		}
 		else
-			details += "- " + recipe.ResultCount.ToString() + " x " + ItemDisplayName(recipe.Result) + "\n";
+			AddDetail(recipe.ResultCount.ToString() + " x " + ItemDisplayName(recipe.Result), ARGB(255, 225, 225, 225), 20);
 
-		m_Details.SetText(details);
 		UpdateStartButton();
 	}
 
@@ -390,11 +417,118 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 	{
 		if (m_PreviewImage)
 			m_PreviewImage.Show(false);
-		if (m_Details)
+		if (m_DetailsScroll)
 		{
-			m_Details.SetPos(0.55, 0.2);
-			m_Details.SetSize(0.42, 0.55);
+			m_DetailsScroll.SetPos(0.58, 0.23);
+			m_DetailsScroll.SetSize(0.385, 0.61);
 		}
+	}
+
+	protected void ClearDetails()
+	{
+		foreach (Widget detail : m_DetailWidgets)
+		{
+			if (detail)
+				detail.Unlink();
+		}
+		m_DetailWidgets.Clear();
+	}
+
+	protected void AddDetail(string text, int color, int textSize)
+	{
+		Widget row = GetGame().GetWorkspace().CreateWidgets("DayZRecycling26/DZR_CR/data/gui/workbench_menu_detail.layout", m_DetailsRows);
+		TextWidget label = TextWidget.Cast(row);
+		if (!label)
+			return;
+		label.SetText(text);
+		label.SetColor(color);
+		label.SetTextExactSize(textSize);
+		m_DetailWidgets.Insert(row);
+	}
+
+	protected void SetDetailsMessage(string text)
+	{
+		ClearDetails();
+		AddDetail(text, ARGB(255, 225, 225, 225), 20);
+	}
+
+	protected void SetLabel(string widgetName, string text)
+	{
+		TextWidget label = TextWidget.Cast(layoutRoot.FindAnyWidget(widgetName));
+		if (label)
+			label.SetText(text);
+	}
+
+	protected void SetButtonState(string buttonName, bool enabled)
+	{
+		Widget border = layoutRoot.FindAnyWidget(buttonName + "Border");
+		TextWidget label = TextWidget.Cast(layoutRoot.FindAnyWidget(buttonName + "Label"));
+		if (border)
+		{
+			if (enabled)
+				border.SetColor(ARGB(255, 110, 110, 110));
+			else
+				border.SetColor(ARGB(255, 60, 60, 60));
+		}
+		if (label)
+		{
+			if (enabled)
+				label.SetColor(ARGB(255, 235, 235, 235));
+			else
+				label.SetColor(ARGB(255, 110, 110, 110));
+		}
+	}
+
+	protected void SetTabState(string tabName, bool active, bool enabled)
+	{
+		Widget border = layoutRoot.FindAnyWidget("DZR_CR_" + tabName + "TabBorder");
+		TextWidget label = TextWidget.Cast(layoutRoot.FindAnyWidget("DZR_CR_" + tabName + "TabLabel"));
+		if (!border || !label)
+			return;
+		if (active)
+		{
+			border.SetColor(ARGB(255, 235, 150, 40));
+			label.SetColor(ARGB(255, 245, 170, 50));
+		}
+		else if (enabled)
+		{
+			border.SetColor(ARGB(255, 75, 75, 75));
+			label.SetColor(ARGB(255, 215, 215, 215));
+		}
+		else
+		{
+			border.SetColor(ARGB(255, 50, 50, 50));
+			label.SetColor(ARGB(255, 100, 100, 100));
+		}
+	}
+
+	protected void SetRowSelected(Widget row, bool selected)
+	{
+		Widget background = row.FindAnyWidget("DZR_CR_RowBg");
+		Widget bar = row.FindAnyWidget("DZR_CR_RowBar");
+		TextWidget label = TextWidget.Cast(row.FindAnyWidget("DZR_CR_RowLabel"));
+		if (background)
+			background.Show(selected);
+		if (bar)
+			bar.Show(selected);
+		if (label)
+		{
+			if (selected)
+				label.SetColor(ARGB(255, 245, 170, 50));
+			else
+				label.SetColor(ARGB(255, 225, 225, 225));
+		}
+	}
+
+	protected void UpdateSelection()
+	{
+		for (int categoryIndex = 0; categoryIndex < m_CategoryButtons.Count(); categoryIndex++)
+			SetRowSelected(m_CategoryButtons.Get(categoryIndex), m_Categories.Get(categoryIndex) == m_SelectedCategory);
+		for (int recipeIndex = 0; recipeIndex < m_RecipeButtons.Count(); recipeIndex++)
+			SetRowSelected(m_RecipeButtons.Get(recipeIndex), m_VisibleRecipes.Get(recipeIndex).Id == m_SelectedRecipeId);
+		SetTabState("Crafting", m_OperationType == "Crafting", true);
+		SetTabState("Recycling", m_OperationType == "Recycling", true);
+		SetTabState("Repair", false, false);
 	}
 
 	protected void StartSelectedRecipe()
@@ -411,6 +545,7 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 		rpc.Send(player, DZR_CR_RecipeConfig.START_RPC, true, null);
 		m_Status.SetText(Widget.TranslateString("#STR_DZR_CR_MENU_CHECKING"));
 		m_StartButton.Enable(false);
+		SetButtonState("DZR_CR_StartButton", false);
 	}
 
 	protected void UpdateStartButton()
@@ -420,6 +555,7 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 		DZR_CR_Recipe recipe = DZR_CR_RecipeConfig.FindRecipe(m_SelectedRecipeId);
 		bool canStart = recipe && (recipe.OperationType == "Crafting" || recipe.OperationType == "Recycling") && m_Workbench && !m_Workbench.IsBusy() && !m_ProgressActive;
 		m_StartButton.Enable(canStart);
+		SetButtonState("DZR_CR_StartButton", canStart);
 	}
 
 	protected void UpdateProgress()
@@ -434,21 +570,23 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 		m_Progress.SetCurrent(progress);
 	}
 
-	protected ButtonWidget CreateRow(Widget parent, string label)
+	protected Widget CreateRow(Widget parent, string label)
 	{
 		Widget row = GetGame().GetWorkspace().CreateWidgets("DayZRecycling26/DZR_CR/data/gui/workbench_menu_row.layout", parent);
-		ButtonWidget button = ButtonWidget.Cast(row);
-		if (button)
-			button.SetText(label);
-		return button;
+		if (!row)
+			return null;
+		TextWidget rowLabel = TextWidget.Cast(row.FindAnyWidget("DZR_CR_RowLabel"));
+		if (rowLabel)
+			rowLabel.SetText(label);
+		return row;
 	}
 
 	protected void ClearRows(Widget parent, array<Widget> rows)
 	{
 		foreach (Widget row : rows)
 		{
-			if (row && parent)
-				parent.RemoveChild(row);
+			if (row)
+				row.Unlink();
 		}
 		rows.Clear();
 	}

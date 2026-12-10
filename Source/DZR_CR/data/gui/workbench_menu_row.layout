@@ -1,14 +1,60 @@
-ButtonWidgetClass DZR_CR_WorkbenchMenuRow {
+FrameWidgetClass DZR_CR_WorkbenchMenuRow {
  visible 1
  ignorepointer 0
  position 0 0
- size 1 38
+ size 1 42
  hexactpos 0
  vexactpos 0
  hexactsize 0
  vexactsize 1
- scaled 1
- text ""
- font "gui/fonts/sdf_MetronBook24"
- text_proportion 0.5
+ {
+  PanelWidgetClass DZR_CR_RowBg {
+   visible 1
+   ignorepointer 1
+   color 0.92 0.59 0.16 0.22
+   position 0 0
+   size 1 1
+   hexactpos 0
+   vexactpos 0
+   hexactsize 0
+   vexactsize 0
+  }
+  PanelWidgetClass DZR_CR_RowBar {
+   visible 1
+   ignorepointer 1
+   color 0.92 0.59 0.16 1
+   position 0 0
+   size 0.012 1
+   hexactpos 0
+   vexactpos 0
+   hexactsize 0
+   vexactsize 0
+  }
+  TextWidgetClass DZR_CR_RowLabel {
+   visible 1
+   ignorepointer 1
+   position 0.06 0
+   size 0.92 1
+   hexactpos 0
+   vexactpos 0
+   hexactsize 0
+   vexactsize 0
+   text ""
+   font "gui/fonts/sdf_MetronBook24"
+   "exact text" 1
+   "exact text size" 20
+   "text valign" center
+  }
+  ButtonWidgetClass DZR_CR_RowClick {
+   visible 1
+   position 0 0
+   size 1 1
+   hexactpos 0
+   vexactpos 0
+   hexactsize 0
+   vexactsize 0
+   style Empty
+   text ""
+  }
+ }
 }

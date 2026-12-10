@@ -23,7 +23,7 @@ FrameWidgetClass DZR_CR_WorkbenchMenuRoot {
   }
   PanelWidgetClass DZR_CR_MenuBackground {
    visible 1
-   color 0 0 0 0.92
+   color 0.06 0.06 0.06 0.95
    position 0.016 0.016
    size 0.968 0.968
    hexactpos 0
@@ -32,65 +32,37 @@ FrameWidgetClass DZR_CR_WorkbenchMenuRoot {
    vexactsize 0
    {
     TextWidgetClass DZR_CR_MenuTitle {
-     position 0.03 0.02
-     size 0.5 0.06
+     ignorepointer 1
+     position 0.03 0.015
+     size 0.5 0.09
      hexactpos 0
      vexactpos 0
      hexactsize 0
      vexactsize 0
-     text "DZR Werkbank"
-     scaled 1
+     text "Werkbank"
      font "gui/fonts/sdf_MetronBook24"
      "exact text" 1
-     "exact text size" 24
-    }
-    ButtonWidgetClass DZR_CR_CraftingTab {
-     position 0.03 0.1
-     size 0.18 0.06
-     hexactpos 0
-     vexactpos 0
-     hexactsize 0
-     vexactsize 0
-     text "Herstellen"
-     font "gui/fonts/sdf_MetronBook24"
-     text_proportion 0.55
-    }
-    ButtonWidgetClass DZR_CR_RepairTab {
-     position 0.22 0.1
-     size 0.18 0.06
-     hexactpos 0
-     vexactpos 0
-     hexactsize 0
-     text "Reparieren"
-     font "gui/fonts/sdf_MetronBook24"
-     text_proportion 0.55
-    }
-    ButtonWidgetClass DZR_CR_RecyclingTab {
-     position 0.41 0.1
-     size 0.18 0.06
-     hexactpos 0
-     vexactpos 0
-     hexactsize 0
-     text "Recycling"
-     font "gui/fonts/sdf_MetronBook24"
-     text_proportion 0.55
+     "exact text size" 38
+     "text valign" center
     }
     TextWidgetClass DZR_CR_SearchLabel {
-     position 0.64 0.07
-     size 0.25 0.03
+     ignorepointer 1
+     position 0.62 0.06
+     size 0.16 0.055
      hexactpos 0
      vexactpos 0
      hexactsize 0
      vexactsize 0
      text ""
-     scaled 1
      font "gui/fonts/sdf_MetronBook24"
      "exact text" 1
-     "exact text size" 16
+     "exact text size" 20
+     "text halign" right
+     "text valign" center
     }
     EditBoxWidgetClass DZR_CR_SearchBox {
-     position 0.64 0.1
-     size 0.25 0.06
+     position 0.79 0.055
+     size 0.18 0.055
      hexactpos 0
      vexactpos 0
      hexactsize 0
@@ -98,23 +70,221 @@ FrameWidgetClass DZR_CR_WorkbenchMenuRoot {
      text ""
      style Default
     }
-    TextWidgetClass DZR_CR_CategoryLabel {
+    PanelWidgetClass DZR_CR_TabLine {
+     ignorepointer 1
+     color 0.3 0.3 0.3 1
      position 0.03 0.19
-     size 0.18 0.05
+     size 0.94 0.003
+     hexactpos 0
+     vexactpos 0
+     hexactsize 0
+     vexactsize 0
+    }
+    FrameWidgetClass DZR_CR_CraftingTabFrame {
+     position 0.03 0.115
+     size 0.14 0.075
+     hexactpos 0
+     vexactpos 0
+     hexactsize 0
+     vexactsize 0
+     {
+      PanelWidgetClass DZR_CR_CraftingTabBorder {
+       ignorepointer 1
+       color 0.3 0.3 0.3 1
+       position 0 0
+       size 1 1
+       hexactpos 0
+       vexactpos 0
+       hexactsize 0
+       vexactsize 0
+      }
+      PanelWidgetClass DZR_CR_CraftingTabInner {
+       ignorepointer 1
+       color 0.11 0.11 0.11 1
+       position 0.01 0.03
+       size 0.98 0.97
+       hexactpos 0
+       vexactpos 0
+       hexactsize 0
+       vexactsize 0
+      }
+      TextWidgetClass DZR_CR_CraftingTabLabel {
+       ignorepointer 1
+       position 0 0
+       size 1 1
+       hexactpos 0
+       vexactpos 0
+       hexactsize 0
+       vexactsize 0
+       text "Herstellen"
+       font "gui/fonts/sdf_MetronBook24"
+       "exact text" 1
+       "exact text size" 22
+       "text halign" center
+       "text valign" center
+      }
+      ButtonWidgetClass DZR_CR_CraftingTab {
+       position 0 0
+       size 1 1
+       hexactpos 0
+       vexactpos 0
+       hexactsize 0
+       vexactsize 0
+       style Empty
+       text ""
+      }
+     }
+    }
+    FrameWidgetClass DZR_CR_RecyclingTabFrame {
+     position 0.175 0.115
+     size 0.15 0.075
+     hexactpos 0
+     vexactpos 0
+     hexactsize 0
+     vexactsize 0
+     {
+      PanelWidgetClass DZR_CR_RecyclingTabBorder {
+       ignorepointer 1
+       color 0.3 0.3 0.3 1
+       position 0 0
+       size 1 1
+       hexactpos 0
+       vexactpos 0
+       hexactsize 0
+       vexactsize 0
+      }
+      PanelWidgetClass DZR_CR_RecyclingTabInner {
+       ignorepointer 1
+       color 0.11 0.11 0.11 1
+       position 0.01 0.03
+       size 0.98 0.97
+       hexactpos 0
+       vexactpos 0
+       hexactsize 0
+       vexactsize 0
+      }
+      TextWidgetClass DZR_CR_RecyclingTabLabel {
+       ignorepointer 1
+       position 0 0
+       size 1 1
+       hexactpos 0
+       vexactpos 0
+       hexactsize 0
+       vexactsize 0
+       text "Recycling"
+       font "gui/fonts/sdf_MetronBook24"
+       "exact text" 1
+       "exact text size" 22
+       "text halign" center
+       "text valign" center
+      }
+      ButtonWidgetClass DZR_CR_RecyclingTab {
+       position 0 0
+       size 1 1
+       hexactpos 0
+       vexactpos 0
+       hexactsize 0
+       vexactsize 0
+       style Empty
+       text ""
+      }
+     }
+    }
+    FrameWidgetClass DZR_CR_RepairTabFrame {
+     position 0.33 0.115
+     size 0.15 0.075
+     hexactpos 0
+     vexactpos 0
+     hexactsize 0
+     vexactsize 0
+     {
+      PanelWidgetClass DZR_CR_RepairTabBorder {
+       ignorepointer 1
+       color 0.3 0.3 0.3 1
+       position 0 0
+       size 1 1
+       hexactpos 0
+       vexactpos 0
+       hexactsize 0
+       vexactsize 0
+      }
+      PanelWidgetClass DZR_CR_RepairTabInner {
+       ignorepointer 1
+       color 0.11 0.11 0.11 1
+       position 0.01 0.03
+       size 0.98 0.97
+       hexactpos 0
+       vexactpos 0
+       hexactsize 0
+       vexactsize 0
+      }
+      TextWidgetClass DZR_CR_RepairTabLabel {
+       ignorepointer 1
+       position 0 0
+       size 1 1
+       hexactpos 0
+       vexactpos 0
+       hexactsize 0
+       vexactsize 0
+       text "Reparieren"
+       font "gui/fonts/sdf_MetronBook24"
+       "exact text" 1
+       "exact text size" 22
+       "text halign" center
+       "text valign" center
+      }
+      ButtonWidgetClass DZR_CR_RepairTab {
+       position 0 0
+       size 1 1
+       hexactpos 0
+       vexactpos 0
+       hexactsize 0
+       vexactsize 0
+       style Empty
+       text ""
+      }
+     }
+    }
+    PanelWidgetClass DZR_CR_CategoryBorder {
+     ignorepointer 1
+     color 0.3 0.3 0.3 1
+     position 0.03 0.215
+     size 0.245 0.635
+     hexactpos 0
+     vexactpos 0
+     hexactsize 0
+     vexactsize 0
+     {
+      PanelWidgetClass DZR_CR_CategoryInner {
+       ignorepointer 1
+       color 0.05 0.05 0.05 1
+       position 0.004 0.003
+       size 0.992 0.994
+       hexactpos 0
+       vexactpos 0
+       hexactsize 0
+       vexactsize 0
+      }
+     }
+    }
+    TextWidgetClass DZR_CR_CategoryLabel {
+     ignorepointer 1
+     position 0.04 0.225
+     size 0.22 0.07
      hexactpos 0
      vexactpos 0
      hexactsize 0
      vexactsize 0
      text ""
-     scaled 1
      font "gui/fonts/sdf_MetronBook24"
      "exact text" 1
-     "exact text size" 18
+     "exact text size" 26
+     "text valign" center
     }
     ScrollWidgetClass DZR_CR_CategoryScroll {
      clipchildren 1
-     position 0.03 0.25
-     size 0.19 0.62
+     position 0.035 0.3
+     size 0.235 0.54
      hexactpos 0
      vexactpos 0
      hexactsize 0
@@ -132,23 +302,46 @@ FrameWidgetClass DZR_CR_WorkbenchMenuRoot {
       }
      }
     }
+    PanelWidgetClass DZR_CR_RecipeBorder {
+     ignorepointer 1
+     color 0.3 0.3 0.3 1
+     position 0.285 0.215
+     size 0.27 0.635
+     hexactpos 0
+     vexactpos 0
+     hexactsize 0
+     vexactsize 0
+     {
+      PanelWidgetClass DZR_CR_RecipeInner {
+       ignorepointer 1
+       color 0.05 0.05 0.05 1
+       position 0.004 0.003
+       size 0.992 0.994
+       hexactpos 0
+       vexactpos 0
+       hexactsize 0
+       vexactsize 0
+      }
+     }
+    }
     TextWidgetClass DZR_CR_RecipeLabel {
-     position 0.24 0.19
-     size 0.28 0.05
+     ignorepointer 1
+     position 0.295 0.225
+     size 0.25 0.07
      hexactpos 0
      vexactpos 0
      hexactsize 0
      vexactsize 0
      text ""
-     scaled 1
      font "gui/fonts/sdf_MetronBook24"
      "exact text" 1
-     "exact text size" 18
+     "exact text size" 26
+     "text valign" center
     }
     ScrollWidgetClass DZR_CR_RecipeScroll {
      clipchildren 1
-     position 0.24 0.25
-     size 0.29 0.62
+     position 0.29 0.3
+     size 0.26 0.54
      hexactpos 0
      vexactpos 0
      hexactsize 0
@@ -166,74 +359,192 @@ FrameWidgetClass DZR_CR_WorkbenchMenuRoot {
       }
      }
     }
-    MultilineTextWidgetClass DZR_CR_Details {
-     position 0.55 0.2
-     size 0.42 0.55
+    PanelWidgetClass DZR_CR_DetailsBorder {
+     ignorepointer 1
+     color 0.3 0.3 0.3 1
+     position 0.565 0.215
+     size 0.405 0.635
      hexactpos 0
      vexactpos 0
      hexactsize 0
      vexactsize 0
-     text ""
-     scaled 1
-     font "gui/fonts/sdf_MetronBook24"
-     "exact text" 1
-     "exact text size" 16
-     "text valign" top
+     {
+      PanelWidgetClass DZR_CR_DetailsInner {
+       ignorepointer 1
+       color 0.05 0.05 0.05 1
+       position 0.004 0.003
+       size 0.992 0.994
+       hexactpos 0
+       vexactpos 0
+       hexactsize 0
+       vexactsize 0
+      }
+     }
     }
     ImageWidgetClass DZR_CR_PreviewImage {
      visible 0
      ignorepointer 1
-     position 0.55 0.2
-     size 0.42 0.14
+     position 0.58 0.235
+     size 0.375 0.17
      hexactpos 0
      vexactpos 0
      hexactsize 0
      vexactsize 0
      image0 ""
     }
+    ScrollWidgetClass DZR_CR_DetailsScroll {
+     clipchildren 1
+     position 0.58 0.23
+     size 0.385 0.61
+     hexactpos 0
+     vexactpos 0
+     hexactsize 0
+     vexactsize 0
+     "Scrollbar V" 1
+     {
+      WrapSpacerWidgetClass DZR_CR_DetailsRows {
+       position 0 0
+       size 0.97 500
+       hexactpos 0
+       vexactpos 0
+       hexactsize 0
+       vexactsize 1
+       "Size To Content V" 1
+      }
+     }
+    }
     TextWidgetClass DZR_CR_Status {
-     position 0.55 0.77
-     size 0.42 0.04
+     ignorepointer 1
+     position 0.03 0.87
+     size 0.62 0.045
      hexactpos 0
      vexactpos 0
      hexactsize 0
      vexactsize 0
      text ""
-     scaled 1
      font "gui/fonts/sdf_MetronBook24"
      "exact text" 1
-     "exact text size" 16
+     "exact text size" 18
+     "text valign" center
     }
     ProgressBarWidgetClass DZR_CR_Progress {
-     position 0.55 0.82
-     size 0.42 0.03
+     position 0.03 0.925
+     size 0.62 0.03
      hexactpos 0
      vexactpos 0
      hexactsize 0
      vexactsize 0
      current 0
     }
-    ButtonWidgetClass DZR_CR_StartButton {
-     position 0.64 0.89
-     size 0.18 0.07
+    FrameWidgetClass DZR_CR_StartButtonFrame {
+     position 0.68 0.875
+     size 0.185 0.085
      hexactpos 0
      vexactpos 0
      hexactsize 0
      vexactsize 0
-     text "Vorgang starten"
-     font "gui/fonts/sdf_MetronBook24"
-     text_proportion 0.5
+     {
+      PanelWidgetClass DZR_CR_StartButtonBorder {
+       ignorepointer 1
+       color 0.35 0.35 0.35 1
+       position 0 0
+       size 1 1
+       hexactpos 0
+       vexactpos 0
+       hexactsize 0
+       vexactsize 0
+      }
+      PanelWidgetClass DZR_CR_StartButtonInner {
+       ignorepointer 1
+       color 0.12 0.12 0.12 1
+       position 0.006 0.02
+       size 0.988 0.96
+       hexactpos 0
+       vexactpos 0
+       hexactsize 0
+       vexactsize 0
+      }
+      TextWidgetClass DZR_CR_StartButtonLabel {
+       ignorepointer 1
+       position 0 0
+       size 1 1
+       hexactpos 0
+       vexactpos 0
+       hexactsize 0
+       vexactsize 0
+       text "Vorgang starten"
+       font "gui/fonts/sdf_MetronBook24"
+       "exact text" 1
+       "exact text size" 22
+       "text halign" center
+       "text valign" center
+      }
+      ButtonWidgetClass DZR_CR_StartButton {
+       position 0 0
+       size 1 1
+       hexactpos 0
+       vexactpos 0
+       hexactsize 0
+       vexactsize 0
+       style Empty
+       text ""
+      }
+     }
     }
-    ButtonWidgetClass DZR_CR_CloseButton {
-     position 0.83 0.89
-     size 0.14 0.07
+    FrameWidgetClass DZR_CR_CloseButtonFrame {
+     position 0.875 0.875
+     size 0.095 0.085
      hexactpos 0
      vexactpos 0
      hexactsize 0
      vexactsize 0
-     text "Schließen"
-     font "gui/fonts/sdf_MetronBook24"
-     text_proportion 0.5
+     {
+      PanelWidgetClass DZR_CR_CloseButtonBorder {
+       ignorepointer 1
+       color 0.35 0.35 0.35 1
+       position 0 0
+       size 1 1
+       hexactpos 0
+       vexactpos 0
+       hexactsize 0
+       vexactsize 0
+      }
+      PanelWidgetClass DZR_CR_CloseButtonInner {
+       ignorepointer 1
+       color 0.12 0.12 0.12 1
+       position 0.01 0.02
+       size 0.98 0.96
+       hexactpos 0
+       vexactpos 0
+       hexactsize 0
+       vexactsize 0
+      }
+      TextWidgetClass DZR_CR_CloseButtonLabel {
+       ignorepointer 1
+       position 0 0
+       size 1 1
+       hexactpos 0
+       vexactpos 0
+       hexactsize 0
+       vexactsize 0
+       text "Schließen"
+       font "gui/fonts/sdf_MetronBook24"
+       "exact text" 1
+       "exact text size" 22
+       "text halign" center
+       "text valign" center
+      }
+      ButtonWidgetClass DZR_CR_CloseButton {
+       position 0 0
+       size 1 1
+       hexactpos 0
+       vexactpos 0
+       hexactsize 0
+       vexactsize 0
+       style Empty
+       text ""
+      }
+     }
     }
    }
   }

@@ -1,0 +1,15 @@
+TextWidgetClass DZR_CR_WorkbenchMenuDetail {
+ visible 1
+ ignorepointer 1
+ position 0 0
+ size 1 30
+ hexactpos 0
+ vexactpos 0
+ hexactsize 0
+ vexactsize 1
+ text ""
+ font "gui/fonts/sdf_MetronBook24"
+ "exact text" 1
+ "exact text size" 20
+ "text valign" center
+}
