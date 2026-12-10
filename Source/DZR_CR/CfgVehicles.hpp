@@ -69,7 +69,7 @@ class CfgVehicles
 	{
 		scope = 2;
 		displayName = "$STR_DZR_CR_SLOT_FIREWOOD";
-		model = "";
+		model = "DayZRecycling26\DZR_CR\models\storage\dzr_cr_firewoodstorage.p3d";
 		inventorySlot[] = {"DZR_CR_FirewoodStorage"};
 		weight = 10000;
 		itemSize[] = {10,10};
