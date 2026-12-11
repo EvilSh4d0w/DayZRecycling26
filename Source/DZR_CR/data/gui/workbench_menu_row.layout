@@ -11,6 +11,7 @@ FrameWidgetClass DZR_CR_WorkbenchMenuRow {
   PanelWidgetClass DZR_CR_RowBg {
    visible 1
    ignorepointer 1
+   style rover_sim_colorable
    color 0.92 0.59 0.16 0.22
    position 0 0
    size 1 1
@@ -22,6 +23,7 @@ FrameWidgetClass DZR_CR_WorkbenchMenuRow {
   PanelWidgetClass DZR_CR_RowBar {
    visible 1
    ignorepointer 1
+   style rover_sim_colorable
    color 0.92 0.59 0.16 1
    position 0 0
    size 0.012 1

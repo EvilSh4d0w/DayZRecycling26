@@ -118,7 +118,8 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 		m_SearchLabel.SetColor(ARGB(255, 200, 200, 200));
 		m_CategoryLabel.SetColor(ARGB(255, 225, 228, 240));
 		m_RecipeLabel.SetColor(ARGB(255, 225, 228, 240));
-		m_Status.SetColor(ARGB(255, 170, 170, 170));		m_SearchLabel.SetText(Widget.TranslateString("#STR_DZR_CR_MENU_SEARCH"));
+		m_Status.SetColor(ARGB(255, 170, 170, 170));
+		m_SearchLabel.SetText(Widget.TranslateString("#STR_DZR_CR_MENU_SEARCH"));
 		m_CategoryLabel.SetText(Widget.TranslateString("#STR_DZR_CR_MENU_CATEGORIES"));
 		m_RecipeLabel.SetText(Widget.TranslateString("#STR_DZR_CR_MENU_RECIPES"));
 		m_Status.SetText(Widget.TranslateString("#STR_DZR_CR_MENU_LOADING"));
