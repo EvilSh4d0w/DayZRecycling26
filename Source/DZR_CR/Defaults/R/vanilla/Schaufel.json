@@ -1,0 +1,41 @@
+{
+  "ConfigVersion": 2,
+  "Categories": [
+    {
+      "CategoryName": "Werkzeuge",
+      "CraftItems": [
+        {
+          "Id": "dzr_vanilla_recycle_shovel",
+          "RecipeName": "Schaufel zerlegen",
+          "OperationType": "Recycling",
+          "Results": [
+            {
+              "Classname": "WoodenPlank",
+              "Amount": 1
+            },
+            {
+              "Classname": "Nail",
+              "Amount": 2
+            }
+          ],
+          "DurationSeconds": 75,
+          "CraftComponents": [
+            {
+              "Classname": "Shovel",
+              "Amount": 1,
+              "Destroy": true
+            }
+          ],
+          "ToolAttachmentsNeed": [
+            {
+              "Classname": "Pliers",
+              "Amount": 1,
+              "WearHP": 1
+            }
+          ],
+          "AttachmentsNeed": []
+        }
+      ]
+    }
+  ]
+}

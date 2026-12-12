@@ -1,0 +1,99 @@
+{
+  "ConfigVersion": 2,
+  "Categories": [
+    {
+      "CategoryName": "Werkzeuge",
+      "CraftItems": [
+        {
+          "Id": "dzr_vanilla_recycle_handsaw",
+          "RecipeName": "Handsäge zerlegen",
+          "OperationType": "Recycling",
+          "Results": [
+            {
+              "Classname": "MetalWire",
+              "Amount": 2
+            },
+            {
+              "Classname": "Nail",
+              "Amount": 2
+            }
+          ],
+          "DurationSeconds": 75,
+          "CraftComponents": [
+            {
+              "Classname": "HandSaw",
+              "Amount": 1,
+              "Destroy": true
+            }
+          ],
+          "ToolAttachmentsNeed": [
+            {
+              "Classname": "Pliers",
+              "Amount": 1,
+              "WearHP": 1
+            }
+          ],
+          "AttachmentsNeed": []
+        },
+        {
+          "Id": "dzr_vanilla_recycle_hacksaw",
+          "RecipeName": "Metallsäge zerlegen",
+          "OperationType": "Recycling",
+          "Results": [
+            {
+              "Classname": "MetalWire",
+              "Amount": 4
+            }
+          ],
+          "DurationSeconds": 80,
+          "CraftComponents": [
+            {
+              "Classname": "Hacksaw",
+              "Amount": 1,
+              "Destroy": true
+            }
+          ],
+          "ToolAttachmentsNeed": [
+            {
+              "Classname": "Pliers",
+              "Amount": 1,
+              "WearHP": 1
+            }
+          ],
+          "AttachmentsNeed": []
+        },
+        {
+          "Id": "dzr_vanilla_recycle_chainsaw",
+          "RecipeName": "Motorsäge zerlegen",
+          "OperationType": "Recycling",
+          "Results": [
+            {
+              "Classname": "MetalPlate",
+              "Amount": 1
+            },
+            {
+              "Classname": "MetalWire",
+              "Amount": 6
+            }
+          ],
+          "DurationSeconds": 150,
+          "CraftComponents": [
+            {
+              "Classname": "Chainsaw",
+              "Amount": 1,
+              "Destroy": true
+            }
+          ],
+          "ToolAttachmentsNeed": [
+            {
+              "Classname": "Pliers",
+              "Amount": 1,
+              "WearHP": 1
+            }
+          ],
+          "AttachmentsNeed": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "ConfigVersion": 2,
+  "Categories": [
+    {
+      "CategoryName": "Werkzeuge",
+      "CraftItems": [
+        {
+          "Id": "dzr_vanilla_recycle_wrench",
+          "RecipeName": "Schraubenschlüssel zerlegen",
+          "OperationType": "Recycling",
+          "Results": [
+            {
+              "Classname": "MetalWire",
+              "Amount": 3
+            }
+          ],
+          "DurationSeconds": 65,
+          "CraftComponents": [
+            {
+              "Classname": "Wrench",
+              "Amount": 1,
+              "Destroy": true
+            }
+          ],
+          "ToolAttachmentsNeed": [
+            {
+              "Classname": "Pliers",
+              "Amount": 1,
+              "WearHP": 1
+            }
+          ],
+          "AttachmentsNeed": []
+        }
+      ]
+    }
+  ]
+}

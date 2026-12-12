@@ -254,10 +254,87 @@ class DZR_CR_RecipeConfig
 		Load();
 	}
 
+	protected static bool InstallDefaults(out string errorMessage)
+	{
+		if (!EnsureDirectory("$profile:DayZRecycling26", errorMessage) || !EnsureDirectory(ROOT, errorMessage))
+			return false;
+
+		string pendingPath = ROOT + "\\.defaults_pending";
+		bool pending = FileExist(pendingPath);
+		if (!pending && (FileExist(ROOT + "\\C") || FileExist(ROOT + "\\R")))
+			return true;
+
+		if (!pending)
+		{
+			FileHandle marker = OpenFile(pendingPath, FileMode.WRITE);
+			if (!marker)
+			{
+				errorMessage = "Could not create default recipe installation marker " + pendingPath;
+				return false;
+			}
+			FPrint(marker, "Default recipe installation in progress.");
+			CloseFile(marker);
+		}
+
+		array<string> files = {
+			"Aexte_und_Beile", "Besen", "Birkenbesen", "Brecheisen", "Dietrich", "Dosenoeffner",
+			"Feldschaufel", "Gartenhacke", "Haemmer", "Heuhaken", "Loetlampe", "Maurerkelle",
+			"Mistgabel", "Radkreuz", "Rohrzange", "Saegen", "Schaufel", "Schraubendreher",
+			"Schraubenschluessel", "Sichel", "Spitzhacke", "Zange"
+		};
+		array<string> operations = {"C", "R"};
+		foreach (string operation : operations)
+		{
+			string operationPath = ROOT + "\\" + operation;
+			string destinationDirectory = operationPath + "\\vanilla";
+			if (!EnsureDirectory(operationPath, errorMessage) || !EnsureDirectory(destinationDirectory, errorMessage))
+				return false;
+
+			foreach (string name : files)
+			{
+				if (operation == "R" && (name == "Besen" || name == "Birkenbesen"))
+					continue;
+				if (name == "Maurerkelle" && !GetGame().ConfigIsExisting("CfgVehicles BrickTrowel"))
+				{
+					Print("[DZR_CR] Skipping default " + operation + "\\vanilla\\" + name + ".json: BrickTrowel is unavailable.");
+					continue;
+				}
+
+				string destination = destinationDirectory + "\\" + name + ".json";
+				if (FileExist(destination))
+					continue;
+
+				string source = "DayZRecycling26\\DZR_CR\\Defaults\\" + operation + "\\vanilla\\" + name + ".json";
+				DZR_CR_RecipeFile defaults = new DZR_CR_RecipeFile();
+				string detail;
+				if (!JsonFileLoader<DZR_CR_RecipeFile>.LoadFile(source, defaults, detail))
+				{
+					errorMessage = "Could not read default recipe " + source + ": " + detail;
+					return false;
+				}
+				if (!JsonFileLoader<DZR_CR_RecipeFile>.SaveFile(destination, defaults, detail))
+				{
+					errorMessage = "Could not create default recipe " + destination + ": " + detail;
+					if (FileExist(destination) && !DeleteFile(destination))
+						errorMessage += "; could not remove the incomplete file";
+					return false;
+				}
+			}
+		}
+
+		if (!DeleteFile(pendingPath))
+		{
+			errorMessage = "Could not remove default recipe installation marker " + pendingPath;
+			return false;
+		}
+		Print("[DZR_CR] Installed default vanilla tool recipes.");
+		return true;
+	}
+
 	static void Load()
 	{
 		string errorMessage;
-		if (!EnsureDirectory("$profile:DayZRecycling26", errorMessage) || !EnsureDirectory(ROOT, errorMessage) || !EnsureDirectory(ROOT + "\\C", errorMessage) || !EnsureDirectory(ROOT + "\\R", errorMessage))
+		if (!InstallDefaults(errorMessage) || !EnsureDirectory(ROOT + "\\C", errorMessage) || !EnsureDirectory(ROOT + "\\R", errorMessage))
 		{
 			ReportLoadError(errorMessage);
 			return;

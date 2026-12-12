@@ -1,0 +1,255 @@
+{
+  "ConfigVersion": 2,
+  "Categories": [
+    {
+      "CategoryName": "Werkzeuge",
+      "CraftItems": [
+        {
+          "Id": "dzr_vanilla_craft_hatchet",
+          "RecipeName": "Beil herstellen",
+          "OperationType": "Crafting",
+          "Result": "Hatchet",
+          "ResultCount": 1,
+          "DurationSeconds": 150,
+          "CraftComponents": [
+            {
+              "Classname": "MetalPlate",
+              "Amount": 1,
+              "Destroy": true
+            },
+            {
+              "Classname": "WoodenPlank",
+              "Amount": 1,
+              "Destroy": true
+            },
+            {
+              "Classname": "MetalWire",
+              "Amount": 6,
+              "Destroy": true
+            }
+          ],
+          "ToolAttachmentsNeed": [
+            {
+              "Classname": "Hammer",
+              "Amount": 1,
+              "WearHP": 2
+            },
+            {
+              "Classname": "DZR_CR_HP_File",
+              "Amount": 1,
+              "WearHP": 2
+            }
+          ],
+          "AttachmentsNeed": [
+            "DZR_CR_HP_Anvil",
+            "DZR_CR_HP_Vise"
+          ]
+        },
+        {
+          "Id": "dzr_vanilla_craft_woodaxe",
+          "RecipeName": "Holzaxt herstellen",
+          "OperationType": "Crafting",
+          "Result": "WoodAxe",
+          "ResultCount": 1,
+          "DurationSeconds": 190,
+          "CraftComponents": [
+            {
+              "Classname": "MetalPlate",
+              "Amount": 2,
+              "Destroy": true
+            },
+            {
+              "Classname": "WoodenPlank",
+              "Amount": 2,
+              "Destroy": true
+            },
+            {
+              "Classname": "Nail",
+              "Amount": 4,
+              "Destroy": true
+            }
+          ],
+          "ToolAttachmentsNeed": [
+            {
+              "Classname": "Hammer",
+              "Amount": 1,
+              "WearHP": 3
+            },
+            {
+              "Classname": "DZR_CR_HP_File",
+              "Amount": 1,
+              "WearHP": 3
+            }
+          ],
+          "AttachmentsNeed": [
+            "DZR_CR_HP_Anvil",
+            "DZR_CR_HP_Vise"
+          ]
+        },
+        {
+          "Id": "dzr_vanilla_craft_firefighteraxe",
+          "RecipeName": "Feuerwehraxt herstellen",
+          "OperationType": "Crafting",
+          "Result": "FirefighterAxe",
+          "ResultCount": 1,
+          "DurationSeconds": 200,
+          "CraftComponents": [
+            {
+              "Classname": "MetalPlate",
+              "Amount": 2,
+              "Destroy": true
+            },
+            {
+              "Classname": "WoodenPlank",
+              "Amount": 2,
+              "Destroy": true
+            },
+            {
+              "Classname": "Nail",
+              "Amount": 6,
+              "Destroy": true
+            }
+          ],
+          "ToolAttachmentsNeed": [
+            {
+              "Classname": "Hammer",
+              "Amount": 1,
+              "WearHP": 3
+            },
+            {
+              "Classname": "DZR_CR_HP_Grinder",
+              "Amount": 1,
+              "WearHP": 3
+            }
+          ],
+          "AttachmentsNeed": [
+            "DZR_CR_HP_Anvil",
+            "DZR_CR_HP_Vise"
+          ]
+        },
+        {
+          "Id": "dzr_vanilla_craft_firefighteraxe_black",
+          "RecipeName": "Feuerwehraxt (schwarz) herstellen",
+          "OperationType": "Crafting",
+          "Result": "FirefighterAxe_Black",
+          "ResultCount": 1,
+          "DurationSeconds": 200,
+          "CraftComponents": [
+            {
+              "Classname": "MetalPlate",
+              "Amount": 2,
+              "Destroy": true
+            },
+            {
+              "Classname": "WoodenPlank",
+              "Amount": 2,
+              "Destroy": true
+            },
+            {
+              "Classname": "Nail",
+              "Amount": 6,
+              "Destroy": true
+            }
+          ],
+          "ToolAttachmentsNeed": [
+            {
+              "Classname": "Hammer",
+              "Amount": 1,
+              "WearHP": 3
+            },
+            {
+              "Classname": "DZR_CR_HP_Grinder",
+              "Amount": 1,
+              "WearHP": 3
+            }
+          ],
+          "AttachmentsNeed": [
+            "DZR_CR_HP_Anvil",
+            "DZR_CR_HP_Vise"
+          ]
+        },
+        {
+          "Id": "dzr_vanilla_craft_firefighteraxe_green",
+          "RecipeName": "Feuerwehraxt (grün) herstellen",
+          "OperationType": "Crafting",
+          "Result": "FirefighterAxe_Green",
+          "ResultCount": 1,
+          "DurationSeconds": 200,
+          "CraftComponents": [
+            {
+              "Classname": "MetalPlate",
+              "Amount": 2,
+              "Destroy": true
+            },
+            {
+              "Classname": "WoodenPlank",
+              "Amount": 2,
+              "Destroy": true
+            },
+            {
+              "Classname": "Nail",
+              "Amount": 6,
+              "Destroy": true
+            }
+          ],
+          "ToolAttachmentsNeed": [
+            {
+              "Classname": "Hammer",
+              "Amount": 1,
+              "WearHP": 3
+            },
+            {
+              "Classname": "DZR_CR_HP_Grinder",
+              "Amount": 1,
+              "WearHP": 3
+            }
+          ],
+          "AttachmentsNeed": [
+            "DZR_CR_HP_Anvil",
+            "DZR_CR_HP_Vise"
+          ]
+        },
+        {
+          "Id": "dzr_vanilla_craft_iceaxe",
+          "RecipeName": "Eispickel herstellen",
+          "OperationType": "Crafting",
+          "Result": "Iceaxe",
+          "ResultCount": 1,
+          "DurationSeconds": 150,
+          "CraftComponents": [
+            {
+              "Classname": "MetalPlate",
+              "Amount": 1,
+              "Destroy": true
+            },
+            {
+              "Classname": "Pipe",
+              "Amount": 1,
+              "Destroy": true
+            },
+            {
+              "Classname": "MetalWire",
+              "Amount": 6,
+              "Destroy": true
+            }
+          ],
+          "ToolAttachmentsNeed": [
+            {
+              "Classname": "Hammer",
+              "Amount": 1,
+              "WearHP": 2
+            },
+            {
+              "Classname": "DZR_CR_HP_File",
+              "Amount": 1,
+              "WearHP": 2
+            }
+          ],
+          "AttachmentsNeed": [
+            "DZR_CR_HP_Vise"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "ConfigVersion": 2,
+  "Categories": [
+    {
+      "CategoryName": "Werkzeuge",
+      "CraftItems": [
+        {
+          "Id": "dzr_vanilla_recycle_hammer",
+          "RecipeName": "Hammer zerlegen",
+          "OperationType": "Recycling",
+          "Results": [
+            {
+              "Classname": "MetalWire",
+              "Amount": 2
+            },
+            {
+              "Classname": "Nail",
+              "Amount": 2
+            }
+          ],
+          "DurationSeconds": 60,
+          "CraftComponents": [
+            {
+              "Classname": "Hammer",
+              "Amount": 1,
+              "Destroy": true
+            }
+          ],
+          "ToolAttachmentsNeed": [
+            {
+              "Classname": "Pliers",
+              "Amount": 1,
+              "WearHP": 1
+            }
+          ],
+          "AttachmentsNeed": []
+        },
+        {
+          "Id": "dzr_vanilla_recycle_sledgehammer",
+          "RecipeName": "Vorschlaghammer zerlegen",
+          "OperationType": "Recycling",
+          "Results": [
+            {
+              "Classname": "MetalPlate",
+              "Amount": 1
+            },
+            {
+              "Classname": "WoodenPlank",
+              "Amount": 1
+            }
+          ],
+          "DurationSeconds": 100,
+          "CraftComponents": [
+            {
+              "Classname": "SledgeHammer",
+              "Amount": 1,
+              "Destroy": true
+            }
+          ],
+          "ToolAttachmentsNeed": [
+            {
+              "Classname": "Pliers",
+              "Amount": 1,
+              "WearHP": 1
+            }
+          ],
+          "AttachmentsNeed": []
+        }
+      ]
+    }
+  ]
+}

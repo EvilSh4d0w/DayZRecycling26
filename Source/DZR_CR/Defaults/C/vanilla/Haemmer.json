@@ -1,0 +1,92 @@
+{
+  "ConfigVersion": 2,
+  "Categories": [
+    {
+      "CategoryName": "Werkzeuge",
+      "CraftItems": [
+        {
+          "Id": "dzr_vanilla_craft_hammer",
+          "RecipeName": "Hammer herstellen",
+          "OperationType": "Crafting",
+          "Result": "Hammer",
+          "ResultCount": 1,
+          "DurationSeconds": 120,
+          "CraftComponents": [
+            {
+              "Classname": "MetalPlate",
+              "Amount": 1,
+              "Destroy": true
+            },
+            {
+              "Classname": "WoodenPlank",
+              "Amount": 1,
+              "Destroy": true
+            },
+            {
+              "Classname": "Nail",
+              "Amount": 4,
+              "Destroy": true
+            },
+            {
+              "Classname": "MetalWire",
+              "Amount": 4,
+              "Destroy": true
+            }
+          ],
+          "ToolAttachmentsNeed": [
+            {
+              "Classname": "DZR_CR_HP_File",
+              "Amount": 1,
+              "WearHP": 2
+            }
+          ],
+          "AttachmentsNeed": [
+            "DZR_CR_HP_Anvil",
+            "DZR_CR_HP_Vise"
+          ]
+        },
+        {
+          "Id": "dzr_vanilla_craft_sledgehammer",
+          "RecipeName": "Vorschlaghammer herstellen",
+          "OperationType": "Crafting",
+          "Result": "SledgeHammer",
+          "ResultCount": 1,
+          "DurationSeconds": 200,
+          "CraftComponents": [
+            {
+              "Classname": "MetalPlate",
+              "Amount": 2,
+              "Destroy": true
+            },
+            {
+              "Classname": "WoodenPlank",
+              "Amount": 2,
+              "Destroy": true
+            },
+            {
+              "Classname": "Nail",
+              "Amount": 6,
+              "Destroy": true
+            }
+          ],
+          "ToolAttachmentsNeed": [
+            {
+              "Classname": "Hammer",
+              "Amount": 1,
+              "WearHP": 3
+            },
+            {
+              "Classname": "DZR_CR_HP_File",
+              "Amount": 1,
+              "WearHP": 2
+            }
+          ],
+          "AttachmentsNeed": [
+            "DZR_CR_HP_Anvil",
+            "DZR_CR_HP_Vise"
+          ]
+        }
+      ]
+    }
+  ]
+}

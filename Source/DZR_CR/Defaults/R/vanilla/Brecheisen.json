@@ -1,0 +1,37 @@
+{
+  "ConfigVersion": 2,
+  "Categories": [
+    {
+      "CategoryName": "Werkzeuge",
+      "CraftItems": [
+        {
+          "Id": "dzr_vanilla_recycle_crowbar",
+          "RecipeName": "Brecheisen zerlegen",
+          "OperationType": "Recycling",
+          "Results": [
+            {
+              "Classname": "MetalPlate",
+              "Amount": 1
+            }
+          ],
+          "DurationSeconds": 80,
+          "CraftComponents": [
+            {
+              "Classname": "Crowbar",
+              "Amount": 1,
+              "Destroy": true
+            }
+          ],
+          "ToolAttachmentsNeed": [
+            {
+              "Classname": "Pliers",
+              "Amount": 1,
+              "WearHP": 1
+            }
+          ],
+          "AttachmentsNeed": []
+        }
+      ]
+    }
+  ]
+}

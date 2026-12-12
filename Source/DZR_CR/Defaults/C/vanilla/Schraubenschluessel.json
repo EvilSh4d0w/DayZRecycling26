@@ -1,0 +1,46 @@
+{
+  "ConfigVersion": 2,
+  "Categories": [
+    {
+      "CategoryName": "Werkzeuge",
+      "CraftItems": [
+        {
+          "Id": "dzr_vanilla_craft_wrench",
+          "RecipeName": "Schraubenschlüssel herstellen",
+          "OperationType": "Crafting",
+          "Result": "Wrench",
+          "ResultCount": 1,
+          "DurationSeconds": 130,
+          "CraftComponents": [
+            {
+              "Classname": "MetalPlate",
+              "Amount": 1,
+              "Destroy": true
+            },
+            {
+              "Classname": "MetalWire",
+              "Amount": 6,
+              "Destroy": true
+            }
+          ],
+          "ToolAttachmentsNeed": [
+            {
+              "Classname": "Hammer",
+              "Amount": 1,
+              "WearHP": 2
+            },
+            {
+              "Classname": "DZR_CR_HP_File",
+              "Amount": 1,
+              "WearHP": 2
+            }
+          ],
+          "AttachmentsNeed": [
+            "DZR_CR_HP_Anvil",
+            "DZR_CR_HP_Vise"
+          ]
+        }
+      ]
+    }
+  ]
+}

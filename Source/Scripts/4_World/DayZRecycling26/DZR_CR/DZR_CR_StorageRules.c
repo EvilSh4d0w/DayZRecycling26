@@ -62,7 +62,13 @@ class DZR_CR_StorageRules
 		if (item.GetInventory().GetCargo() || item.IsContainer())
 			return false;
 
-		if (item.IsWeapon() || item.IsMagazine() || IsAmmo(item) || IsMeleeWeapon(item))
+		if (item.IsWeapon() || item.IsMagazine() || IsAmmo(item))
+			return false;
+
+		if (item.IsKindOf("Pickaxe") || item.IsKindOf("SledgeHammer"))
+			return true;
+
+		if (IsMeleeWeapon(item))
 			return false;
 
 		return IsTool(item) || !IsWeaponAttachment(item);

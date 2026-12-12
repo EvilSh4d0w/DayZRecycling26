@@ -1,0 +1,46 @@
+{
+  "ConfigVersion": 2,
+  "Categories": [
+    {
+      "CategoryName": "Werkzeuge",
+      "CraftItems": [
+        {
+          "Id": "dzr_vanilla_craft_pipewrench",
+          "RecipeName": "Rohrzange herstellen",
+          "OperationType": "Crafting",
+          "Result": "PipeWrench",
+          "ResultCount": 1,
+          "DurationSeconds": 170,
+          "CraftComponents": [
+            {
+              "Classname": "MetalPlate",
+              "Amount": 2,
+              "Destroy": true
+            },
+            {
+              "Classname": "MetalWire",
+              "Amount": 8,
+              "Destroy": true
+            }
+          ],
+          "ToolAttachmentsNeed": [
+            {
+              "Classname": "Hammer",
+              "Amount": 1,
+              "WearHP": 3
+            },
+            {
+              "Classname": "DZR_CR_HP_File",
+              "Amount": 1,
+              "WearHP": 2
+            }
+          ],
+          "AttachmentsNeed": [
+            "DZR_CR_HP_Anvil",
+            "DZR_CR_HP_Vise"
+          ]
+        }
+      ]
+    }
+  ]
+}

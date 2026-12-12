@@ -1,0 +1,135 @@
+{
+  "ConfigVersion": 2,
+  "Categories": [
+    {
+      "CategoryName": "Werkzeuge",
+      "CraftItems": [
+        {
+          "Id": "dzr_vanilla_craft_handsaw",
+          "RecipeName": "Handsäge herstellen",
+          "OperationType": "Crafting",
+          "Result": "HandSaw",
+          "ResultCount": 1,
+          "DurationSeconds": 150,
+          "CraftComponents": [
+            {
+              "Classname": "MetalPlate",
+              "Amount": 1,
+              "Destroy": true
+            },
+            {
+              "Classname": "WoodenPlank",
+              "Amount": 1,
+              "Destroy": true
+            },
+            {
+              "Classname": "Nail",
+              "Amount": 4,
+              "Destroy": true
+            },
+            {
+              "Classname": "MetalWire",
+              "Amount": 4,
+              "Destroy": true
+            }
+          ],
+          "ToolAttachmentsNeed": [
+            {
+              "Classname": "Hammer",
+              "Amount": 1,
+              "WearHP": 2
+            },
+            {
+              "Classname": "DZR_CR_HP_File",
+              "Amount": 1,
+              "WearHP": 2
+            }
+          ],
+          "AttachmentsNeed": [
+            "DZR_CR_HP_Vise"
+          ]
+        },
+        {
+          "Id": "dzr_vanilla_craft_hacksaw",
+          "RecipeName": "Metallsäge herstellen",
+          "OperationType": "Crafting",
+          "Result": "Hacksaw",
+          "ResultCount": 1,
+          "DurationSeconds": 160,
+          "CraftComponents": [
+            {
+              "Classname": "MetalPlate",
+              "Amount": 1,
+              "Destroy": true
+            },
+            {
+              "Classname": "MetalWire",
+              "Amount": 8,
+              "Destroy": true
+            }
+          ],
+          "ToolAttachmentsNeed": [
+            {
+              "Classname": "Hammer",
+              "Amount": 1,
+              "WearHP": 2
+            },
+            {
+              "Classname": "DZR_CR_HP_File",
+              "Amount": 1,
+              "WearHP": 2
+            }
+          ],
+          "AttachmentsNeed": [
+            "DZR_CR_HP_Vise"
+          ]
+        },
+        {
+          "Id": "dzr_vanilla_craft_chainsaw",
+          "RecipeName": "Motorsäge herstellen",
+          "OperationType": "Crafting",
+          "Result": "Chainsaw",
+          "ResultCount": 1,
+          "DurationSeconds": 300,
+          "CraftComponents": [
+            {
+              "Classname": "MetalPlate",
+              "Amount": 3,
+              "Destroy": true
+            },
+            {
+              "Classname": "MetalWire",
+              "Amount": 20,
+              "Destroy": true
+            },
+            {
+              "Classname": "DZR_CR_HP_PipeComponent",
+              "Amount": 1,
+              "Destroy": true
+            },
+            {
+              "Classname": "DZR_CR_HP_CircuitBoard",
+              "Amount": 1,
+              "Destroy": true
+            }
+          ],
+          "ToolAttachmentsNeed": [
+            {
+              "Classname": "Screwdriver",
+              "Amount": 1,
+              "WearHP": 3
+            },
+            {
+              "Classname": "DZR_CR_HP_Grinder",
+              "Amount": 1,
+              "WearHP": 4
+            }
+          ],
+          "AttachmentsNeed": [
+            "DZR_CR_HP_Vise"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "ConfigVersion": 2,
+  "Categories": [
+    {
+      "CategoryName": "Werkzeuge",
+      "CraftItems": [
+        {
+          "Id": "dzr_vanilla_craft_lockpick",
+          "RecipeName": "Dietrich herstellen",
+          "OperationType": "Crafting",
+          "Result": "Lockpick",
+          "ResultCount": 1,
+          "DurationSeconds": 75,
+          "CraftComponents": [
+            {
+              "Classname": "MetalWire",
+              "Amount": 8,
+              "Destroy": true
+            }
+          ],
+          "ToolAttachmentsNeed": [
+            {
+              "Classname": "Pliers",
+              "Amount": 1,
+              "WearHP": 1
+            },
+            {
+              "Classname": "DZR_CR_HP_File",
+              "Amount": 1,
+              "WearHP": 1
+            }
+          ],
+          "AttachmentsNeed": [
+            "DZR_CR_HP_Vise"
+          ]
+        }
+      ]
+    }
+  ]
+}
