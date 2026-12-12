@@ -254,26 +254,18 @@ class DZR_CR_RecipeConfig
 		Load();
 	}
 
-	protected static bool InstallDefaults(out string errorMessage)
+	protected static bool InstallDefaults(array<string> existingIds, out string errorMessage)
 	{
-		if (!EnsureDirectory("$profile:DayZRecycling26", errorMessage) || !EnsureDirectory(ROOT, errorMessage))
-			return false;
-
 		string pendingPath = ROOT + "\\.defaults_pending";
-		bool pending = FileExist(pendingPath);
-		if (!pending && (FileExist(ROOT + "\\C") || FileExist(ROOT + "\\R")))
-			return true;
-
-		if (!pending)
+		string completePath = ROOT + "\\.defaults_v1_complete";
+		if (FileExist(completePath))
 		{
-			FileHandle marker = OpenFile(pendingPath, FileMode.WRITE);
-			if (!marker)
+			if (FileExist(pendingPath) && !DeleteFile(pendingPath))
 			{
-				errorMessage = "Could not create default recipe installation marker " + pendingPath;
+				errorMessage = "Could not remove default recipe installation marker " + pendingPath;
 				return false;
 			}
-			FPrint(marker, "Default recipe installation in progress.");
-			CloseFile(marker);
+			return true;
 		}
 
 		array<string> files = {
@@ -283,10 +275,14 @@ class DZR_CR_RecipeConfig
 			"Schraubenschluessel", "Sichel", "Spitzhacke", "Zange"
 		};
 		array<string> operations = {"C", "R"};
+		int installed = 0;
 		foreach (string operation : operations)
 		{
 			string operationPath = ROOT + "\\" + operation;
 			string destinationDirectory = operationPath + "\\vanilla";
+			string operationType = "Crafting";
+			if (operation == "R")
+				operationType = "Recycling";
 			if (!EnsureDirectory(operationPath, errorMessage) || !EnsureDirectory(destinationDirectory, errorMessage))
 				return false;
 
@@ -300,11 +296,12 @@ class DZR_CR_RecipeConfig
 					continue;
 				}
 
-				string destination = destinationDirectory + "\\" + name + ".json";
-				if (FileExist(destination))
-					continue;
-
 				string source = "DayZRecycling26\\DZR_CR\\Defaults\\" + operation + "\\vanilla\\" + name + ".json";
+				ref array<ref DZR_CR_Recipe> validatedRecipes = new array<ref DZR_CR_Recipe>();
+				ref array<string> validatedIds = new array<string>();
+				if (!LoadFile(source, operationType, validatedRecipes, validatedIds, errorMessage))
+					return false;
+
 				DZR_CR_RecipeFile defaults = new DZR_CR_RecipeFile();
 				string detail;
 				if (!JsonFileLoader<DZR_CR_RecipeFile>.LoadFile(source, defaults, detail))
@@ -312,35 +309,90 @@ class DZR_CR_RecipeConfig
 					errorMessage = "Could not read default recipe " + source + ": " + detail;
 					return false;
 				}
-				if (!JsonFileLoader<DZR_CR_RecipeFile>.SaveFile(destination, defaults, detail))
+
+				DZR_CR_RecipeFile missing = new DZR_CR_RecipeFile();
+				missing.ConfigVersion = defaults.ConfigVersion;
+				missing.Categories = new array<ref DZR_CR_RecipeCategory>();
+				ref array<string> missingIds = new array<string>();
+				foreach (DZR_CR_RecipeCategory category : defaults.Categories)
+				{
+					DZR_CR_RecipeCategory missingCategory = new DZR_CR_RecipeCategory();
+					missingCategory.CategoryName = category.CategoryName;
+					missingCategory.CraftItems = new array<ref DZR_CR_Recipe>();
+					foreach (DZR_CR_Recipe recipe : category.CraftItems)
+					{
+						string id = recipe.Id;
+						id.ToLower();
+						if (existingIds.Find(id) != -1)
+							continue;
+						missingCategory.CraftItems.Insert(recipe);
+						missingIds.Insert(id);
+					}
+					if (missingCategory.CraftItems.Count() > 0)
+						missing.Categories.Insert(missingCategory);
+				}
+				if (missingIds.Count() == 0)
+					continue;
+
+				string destination = destinationDirectory + "\\" + name + ".json";
+				int suffix = 1;
+				while (FileExist(destination))
+				{
+					destination = destinationDirectory + "\\" + name + ".dzr-defaults-" + suffix.ToString() + ".json";
+					suffix++;
+				}
+				if (!JsonFileLoader<DZR_CR_RecipeFile>.SaveFile(destination, missing, detail))
 				{
 					errorMessage = "Could not create default recipe " + destination + ": " + detail;
 					if (FileExist(destination) && !DeleteFile(destination))
 						errorMessage += "; could not remove the incomplete file";
 					return false;
 				}
+				foreach (string missingId : missingIds)
+					existingIds.Insert(missingId);
+				installed += missingIds.Count();
 			}
 		}
 
-		if (!DeleteFile(pendingPath))
+		FileHandle marker = OpenFile(completePath, FileMode.WRITE);
+		if (!marker)
+		{
+			errorMessage = "Could not create default recipe completion marker " + completePath;
+			return false;
+		}
+		FPrint(marker, "Default vanilla tool recipes have been installed.");
+		CloseFile(marker);
+		if (FileExist(pendingPath) && !DeleteFile(pendingPath))
 		{
 			errorMessage = "Could not remove default recipe installation marker " + pendingPath;
 			return false;
 		}
-		Print("[DZR_CR] Installed default vanilla tool recipes.");
+		Print("[DZR_CR] Installed " + installed.ToString() + " missing default vanilla tool recipes.");
 		return true;
 	}
 
 	static void Load()
 	{
 		string errorMessage;
-		if (!InstallDefaults(errorMessage) || !EnsureDirectory(ROOT + "\\C", errorMessage) || !EnsureDirectory(ROOT + "\\R", errorMessage))
+		if (!EnsureDirectory("$profile:DayZRecycling26", errorMessage) || !EnsureDirectory(ROOT, errorMessage) || !EnsureDirectory(ROOT + "\\C", errorMessage) || !EnsureDirectory(ROOT + "\\R", errorMessage))
 		{
 			ReportLoadError(errorMessage);
 			return;
 		}
 		ref array<ref DZR_CR_Recipe> recipes = new array<ref DZR_CR_Recipe>();
 		ref array<string> ids = new array<string>();
+		if (!LoadDirectory(ROOT + "\\C", "Crafting", recipes, ids, errorMessage) || !LoadDirectory(ROOT + "\\R", "Recycling", recipes, ids, errorMessage))
+		{
+			ReportLoadError(errorMessage);
+			return;
+		}
+		if (!InstallDefaults(ids, errorMessage))
+		{
+			ReportLoadError(errorMessage);
+			return;
+		}
+		recipes = new array<ref DZR_CR_Recipe>();
+		ids = new array<string>();
 		if (!LoadDirectory(ROOT + "\\C", "Crafting", recipes, ids, errorMessage) || !LoadDirectory(ROOT + "\\R", "Recycling", recipes, ids, errorMessage))
 		{
 			ReportLoadError(errorMessage);
