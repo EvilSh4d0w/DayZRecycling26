@@ -166,7 +166,7 @@ class DZR_CR_RecipeSyncData
 class DZR_CR_RecipeConfig
 {
 	static const string ROOT = "$profile:DayZRecycling26\\DZR_CR";
-	static const int SYNC_RPC = 193260108;
+	static const int SYNC_RPC = 193260111;
 	static const int START_RPC = 193260109;
 	static const int STATUS_RPC = 193260110;
 	static const int STATUS_REJECTED = 0;
