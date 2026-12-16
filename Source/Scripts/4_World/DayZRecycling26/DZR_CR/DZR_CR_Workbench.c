@@ -181,6 +181,22 @@ class DZR_CR_Workbench : Container_Base
 		}
 	}
 
+	override void EEOnAfterLoad()
+	{
+		super.EEOnAfterLoad();
+		if (!GetGame().IsServer())
+			return;
+
+		CEItemProfile profile = GetEconomyProfile();
+		if (!profile || profile.GetLifetime() <= 0)
+		{
+			Error("[DZR_CR] Cannot refresh workbench lifetime: missing economy profile or invalid lifetime. Check types.xml.");
+			return;
+		}
+
+		SetLifetime(profile.GetLifetime());
+	}
+
 	override void EEItemAttached(EntityAI item, string slot_name)
 	{
 		super.EEItemAttached(item, slot_name);

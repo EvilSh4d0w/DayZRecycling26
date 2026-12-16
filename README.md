@@ -120,6 +120,8 @@ Zusätzlich sind die HP-Modelle als eigene Gegenstände `DZR_CR_HP_Battery`, `DZ
 
 Die Werkbank und das Kit werden nicht automatisch als Loot verteilt. Serverbetreiber können sie wie beim HP-Beispiel manuell bereitstellen, etwa über ein Admin-Tool oder einen Händler. Für die Central Economy können die folgenden Einträge in das bestehende `<types>`-Element der Missionsdatei `db/types.xml` übernommen werden. `nominal=0` verhindert den automatischen Loot-Spawn; `lifetime` ist hier beispielhaft auf 45 Tage gesetzt und kann serverseitig angepasst werden:
 
+Beim Laden einer gespeicherten Werkbank wird deren verbleibende Lebensdauer auf den für sie konfigurierten CE-`lifetime`-Wert zurückgesetzt. Regelmäßige Serverneustarts können sie dadurch länger erhalten; ein bereits verlorenes Objekt wird nicht wiederhergestellt. Fehlt das Economy-Profil oder ist dessen Lebensdauer nicht positiv, wird ein Serverfehler protokolliert und kein Reset vorgenommen. Das Kit und das Holzlager erhalten keinen eigenen Reset.
+
 ```xml
 <type name="DZR_CR_Workbench">
     <nominal>0</nominal>
@@ -153,7 +155,7 @@ Die Werkbank und das Kit werden nicht automatisch als Loot verteilt. Serverbetre
 </type>
 ```
 
-Das Holzlager wird automatisch als Anbau erzeugt und nicht als eigenständiger Loot verteilt. In einem isolierten Neustart- und Update-Test mit Einträgen für Werkbank und Holzlager blieb eine ausgestattete Werkbank erhalten. Die Ursache des auf einem anderen Server gemeldeten Verschwindens ist damit nicht geklärt; vor Änderungen an dessen Economy oder Modversion sollten die Serverdaten gesichert werden.
+Das Holzlager wird automatisch als Anbau erzeugt und nicht als eigenständiger Loot verteilt. In einem isolierten Test auf DayZ-Server `1.30.164484` blieb eine ausgestattete Werkbank einschließlich verschachtelter Inhalte erhalten. Ihre zuvor auf 1.200 Sekunden reduzierte Lebensdauer blieb ohne Reset nach einem Neustart bei 1.200 Sekunden und wurde mit dem Reset auf den konfigurierten Wert von 3.888.000 Sekunden gesetzt. Der Test erfolgte ohne vollständige Produktions-Modliste und ohne verbundenen Client. Die Ursache des auf einem anderen Server gemeldeten Verschwindens ist damit nicht geklärt; vor Änderungen an dessen Economy oder Modversion sollten die Serverdaten gesichert werden.
 
 Am 25.11.2026 kompilierte ein Dev-Build auf einem isolierten DayZ-Server `1.30.164289.70`. Serverseitige Prüfungen bestätigten die Cargo-Größe 10 × 50, das Einlagern eines Gegenstands, die Abbausperre bei gefülltem Cargo, die Erstellung des Kits und die direkte Werkbankerzeugung einschließlich Zustandsübertragung und Schutz gegen doppelte Erzeugung. Diese Prüfungen riefen Methoden direkt auf.
 
@@ -175,7 +177,7 @@ Die Werkbank- und Kitmodelle, HP-Gerätemodelle und Werkzeug-Proxys sowie ihre T
 
 ## Aktueller Stand
 
-Der Entwicklungsstand der Mod ist mit `0.2.0-dev.12` versioniert; das Crafting-Recycling-Modul trägt `0.1.0-dev.12`. Der stabile Release-Stand bleibt `0.1.1`. Die Kompostierung hat Version `0.1.1`, Verpackungsrecycling und Discord-Chatweiterleitung jeweils `0.1.0`; geplante Module haben noch keine Version. Die Modulversionen sind unabhängig von den `ConfigVersion`-Werten der JSON-Dateien.
+Der Entwicklungsstand der Mod ist mit `0.2.0-dev.13` versioniert; das Crafting-Recycling-Modul trägt `0.1.0-dev.13`. Der stabile Release-Stand bleibt `0.1.1`. Die Kompostierung hat Version `0.1.1`, Verpackungsrecycling und Discord-Chatweiterleitung jeweils `0.1.0`; geplante Module haben noch keine Version. Die Modulversionen sind unabhängig von den `ConfigVersion`-Werten der JSON-Dateien.
 
 Der aktuelle Release-PBO wurde mit DayZ Tools gebaut und auf seinen Inhalt geprüft (19 Einträge, darunter 15 Enforce-Scriptdateien). Am 22.11.2026 wurde derselbe PBO mit DayZ Server 1.30.164289.70 gestartet: Game-, World- und Mission-Scripts kompilierten und die Modulkonfigurationen wurden initialisiert. Die Signatur wurde mit dem beiliegenden öffentlichen Schlüssel geprüft. Der Server-Compile verwendete neue Standardkonfigurationen ohne CookZ; die Discord-Weiterleitung war deaktiviert. Der Betreiber bestätigte, dass die aktuellen Verpackungszeiten und Verschleißwerte während der Spieltests abgestimmt wurden. Die Discord-Weiterleitung wurde mit `*p2p`, `*AC` und Catchall im Spiel auf einem lokalen Vanilla-Testserver erfolgreich geprüft.
 
