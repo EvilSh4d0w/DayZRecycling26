@@ -160,7 +160,27 @@ class DZR_CR_RecipeFile
 class DZR_CR_RecipeSyncData
 {
 	int ConfigVersion;
+	int Revision;
 	ref array<ref DZR_CR_Recipe> Recipes;
+}
+
+class DZR_CR_RecipeAvailability
+{
+	string Id;
+	bool CanCraft;
+	ref array<int> Materials = new array<int>;
+	ref array<int> Tools = new array<int>;
+	ref array<int> Attachments = new array<int>;
+}
+
+class DZR_CR_AvailabilityData
+{
+	int RequestId;
+	int Revision;
+	string Category;
+	string Operation;
+	string SelectedId;
+	ref array<ref DZR_CR_RecipeAvailability> Recipes = new array<ref DZR_CR_RecipeAvailability>;
 }
 
 class DZR_CR_RecipeConfig
@@ -169,12 +189,21 @@ class DZR_CR_RecipeConfig
 	static const int SYNC_RPC = 193260111;
 	static const int START_RPC = 193260109;
 	static const int STATUS_RPC = 193260110;
+	static const int AVAILABILITY_REQUEST_RPC = 193260112;
+	static const int AVAILABILITY_RESPONSE_RPC = 193260113;
 	static const int STATUS_REJECTED = 0;
 	static const int STATUS_STARTED = 1;
 	static const int STATUS_COMPLETED = 2;
 	static const int STATUS_FAILED = 3;
 	protected static ref array<ref DZR_CR_Recipe> s_Recipes;
 	protected static bool s_Loaded;
+	protected static int s_Revision;
+	protected static string s_RecipeFingerprint;
+
+	static int GetRevision()
+	{
+		return s_Revision;
+	}
 
 	static bool IsLoaded()
 	{
@@ -214,6 +243,7 @@ class DZR_CR_RecipeConfig
 	{
 		s_Recipes = null;
 		s_Loaded = false;
+		s_Revision = 0;
 	}
 
 	static bool SerializeForClient(out string data, out string errorMessage)
@@ -226,6 +256,7 @@ class DZR_CR_RecipeConfig
 
 		DZR_CR_RecipeSyncData syncData = new DZR_CR_RecipeSyncData();
 		syncData.ConfigVersion = 1;
+		syncData.Revision = s_Revision;
 		syncData.Recipes = s_Recipes;
 		return JsonFileLoader<DZR_CR_RecipeSyncData>.MakeData(syncData, data, errorMessage, false);
 	}
@@ -236,13 +267,14 @@ class DZR_CR_RecipeConfig
 		DZR_CR_RecipeSyncData syncData = new DZR_CR_RecipeSyncData();
 		if (!JsonFileLoader<DZR_CR_RecipeSyncData>.LoadData(data, syncData, errorMessage))
 			return false;
-		if (!syncData || syncData.ConfigVersion != 1 || !syncData.Recipes)
+		if (!syncData || syncData.ConfigVersion != 1 || syncData.Revision < 1 || !syncData.Recipes)
 		{
 			errorMessage = "The synchronized recipe list has an invalid format.";
 			return false;
 		}
 
 		s_Recipes = syncData.Recipes;
+		s_Revision = syncData.Revision;
 		s_Loaded = true;
 		return true;
 	}
@@ -397,6 +429,22 @@ class DZR_CR_RecipeConfig
 		{
 			ReportLoadError(errorMessage);
 			return;
+		}
+		DZR_CR_RecipeSyncData fingerprintData = new DZR_CR_RecipeSyncData;
+		fingerprintData.ConfigVersion = 1;
+		fingerprintData.Recipes = recipes;
+		string fingerprint;
+		if (!JsonFileLoader<DZR_CR_RecipeSyncData>.MakeData(fingerprintData, fingerprint, errorMessage, false))
+		{
+			ReportLoadError(errorMessage);
+			return;
+		}
+		if (!s_Loaded || fingerprint != s_RecipeFingerprint)
+		{
+			s_Revision++;
+			if (s_Revision < 1)
+				s_Revision = 1;
+			s_RecipeFingerprint = fingerprint;
 		}
 		s_Recipes = recipes;
 		s_Loaded = true;

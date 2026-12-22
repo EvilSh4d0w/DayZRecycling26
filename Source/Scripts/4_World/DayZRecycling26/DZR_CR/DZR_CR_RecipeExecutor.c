@@ -43,9 +43,10 @@ class DZR_CR_RecipePlan
 
 class DZR_CR_RecipeExecutor
 {
-	static bool BuildPlan(DZR_CR_Workbench workbench, DZR_CR_Recipe recipe, out DZR_CR_RecipePlan plan, out string errorMessage)
+	static bool BuildPlan(DZR_CR_Workbench workbench, DZR_CR_Recipe recipe, out DZR_CR_RecipePlan plan, out string errorMessage, DZR_CR_RecipeAvailability availability = null)
 	{
 		plan = null;
+		errorMessage = "";
 		if (!workbench || !recipe || recipe.OperationType == "Repair")
 		{
 			errorMessage = "#STR_DZR_CR_STATUS_REPAIR_UNAVAILABLE";
@@ -63,7 +64,8 @@ class DZR_CR_RecipeExecutor
 		foreach (DZR_CR_RecipeComponent component : recipe.CraftComponents)
 		{
 			int remainingAmount = component.Amount;
-			for (int itemIndex = 0; itemIndex < cargoItems.Count() && remainingAmount > 0; itemIndex++)
+			int availableUnits = 0;
+			for (int itemIndex = 0; itemIndex < cargoItems.Count(); itemIndex++)
 			{
 				ItemBase candidate = ItemBase.Cast(cargoItems.Get(itemIndex));
 				if (!candidate || !candidate.IsKindOf(component.Classname))
@@ -75,6 +77,9 @@ class DZR_CR_RecipeExecutor
 					availableAmount = candidate.GetQuantity();
 				availableAmount -= reservedUnits.Get(itemIndex);
 				if (availableAmount <= 0)
+					continue;
+				availableUnits += availableAmount;
+				if (remainingAmount <= 0)
 					continue;
 
 				int allocatedAmount = remainingAmount;
@@ -88,10 +93,11 @@ class DZR_CR_RecipeExecutor
 
 			if (remainingAmount > 0)
 			{
-				errorMessage = "#STR_DZR_CR_STATUS_MISSING_MATERIAL|" + component.Classname;
-				plan = null;
-				return false;
+				if (errorMessage == "")
+					errorMessage = "#STR_DZR_CR_STATUS_MISSING_MATERIAL|" + component.Classname;
 			}
+			if (availability)
+				availability.Materials.Insert(availableUnits);
 		}
 
 		ref array<ItemBase> usedTools = new array<ItemBase>;
@@ -100,12 +106,16 @@ class DZR_CR_RecipeExecutor
 			foreach (DZR_CR_RecipeTool tool : recipe.ToolAttachmentsNeed)
 			{
 				int remainingTools = tool.Amount;
-				for (int attachmentIndex = 0; attachmentIndex < workbench.GetInventory().AttachmentCount() && remainingTools > 0; attachmentIndex++)
+				int availableTools = 0;
+				for (int attachmentIndex = 0; attachmentIndex < workbench.GetInventory().AttachmentCount(); attachmentIndex++)
 				{
 					ItemBase toolItem = ItemBase.Cast(workbench.GetInventory().GetAttachmentFromIndex(attachmentIndex));
 					if (!toolItem || !toolItem.IsKindOf(tool.Classname) || usedTools.Find(toolItem) != -1 || toolItem.IsRuined())
 						continue;
 					if (toolItem.GetHealth("", "") <= tool.WearHP)
+						continue;
+					availableTools++;
+					if (remainingTools <= 0)
 						continue;
 
 					usedTools.Insert(toolItem);
@@ -118,10 +128,11 @@ class DZR_CR_RecipeExecutor
 
 				if (remainingTools > 0)
 				{
-					errorMessage = "#STR_DZR_CR_STATUS_MISSING_TOOL|" + tool.Classname;
-					plan = null;
-					return false;
+					if (errorMessage == "")
+						errorMessage = "#STR_DZR_CR_STATUS_MISSING_TOOL|" + tool.Classname;
 				}
+				if (availability)
+					availability.Tools.Insert(availableTools);
 			}
 		}
 
@@ -142,14 +153,24 @@ class DZR_CR_RecipeExecutor
 
 				if (!foundAttachment)
 				{
-					errorMessage = "#STR_DZR_CR_STATUS_MISSING_ATTACHMENT|" + requiredAttachment;
-					plan = null;
-					return false;
+					if (errorMessage == "")
+						errorMessage = "#STR_DZR_CR_STATUS_MISSING_ATTACHMENT|" + requiredAttachment;
+				}
+				if (availability)
+				{
+					if (foundAttachment)
+						availability.Attachments.Insert(1);
+					else
+						availability.Attachments.Insert(0);
 				}
 			}
 		}
 
-		errorMessage = "";
+		if (errorMessage != "")
+		{
+			plan = null;
+			return false;
+		}
 		return true;
 	}
 

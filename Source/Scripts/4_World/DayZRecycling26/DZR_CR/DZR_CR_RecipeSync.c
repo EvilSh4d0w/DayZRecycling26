@@ -121,12 +121,101 @@ class DZR_CR_RecipeSync
 		rpc.Write(durationSeconds);
 		rpc.Send(player, DZR_CR_RecipeConfig.STATUS_RPC, true, identity);
 	}
+
+	static void SendAvailability(PlayerBase player, PlayerIdentity identity, DZR_CR_Workbench workbench, int requestId, string category, string operation, string selectedId)
+	{
+		if (!workbench || workbench.IsSetForDeletion() || (!workbench.IsOpen() && !workbench.IsBusy()) || (player.GetPosition() - workbench.GetPosition()).Length() > 4.5)
+			return;
+		if (requestId < 1 || category.Length() > 256 || selectedId.Length() > 256 || (operation != "Crafting" && operation != "Recycling"))
+			return;
+
+		DZR_CR_AvailabilityData snapshot = new DZR_CR_AvailabilityData;
+		snapshot.RequestId = requestId;
+		snapshot.Revision = DZR_CR_RecipeConfig.GetRevision();
+		snapshot.Category = category;
+		snapshot.Operation = operation;
+		snapshot.SelectedId = selectedId;
+		for (int i = 0; i < DZR_CR_RecipeConfig.Count(); i++)
+		{
+			DZR_CR_Recipe recipe = DZR_CR_RecipeConfig.GetRecipeAt(i);
+			if (!recipe || recipe.CategoryName != category || recipe.OperationType != operation)
+				continue;
+			DZR_CR_RecipeAvailability state = new DZR_CR_RecipeAvailability;
+			state.Id = recipe.Id;
+			DZR_CR_RecipePlan plan;
+			string planError;
+			if (recipe.Id == selectedId)
+				state.CanCraft = DZR_CR_RecipeExecutor.BuildPlan(workbench, recipe, plan, planError, state);
+			else
+				state.CanCraft = DZR_CR_RecipeExecutor.BuildPlan(workbench, recipe, plan, planError);
+			snapshot.Recipes.Insert(state);
+		}
+
+		string data;
+		string errorMessage;
+		if (!JsonFileLoader<DZR_CR_AvailabilityData>.MakeData(snapshot, data, errorMessage, false) || data.Length() < 1 || data.Length() > MAX_DATA_SIZE)
+		{
+			Print("[DZR_CR] ERROR: Could not serialize workbench availability: " + errorMessage);
+			return;
+		}
+		for (int offset = 0; offset < data.Length(); offset += CHUNK_SIZE)
+		{
+			int length = data.Length() - offset;
+			if (length > CHUNK_SIZE)
+				length = CHUNK_SIZE;
+			ScriptRPC rpc = new ScriptRPC;
+			if (!rpc.Write(requestId) || !rpc.Write(data.Length()) || !rpc.Write(offset) || !rpc.Write(data.Substring(offset, length)))
+			{
+				Print("[DZR_CR] ERROR: Could not serialize workbench availability packet.");
+				return;
+			}
+			rpc.Send(player, DZR_CR_RecipeConfig.AVAILABILITY_RESPONSE_RPC, true, identity);
+		}
+	}
 }
 
 modded class PlayerBase
 {
+	protected int m_DZR_CR_LastAvailabilityRequest;
+
 	override void OnRPC(PlayerIdentity sender, int rpc_type, ParamsReadContext ctx)
 	{
+		if (rpc_type == DZR_CR_RecipeConfig.AVAILABILITY_RESPONSE_RPC && GetGame().IsClient() && !GetGame().IsServer())
+		{
+			int requestId;
+			int availabilityLength;
+			int availabilityOffset;
+			string availabilityChunk;
+			if (!ctx.Read(requestId) || !ctx.Read(availabilityLength) || !ctx.Read(availabilityOffset) || !ctx.Read(availabilityChunk))
+			{
+				Print("[DZR_CR] ERROR: Could not read a workbench availability packet.");
+				DZR_CR_WorkbenchMenu.AvailabilityError();
+				return;
+			}
+			DZR_CR_WorkbenchMenu.ReceiveAvailability(requestId, availabilityLength, availabilityOffset, availabilityChunk);
+			return;
+		}
+		if (rpc_type == DZR_CR_RecipeConfig.AVAILABILITY_REQUEST_RPC)
+		{
+			if (!GetGame().IsServer())
+				return;
+			EntityAI availabilityTarget;
+			int requestIdServer;
+			string category;
+			string operation;
+			string selectedId;
+			if (!sender || sender != GetIdentity() || !ctx.Read(availabilityTarget) || !ctx.Read(requestIdServer) || !ctx.Read(category) || !ctx.Read(operation) || !ctx.Read(selectedId))
+			{
+				Print("[DZR_CR] ERROR: Invalid workbench availability request.");
+				return;
+			}
+			int currentTime = GetGame().GetTime();
+			if (m_DZR_CR_LastAvailabilityRequest != 0 && currentTime - m_DZR_CR_LastAvailabilityRequest < 1000)
+				return;
+			m_DZR_CR_LastAvailabilityRequest = currentTime;
+			DZR_CR_RecipeSync.SendAvailability(this, sender, DZR_CR_Workbench.Cast(availabilityTarget), requestIdServer, category, operation, selectedId);
+			return;
+		}
 		if (rpc_type == DZR_CR_RecipeConfig.SYNC_RPC && GetGame().IsClient() && !GetGame().IsServer())
 		{
 			int transferId;

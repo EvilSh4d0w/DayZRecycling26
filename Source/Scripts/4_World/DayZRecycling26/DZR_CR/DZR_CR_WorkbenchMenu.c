@@ -31,6 +31,16 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 	protected int m_ProgressStartTime;
 	protected int m_ProgressDurationMs;
 	protected bool m_ProgressActive;
+	protected static int s_AvailabilityRequestId;
+	protected ref DZR_CR_AvailabilityData m_Availability;
+	protected int m_AvailabilityPending;
+	protected int m_AvailabilitySentAt;
+	protected int m_AvailabilityLastRequestAt;
+	protected int m_AvailabilityLength;
+	protected string m_AvailabilityBuffer;
+	protected string m_AvailabilityLastData;
+	protected bool m_AvailabilityRecipesChanged;
+	protected bool m_AvailabilityFailureShown;
 
 	void DZR_CR_WorkbenchMenu(DZR_CR_Workbench workbench)
 	{
@@ -56,13 +66,28 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 	static void RefreshActive()
 	{
 		if (s_ActiveMenu)
+		{
+			s_ActiveMenu.ClearAvailability(false);
 			s_ActiveMenu.RefreshRecipes();
+		}
 	}
 
 	static void ReceiveStatus(int status, string message, int durationSeconds)
 	{
 		if (s_ActiveMenu)
 			s_ActiveMenu.OnRecipeStatus(status, message, durationSeconds);
+	}
+
+	static void AvailabilityError()
+	{
+		if (s_ActiveMenu)
+			s_ActiveMenu.ClearAvailability(true);
+	}
+
+	static void ReceiveAvailability(int requestId, int totalLength, int offset, string chunk)
+	{
+		if (s_ActiveMenu)
+			s_ActiveMenu.OnAvailabilityChunk(requestId, totalLength, offset, chunk);
 	}
 
 	override Widget Init()
@@ -134,11 +159,13 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 		super.OnShow();
 		GetGame().GetMission().PlayerControlDisable(INPUT_EXCLUDE_ALL);
 		GetGame().GetCallQueue(CALL_CATEGORY_GUI).CallLater(UpdateProgress, 100, true);
+		GetGame().GetCallQueue(CALL_CATEGORY_GUI).CallLater(UpdateAvailability, 500, true);
 	}
 
 	override void OnHide()
 	{
 		GetGame().GetCallQueue(CALL_CATEGORY_GUI).Remove(UpdateProgress);
+		GetGame().GetCallQueue(CALL_CATEGORY_GUI).Remove(UpdateAvailability);
 		GetGame().GetMission().PlayerControlEnable(true);
 		if (s_ActiveMenu == this)
 			s_ActiveMenu = null;
@@ -150,6 +177,7 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 		super.OnClick(w, x, y, button);
 		if (w == m_CraftingTab)
 		{
+			ClearAvailability(false);
 			m_OperationType = "Crafting";
 			m_SelectedCategory = "";
 			RefreshRecipes();
@@ -157,6 +185,7 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 		}
 		if (w == m_RecyclingTab)
 		{
+			ClearAvailability(false);
 			m_OperationType = "Recycling";
 			m_SelectedCategory = "";
 			RefreshRecipes();
@@ -177,6 +206,7 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 		int categoryIndex = m_CategoryButtons.Find(owner);
 		if (categoryIndex != -1)
 		{
+			ClearAvailability(false);
 			m_SelectedCategory = m_Categories.Get(categoryIndex);
 			m_SelectedRecipeId = "";
 			RefreshRecipeRows();
@@ -189,6 +219,7 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 			DZR_CR_Recipe selectedRecipe = m_VisibleRecipes.Get(recipeIndex);
 			if (selectedRecipe)
 			{
+				ClearAvailability(false);
 				m_SelectedRecipeId = selectedRecipe.Id;
 				ShowSelectedRecipe();
 				UpdateSelection();
@@ -219,6 +250,7 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 	{
 		if (!m_Status)
 			return;
+		m_AvailabilityFailureShown = false;
 		int separator = message.IndexOf("|");
 		if (separator != -1)
 		{
@@ -282,8 +314,13 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 
 		if (m_Categories.Find(m_SelectedCategory) == -1)
 			m_SelectedCategory = m_Categories.Get(0);
-		if (!m_ProgressActive)
+		if (m_AvailabilityRecipesChanged)
+			m_Status.SetText(Widget.TranslateString("#STR_DZR_CR_MENU_AVAILABILITY_REOPEN"));
+		else if (!m_ProgressActive)
+		{
 			m_Status.SetText("");
+			m_AvailabilityFailureShown = false;
+		}
 		RefreshRecipeRows();
 	}
 
@@ -332,6 +369,7 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 			}
 			if (selectedIndex == -1)
 			{
+				ClearAvailability(false);
 				selectedIndex = 0;
 				m_SelectedRecipeId = m_VisibleRecipes.Get(0).Id;
 			}
@@ -377,28 +415,36 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 		AddDetail(recipe.DurationSeconds.ToString() + " s", ARGB(255, 225, 225, 225), 20);
 		AddDetail("", 0, 14);
 		AddDetail(Widget.TranslateString("#STR_DZR_CR_MENU_MATERIALS") + ":", ARGB(255, 150, 150, 150), 18);
+		DZR_CR_RecipeAvailability selectedState = FindAvailability(recipe.Id);
+		int componentIndex;
 		foreach (DZR_CR_RecipeComponent component : recipe.CraftComponents)
 		{
-			if (component.Destroy)
-				AddDetail(component.Amount.ToString() + " x " + ItemDisplayName(component.Classname) + " (" + Widget.TranslateString("#STR_DZR_CR_MENU_CONSUMED") + ")", ARGB(255, 225, 225, 225), 20);
-			else
-				AddDetail(component.Amount.ToString() + " x " + ItemDisplayName(component.Classname), ARGB(255, 225, 225, 225), 20);
+			AddRequirement(ItemDisplayName(component.Classname), component.Amount, selectedState, 0, componentIndex);
+			componentIndex++;
 		}
 
 		if (recipe.ToolAttachmentsNeed && recipe.ToolAttachmentsNeed.Count() > 0)
 		{
 			AddDetail("", 0, 14);
 			AddDetail(Widget.TranslateString("#STR_DZR_CR_MENU_TOOLS") + ":", ARGB(255, 150, 150, 150), 18);
+			int toolIndex;
 			foreach (DZR_CR_RecipeTool tool : recipe.ToolAttachmentsNeed)
-				AddDetail(tool.Amount.ToString() + " x " + ItemDisplayName(tool.Classname) + ", " + Widget.TranslateString("#STR_DZR_CR_MENU_WEAR") + " " + tool.WearHP.ToString() + " HP", ARGB(255, 225, 225, 225), 20);
+			{
+				AddRequirement(ItemDisplayName(tool.Classname), tool.Amount, selectedState, 1, toolIndex);
+				toolIndex++;
+			}
 		}
 
 		if (recipe.AttachmentsNeed && recipe.AttachmentsNeed.Count() > 0)
 		{
 			AddDetail("", 0, 14);
 			AddDetail(Widget.TranslateString("#STR_DZR_CR_MENU_ATTACHMENTS") + ":", ARGB(255, 150, 150, 150), 18);
+			int attachmentIndex;
 			foreach (string requiredAttachment : recipe.AttachmentsNeed)
-				AddDetail(ItemDisplayName(requiredAttachment), ARGB(255, 225, 225, 225), 20);
+			{
+				AddRequirement(ItemDisplayName(requiredAttachment), 1, selectedState, 2, attachmentIndex);
+				attachmentIndex++;
+			}
 		}
 
 		AddDetail("", 0, 14);
@@ -412,6 +458,30 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 			AddDetail(recipe.ResultCount.ToString() + " x " + ItemDisplayName(recipe.Result), ARGB(255, 225, 225, 225), 20);
 
 		UpdateStartButton();
+	}
+
+	protected void AddRequirement(string name, int required, DZR_CR_RecipeAvailability state, int kind, int index)
+	{
+		array<int> counts;
+		if (state && m_Availability && m_Availability.SelectedId == m_SelectedRecipeId)
+		{
+			if (kind == 0)
+				counts = state.Materials;
+			else if (kind == 1)
+				counts = state.Tools;
+			else
+				counts = state.Attachments;
+		}
+		if (!counts || index >= counts.Count() || counts.Get(index) < 0)
+		{
+			AddDetail("?/" + required.ToString() + " " + name, ARGB(255, 170, 170, 170), 20);
+			return;
+		}
+		int amount = counts.Get(index);
+		int color = ARGB(255, 230, 120, 120);
+		if (amount >= required)
+			color = ARGB(255, 130, 220, 140);
+		AddDetail(amount.ToString() + "/" + required.ToString() + " " + name, color, 20);
 	}
 
 	protected void ClearRecipePreview()
@@ -526,7 +596,22 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 		for (int categoryIndex = 0; categoryIndex < m_CategoryButtons.Count(); categoryIndex++)
 			SetRowSelected(m_CategoryButtons.Get(categoryIndex), m_Categories.Get(categoryIndex) == m_SelectedCategory);
 		for (int recipeIndex = 0; recipeIndex < m_RecipeButtons.Count(); recipeIndex++)
-			SetRowSelected(m_RecipeButtons.Get(recipeIndex), m_VisibleRecipes.Get(recipeIndex).Id == m_SelectedRecipeId);
+		{
+			Widget recipeRow = m_RecipeButtons.Get(recipeIndex);
+			DZR_CR_Recipe recipe = m_VisibleRecipes.Get(recipeIndex);
+			SetRowSelected(recipeRow, recipe.Id == m_SelectedRecipeId);
+			TextWidget recipeLabel = TextWidget.Cast(recipeRow.FindAnyWidget("DZR_CR_RowLabel"));
+			DZR_CR_RecipeAvailability state = FindAvailability(recipe.Id);
+			if (recipeLabel)
+			{
+				if (!state)
+					recipeLabel.SetColor(ARGB(255, 160, 160, 160));
+				else if (state.CanCraft)
+					recipeLabel.SetColor(ARGB(255, 245, 245, 245));
+				else
+					recipeLabel.SetColor(ARGB(255, 195, 130, 230));
+			}
+		}
 		SetTabState("Crafting", m_OperationType == "Crafting", true);
 		SetTabState("Recycling", m_OperationType == "Recycling", true);
 		SetTabState("Repair", false, false);
@@ -557,6 +642,149 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 		bool canStart = recipe && (recipe.OperationType == "Crafting" || recipe.OperationType == "Recycling") && m_Workbench && !m_Workbench.IsBusy() && !m_ProgressActive;
 		m_StartButton.Enable(canStart);
 		SetButtonState("DZR_CR_StartButton", canStart);
+	}
+
+	protected DZR_CR_RecipeAvailability FindAvailability(string id)
+	{
+		if (!m_Availability || !m_Availability.Recipes)
+			return null;
+		foreach (DZR_CR_RecipeAvailability state : m_Availability.Recipes)
+		{
+			if (state && state.Id == id)
+				return state;
+		}
+		return null;
+	}
+
+	protected void ClearAvailability(bool failed)
+	{
+		m_Availability = null;
+		m_AvailabilityPending = 0;
+		m_AvailabilityBuffer = "";
+		m_AvailabilityLength = 0;
+		m_AvailabilityLastData = "";
+		if (failed)
+		{
+			Print("[DZR_CR] ERROR: Workbench availability could not be updated.");
+			if (m_Status && !m_ProgressActive)
+			{
+				m_Status.SetText(Widget.TranslateString("#STR_DZR_CR_MENU_AVAILABILITY_ERROR"));
+				m_AvailabilityFailureShown = true;
+			}
+			if (m_DetailsRows && m_PreviewImage)
+				ShowSelectedRecipe();
+			if (m_RecipeButtons)
+				UpdateSelection();
+		}
+	}
+
+	protected void UpdateAvailability()
+	{
+		if (!m_Workbench || m_AvailabilityRecipesChanged || !DZR_CR_RecipeConfig.IsLoaded() || m_SelectedCategory == "" || m_SelectedRecipeId == "")
+			return;
+		int now = GetGame().GetTime();
+		if (m_AvailabilityPending != 0)
+		{
+			if (now - m_AvailabilitySentAt > 8000)
+				ClearAvailability(true);
+			else
+				return;
+		}
+		if (m_AvailabilityLastRequestAt != 0 && now - m_AvailabilityLastRequestAt < 3000)
+			return;
+		PlayerBase player = PlayerBase.Cast(GetGame().GetPlayer());
+		if (!player)
+			return;
+		s_AvailabilityRequestId++;
+		if (s_AvailabilityRequestId < 1)
+			s_AvailabilityRequestId = 1;
+		ScriptRPC rpc = new ScriptRPC;
+		if (!rpc.Write(m_Workbench) || !rpc.Write(s_AvailabilityRequestId) || !rpc.Write(m_SelectedCategory) || !rpc.Write(m_OperationType) || !rpc.Write(m_SelectedRecipeId))
+		{
+			ClearAvailability(true);
+			m_AvailabilityLastRequestAt = now;
+			return;
+		}
+		m_AvailabilityPending = s_AvailabilityRequestId;
+		m_AvailabilitySentAt = now;
+		m_AvailabilityLastRequestAt = now;
+		m_AvailabilityBuffer = "";
+		m_AvailabilityLength = 0;
+		rpc.Send(player, DZR_CR_RecipeConfig.AVAILABILITY_REQUEST_RPC, true, null);
+	}
+
+	protected void OnAvailabilityChunk(int requestId, int totalLength, int offset, string chunk)
+	{
+		if (requestId != m_AvailabilityPending || requestId < 1)
+			return;
+		if (totalLength < 1 || totalLength > DZR_CR_RecipeSync.MAX_DATA_SIZE || offset < 0 || offset >= totalLength || chunk.Length() < 1 || chunk.Length() > DZR_CR_RecipeSync.CHUNK_SIZE || chunk.Length() > totalLength - offset || offset != m_AvailabilityBuffer.Length())
+		{
+			ClearAvailability(true);
+			return;
+		}
+		if (offset == 0)
+			m_AvailabilityLength = totalLength;
+		if (totalLength != m_AvailabilityLength)
+		{
+			ClearAvailability(true);
+			return;
+		}
+		m_AvailabilityBuffer += chunk;
+		if (m_AvailabilityBuffer.Length() != totalLength)
+			return;
+
+		DZR_CR_AvailabilityData snapshot = new DZR_CR_AvailabilityData;
+		string errorMessage;
+		if (!JsonFileLoader<DZR_CR_AvailabilityData>.LoadData(m_AvailabilityBuffer, snapshot, errorMessage) || !snapshot || !snapshot.Recipes || snapshot.RequestId != requestId || snapshot.Category != m_SelectedCategory || snapshot.Operation != m_OperationType || snapshot.SelectedId != m_SelectedRecipeId)
+		{
+			Print("[DZR_CR] ERROR: Invalid workbench availability data: " + errorMessage);
+			ClearAvailability(true);
+			return;
+		}
+		if (snapshot.Revision != DZR_CR_RecipeConfig.GetRevision())
+		{
+			ClearAvailability(false);
+			m_AvailabilityRecipesChanged = true;
+			m_Status.SetText(Widget.TranslateString("#STR_DZR_CR_MENU_AVAILABILITY_REOPEN"));
+			ShowSelectedRecipe();
+			UpdateSelection();
+			return;
+		}
+		m_AvailabilityPending = 0;
+		m_AvailabilityBuffer = "";
+		m_AvailabilityLength = 0;
+		string fingerprint = snapshot.Category + "|" + snapshot.Operation + "|" + snapshot.SelectedId;
+		foreach (DZR_CR_RecipeAvailability state : snapshot.Recipes)
+		{
+			if (!state || !state.Materials || !state.Tools || !state.Attachments)
+			{
+				ClearAvailability(true);
+				return;
+			}
+			fingerprint += "|" + state.Id;
+			if (state.CanCraft)
+				fingerprint += ":1";
+			else
+				fingerprint += ":0";
+			foreach (int material : state.Materials)
+				fingerprint += ":" + material.ToString();
+			foreach (int tool : state.Tools)
+				fingerprint += ":" + tool.ToString();
+			foreach (int attachment : state.Attachments)
+				fingerprint += ":" + attachment.ToString();
+		}
+		m_Availability = snapshot;
+		if (m_Status && m_AvailabilityFailureShown)
+		{
+			m_Status.SetText("");
+			m_AvailabilityFailureShown = false;
+		}
+		if (fingerprint != m_AvailabilityLastData)
+		{
+			m_AvailabilityLastData = fingerprint;
+			ShowSelectedRecipe();
+			UpdateSelection();
+		}
 	}
 
 	protected void UpdateProgress()
