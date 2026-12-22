@@ -204,9 +204,24 @@ modded class PlayerBase
 			string category;
 			string operation;
 			string selectedId;
-			if (!sender || sender != GetIdentity() || !ctx.Read(availabilityTarget) || !ctx.Read(requestIdServer) || !ctx.Read(category) || !ctx.Read(operation) || !ctx.Read(selectedId))
+			if (!sender || sender != GetIdentity())
 			{
-				Print("[DZR_CR] ERROR: Invalid workbench availability request.");
+				Print("[DZR_CR] ERROR: Workbench availability request has an invalid sender.");
+				return;
+			}
+			if (!ctx.Read(availabilityTarget))
+			{
+				Print("[DZR_CR] ERROR: Could not read the workbench availability target.");
+				return;
+			}
+			if (!ctx.Read(requestIdServer))
+			{
+				Print("[DZR_CR] ERROR: Could not read the workbench availability request ID.");
+				return;
+			}
+			if (!ctx.Read(category) || !ctx.Read(operation) || !ctx.Read(selectedId))
+			{
+				Print("[DZR_CR] ERROR: Could not read the workbench availability recipe selection.");
 				return;
 			}
 			int currentTime = GetGame().GetTime();

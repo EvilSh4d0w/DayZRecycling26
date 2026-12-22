@@ -472,16 +472,40 @@ class DZR_CR_WorkbenchMenu : UIScriptedMenu
 			else
 				counts = state.Attachments;
 		}
-		if (!counts || index >= counts.Count() || counts.Get(index) < 0)
+		string amountText = "?";
+		int countColor = ARGB(255, 170, 170, 170);
+		int nameColor = countColor;
+		if (counts && index >= 0 && index < counts.Count() && counts.Get(index) >= 0)
 		{
-			AddDetail("?/" + required.ToString() + " " + name, ARGB(255, 170, 170, 170), 20);
+			int amount = counts.Get(index);
+			amountText = amount.ToString();
+			countColor = ARGB(255, 230, 120, 120);
+			nameColor = countColor;
+			if (amount >= required)
+			{
+				countColor = ARGB(255, 130, 220, 140);
+				nameColor = ARGB(255, 225, 225, 225);
+			}
+		}
+		Widget row = GetGame().GetWorkspace().CreateWidgets("DayZRecycling26/DZR_CR/data/gui/workbench_menu_requirement.layout", m_DetailsRows);
+		if (!row)
+		{
+			Error("[DZR_CR] Could not create a workbench requirement row.");
 			return;
 		}
-		int amount = counts.Get(index);
-		int color = ARGB(255, 230, 120, 120);
-		if (amount >= required)
-			color = ARGB(255, 130, 220, 140);
-		AddDetail(amount.ToString() + "/" + required.ToString() + " " + name, color, 20);
+		TextWidget countLabel = TextWidget.Cast(row.FindAnyWidget("DZR_CR_RequirementCount"));
+		TextWidget nameLabel = TextWidget.Cast(row.FindAnyWidget("DZR_CR_RequirementName"));
+		if (!countLabel || !nameLabel)
+		{
+			row.Unlink();
+			Error("[DZR_CR] The workbench requirement layout is missing a label.");
+			return;
+		}
+		countLabel.SetText(amountText + "/" + required.ToString());
+		countLabel.SetColor(countColor);
+		nameLabel.SetText(name);
+		nameLabel.SetColor(nameColor);
+		m_DetailWidgets.Insert(row);
 	}
 
 	protected void ClearRecipePreview()
