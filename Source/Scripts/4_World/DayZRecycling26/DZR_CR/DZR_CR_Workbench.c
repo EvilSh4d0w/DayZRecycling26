@@ -249,8 +249,14 @@ class DZR_CR_Workbench : Container_Base
 
 	bool DZR_CR_StartRecipe(PlayerBase player, PlayerIdentity identity, string recipeId)
 	{
-		if (!GetGame().IsServer() || !player || !identity || player.GetIdentity() != identity || IsSetForDeletion())
+		if (!GetGame().IsServer() || IsSetForDeletion())
 			return false;
+		string senderError;
+		if (!DZR_CR_RecipeSync.ValidateSender(player, identity, senderError))
+		{
+			Print("[DZR_CR] ERROR: Workbench recipe start rejected: " + senderError + ".");
+			return false;
+		}
 		if (!m_DZR_CR_Open || m_DZR_CR_Busy || (player.GetPosition() - GetPosition()).Length() > 4.5)
 		{
 			DZR_CR_RecipeSync.SendStatus(player, identity, DZR_CR_RecipeConfig.STATUS_REJECTED, "#STR_DZR_CR_STATUS_WORKBENCH_UNAVAILABLE", 0);

@@ -8,6 +8,35 @@ class DZR_CR_RecipeSync
 	protected static int s_ClientOffset;
 	protected static string s_ClientData;
 
+	static bool ValidateSender(PlayerBase player, PlayerIdentity sender, out string errorMessage)
+	{
+		errorMessage = "";
+		if (!sender)
+		{
+			errorMessage = "sender is missing";
+			return false;
+		}
+		if (!player || !player.GetIdentity())
+		{
+			errorMessage = "player identity is missing";
+			return false;
+		}
+
+		string senderId = sender.GetId();
+		string playerId = player.GetIdentity().GetId();
+		if (senderId == "" || playerId == "")
+		{
+			errorMessage = "identity ID is empty";
+			return false;
+		}
+		if (senderId != playerId)
+		{
+			errorMessage = "sender and player identity IDs do not match";
+			return false;
+		}
+		return true;
+	}
+
 	static void SendRecipes(PlayerBase player, PlayerIdentity identity)
 	{
 		if (!GetGame().IsServer() || !player || !identity)
@@ -204,9 +233,10 @@ modded class PlayerBase
 			string category;
 			string operation;
 			string selectedId;
-			if (!sender || sender != GetIdentity())
+			string senderError;
+			if (!DZR_CR_RecipeSync.ValidateSender(this, sender, senderError))
 			{
-				Print("[DZR_CR] ERROR: Workbench availability request has an invalid sender.");
+				Print("[DZR_CR] ERROR: Workbench availability request rejected: " + senderError + ".");
 				return;
 			}
 			if (!ctx.Read(availabilityTarget))
@@ -273,8 +303,16 @@ modded class PlayerBase
 
 		EntityAI target;
 		string recipeId;
-		if (!sender || sender != GetIdentity() || !ctx.Read(target) || !ctx.Read(recipeId))
+		string startSenderError;
+		if (!DZR_CR_RecipeSync.ValidateSender(this, sender, startSenderError))
 		{
+			Print("[DZR_CR] ERROR: Workbench recipe request rejected: " + startSenderError + ".");
+			DZR_CR_RecipeSync.SendStatus(this, sender, DZR_CR_RecipeConfig.STATUS_REJECTED, "#STR_DZR_CR_STATUS_INVALID_REQUEST", 0);
+			return;
+		}
+		if (!ctx.Read(target) || !ctx.Read(recipeId))
+		{
+			Print("[DZR_CR] ERROR: Could not read the workbench recipe request.");
 			DZR_CR_RecipeSync.SendStatus(this, sender, DZR_CR_RecipeConfig.STATUS_REJECTED, "#STR_DZR_CR_STATUS_INVALID_REQUEST", 0);
 			return;
 		}
