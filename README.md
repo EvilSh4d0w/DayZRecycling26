@@ -128,6 +128,10 @@ Die Werkbank und das Kit werden nicht automatisch als Loot verteilt. Serverbetre
 
 Beim Laden einer gespeicherten Werkbank wird deren verbleibende Lebensdauer auf den für sie konfigurierten CE-`lifetime`-Wert zurückgesetzt. Regelmäßige Serverneustarts können sie dadurch länger erhalten; ein bereits verlorenes Objekt wird nicht wiederhergestellt. Fehlt das Economy-Profil oder ist dessen Lebensdauer nicht positiv, wird ein Serverfehler protokolliert und kein Reset vorgenommen. Das Kit und das Holzlager erhalten keinen eigenen Reset.
 
+Zur Untersuchung verschwindender Werkbänke schreibt der Server Einträge mit `[DZR_CR_DIAG]` in sein Scriptlog: etwa 15 Sekunden nach Initialisierung und danach alle 15 Minuten sowie bei Speicher-/Lade-Callbacks, vor und nach dem Lebensdauer-Reset, beim erfolgreichen Abbau vor dem Löschaufruf, bei Zerstörung und beim Entity-Löschcallback. Die Zustandszeilen enthalten unter anderem Persistenz-ID, Position, verbleibende und maximale Lebensdauer, CE-Profilwert, Zustand und direkte Anbauten. Eine anfangs noch nicht vergebene ID kann aus Nullen bestehen; Position und Zeitpunkt zusätzlich vergleichen. Die Diagnose speichert oder erzeugt keine Werkbank und enthält keine Inventarinhalte. Ein Speicher-Callback bestätigt weder einen erfolgreich abgeschlossenen Datenträgerschreibvorgang noch eine vollständige Wiederherstellung; ein Löschcallback allein nennt keinen Grund und kann auch beim Herunterfahren auftreten. Fehlen Einträge, etwa wegen Absturz, fehlender PBO oder bereits vor dem Start fehlendem Objekt, ist das ebenfalls kein eindeutiger Ursachenbeweis. Logs für einen Langzeittest über Neustarts und Logrotation hinweg sichern; Standorte und Objekt-IDs vor Weitergabe auf sensible Informationen prüfen.
+
+Ein isolierter Test auf DayZ-Server `1.30.164484` zeigte Snapshot, Speicher- und Lade-Callbacks, beide Reset-Meldungen und den Löschcallback einer separat entfernten Testwerkbank. Nach regulärem Neustart waren die Testwerkbank, ihr Cargo-Gegenstand und ein angebautes Fass erhalten. Ein voller 15-Minuten-Zyklus, Abbau, Zerstörung, verbundene Clients und die vollständige Produktions-Modliste wurden dabei nicht geprüft.
+
 ```xml
 <type name="DZR_CR_Workbench">
     <nominal>0</nominal>
@@ -183,7 +187,7 @@ Die Werkbank- und Kitmodelle, HP-Gerätemodelle und Werkzeug-Proxys sowie ihre T
 
 ## Aktueller Stand
 
-Der Entwicklungsstand der Mod ist mit `0.2.0-dev.16` versioniert; das Crafting-Recycling-Modul trägt `0.1.0-dev.16`. Der stabile Release-Stand bleibt `0.1.1`. Die Kompostierung hat Version `0.1.1`, Verpackungsrecycling und Discord-Chatweiterleitung jeweils `0.1.0`; geplante Module haben noch keine Version. Die Modulversionen sind unabhängig von den `ConfigVersion`-Werten der JSON-Dateien.
+Der Entwicklungsstand der Mod ist mit `0.2.0-dev.17` versioniert; das Crafting-Recycling-Modul trägt `0.1.0-dev.17`. Der stabile Release-Stand bleibt `0.1.1`. Die Kompostierung hat Version `0.1.1`, Verpackungsrecycling und Discord-Chatweiterleitung jeweils `0.1.0`; geplante Module haben noch keine Version. Die Modulversionen sind unabhängig von den `ConfigVersion`-Werten der JSON-Dateien.
 
 Der aktuelle Release-PBO wurde mit DayZ Tools gebaut und auf seinen Inhalt geprüft (19 Einträge, darunter 15 Enforce-Scriptdateien). Am 22.11.2026 wurde derselbe PBO mit DayZ Server 1.30.164289.70 gestartet: Game-, World- und Mission-Scripts kompilierten und die Modulkonfigurationen wurden initialisiert. Die Signatur wurde mit dem beiliegenden öffentlichen Schlüssel geprüft. Der Server-Compile verwendete neue Standardkonfigurationen ohne CookZ; die Discord-Weiterleitung war deaktiviert. Der Betreiber bestätigte, dass die aktuellen Verpackungszeiten und Verschleißwerte während der Spieltests abgestimmt wurden. Die Discord-Weiterleitung wurde mit `*p2p`, `*AC` und Catchall im Spiel auf einem lokalen Vanilla-Testserver erfolgreich geprüft.
 

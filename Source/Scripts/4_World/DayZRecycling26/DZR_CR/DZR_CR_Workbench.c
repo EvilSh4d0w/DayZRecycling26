@@ -17,7 +17,11 @@ class DZR_CR_Workbench : Container_Base
 	void ~DZR_CR_Workbench()
 	{
 		if (GetGame())
+		{
 			GetGame().GetCallQueue(CALL_CATEGORY_SYSTEM).Remove(DZR_CR_CompleteRecipe);
+			GetGame().GetCallQueue(CALL_CATEGORY_SYSTEM).Remove(DZR_CR_StartDiagnostics);
+			GetGame().GetCallQueue(CALL_CATEGORY_SYSTEM).Remove(DZR_CR_DiagnosticSnapshot);
+		}
 	}
 
 	override void SetActions()
@@ -178,7 +182,70 @@ class DZR_CR_Workbench : Container_Base
 		{
 			GetGame().GetCallQueue(CALL_CATEGORY_SYSTEM).CallLater(DZR_CR_EnsureFirewoodStorage, 1000, false);
 			GetGame().GetCallQueue(CALL_CATEGORY_SYSTEM).CallLater(DZR_CR_SyncStorageBarrels, 1000, false);
+			GetGame().GetCallQueue(CALL_CATEGORY_SYSTEM).CallLater(DZR_CR_StartDiagnostics, 15000, false);
 		}
+	}
+
+	protected void DZR_CR_StartDiagnostics()
+	{
+		DZR_CR_DiagnosticSnapshot();
+		GetGame().GetCallQueue(CALL_CATEGORY_SYSTEM).CallLater(DZR_CR_DiagnosticSnapshot, 900000, true);
+	}
+
+	protected void DZR_CR_DiagnosticSnapshot()
+	{
+		DZR_CR_LogDiagnostic("snapshot");
+	}
+
+	protected void DZR_CR_LogDiagnostic(string eventName)
+	{
+		if (!GetGame() || !GetGame().IsServer())
+			return;
+
+		int id1, id2, id3, id4;
+		GetPersistentID(id1, id2, id3, id4);
+		CEItemProfile profile = GetEconomyProfile();
+		string profileLifetime = "unavailable";
+		if (profile)
+		{
+			int configuredLifetime = (int)profile.GetLifetime();
+			profileLifetime = configuredLifetime.ToString();
+		}
+
+		int cargoCount = -1;
+		int attachmentCount = -1;
+		string attachmentTypes = "";
+		if (GetInventory())
+		{
+			CargoBase cargo = GetInventory().GetCargo();
+			if (cargo)
+				cargoCount = cargo.GetItemCount();
+			attachmentCount = GetInventory().AttachmentCount();
+			for (int i = 0; i < attachmentCount; i++)
+			{
+				EntityAI attachment = GetInventory().GetAttachmentFromIndex(i);
+				if (attachment)
+					attachmentTypes += " " + attachment.GetType();
+			}
+		}
+
+		string identity = string.Format(" event=%1 id=%2:%3:%4:%5 pos=%6", eventName, id1, id2, id3, id4, GetPosition());
+		string state = string.Format(" lifetime=%1 lifetimeMax=%2 profileLifetime=%3 health01=%4 open=%5 busy=%6 packing=%7 deleting=%8", (int)GetLifetime(), (int)GetLifetimeMax(), profileLifetime, GetHealth01("", ""), m_DZR_CR_Open, m_DZR_CR_Busy, m_DZR_CR_Packing, IsSetForDeletion());
+		Print("[DZR_CR_DIAG]" + identity + state + string.Format(" cargo=%1 attachments=%2 types=[%3 ]", cargoCount, attachmentCount, attachmentTypes));
+	}
+
+	override void OnStoreSave(ParamsWriteContext ctx)
+	{
+		super.OnStoreSave(ctx);
+		DZR_CR_LogDiagnostic("store_save_callback");
+	}
+
+	override bool OnStoreLoad(ParamsReadContext ctx, int version)
+	{
+		bool loaded = super.OnStoreLoad(ctx, version);
+		if (GetGame() && GetGame().IsServer())
+			Print(string.Format("[DZR_CR_DIAG] event=store_load_callback success=%1 version=%2 pos=%3", loaded, version, GetPosition()));
+		return loaded;
 	}
 
 	override void EEOnAfterLoad()
@@ -187,6 +254,7 @@ class DZR_CR_Workbench : Container_Base
 		if (!GetGame().IsServer())
 			return;
 
+		DZR_CR_LogDiagnostic("after_load_before_lifetime_reset");
 		CEItemProfile profile = GetEconomyProfile();
 		if (!profile || profile.GetLifetime() <= 0)
 		{
@@ -195,6 +263,24 @@ class DZR_CR_Workbench : Container_Base
 		}
 
 		SetLifetime(profile.GetLifetime());
+		DZR_CR_LogDiagnostic("after_load_after_lifetime_reset");
+	}
+
+	override void EEKilled(Object killer)
+	{
+		DZR_CR_LogDiagnostic("killed");
+		super.EEKilled(killer);
+	}
+
+	override void EEDelete(EntityAI parent)
+	{
+		if (GetGame() && GetGame().IsServer())
+		{
+			GetGame().GetCallQueue(CALL_CATEGORY_SYSTEM).Remove(DZR_CR_StartDiagnostics);
+			GetGame().GetCallQueue(CALL_CATEGORY_SYSTEM).Remove(DZR_CR_DiagnosticSnapshot);
+			DZR_CR_LogDiagnostic("entity_delete");
+		}
+		super.EEDelete(parent);
 	}
 
 	override void EEItemAttached(EntityAI item, string slot_name)
@@ -340,6 +426,7 @@ class DZR_CR_Workbench : Container_Base
 
 		kit.SetHealth01("", "", GetHealth01("", ""));
 		kit.SetOrientation(GetOrientation());
+		DZR_CR_LogDiagnostic("pack_delete_requested");
 		DeleteSafe();
 	}
 }
