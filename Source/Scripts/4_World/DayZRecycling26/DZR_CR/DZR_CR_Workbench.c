@@ -7,6 +7,8 @@ class DZR_CR_Workbench : Container_Base
 	protected ref DZR_CR_Recipe m_DZR_CR_ActiveRecipe;
 	protected PlayerBase m_DZR_CR_ActivePlayer;
 	protected PlayerIdentity m_DZR_CR_ActiveIdentity;
+	protected int m_DZR_CR_DiagnosticInitTime;
+	protected bool m_DZR_CR_DiagnosticLoaded;
 
 	void DZR_CR_Workbench()
 	{
@@ -180,6 +182,7 @@ class DZR_CR_Workbench : Container_Base
 		super.EEInit();
 		if (GetGame().IsServer())
 		{
+			m_DZR_CR_DiagnosticInitTime = GetGame().GetTime();
 			GetGame().GetCallQueue(CALL_CATEGORY_SYSTEM).CallLater(DZR_CR_EnsureFirewoodStorage, 1000, false);
 			GetGame().GetCallQueue(CALL_CATEGORY_SYSTEM).CallLater(DZR_CR_SyncStorageBarrels, 1000, false);
 			GetGame().GetCallQueue(CALL_CATEGORY_SYSTEM).CallLater(DZR_CR_StartDiagnostics, 15000, false);
@@ -195,6 +198,27 @@ class DZR_CR_Workbench : Container_Base
 	protected void DZR_CR_DiagnosticSnapshot()
 	{
 		DZR_CR_LogDiagnostic("snapshot");
+	}
+
+	void DZR_CR_LogActor(string eventName, Man actor)
+	{
+		if (!GetGame() || !GetGame().IsServer())
+			return;
+
+		DZR_CR_LogDiagnostic(eventName);
+		PlayerIdentity identity;
+		if (actor)
+			identity = actor.GetIdentity();
+		if (!identity)
+		{
+			Print("[DZR_CR_DIAG] event=" + eventName + " actor=unavailable pos=" + GetPosition().ToString());
+			return;
+		}
+
+		string actorName = identity.GetName();
+		actorName.Replace("\r", " ");
+		actorName.Replace("\n", " ");
+		Print(string.Format("[DZR_CR_DIAG] event=%1 actorName=[%2] actorId=%3 pos=%4", eventName, actorName, identity.GetId(), GetPosition()));
 	}
 
 	protected void DZR_CR_LogDiagnostic(string eventName)
@@ -232,6 +256,43 @@ class DZR_CR_Workbench : Container_Base
 		string identity = string.Format(" event=%1 id=%2:%3:%4:%5 pos=%6", eventName, id1, id2, id3, id4, GetPosition());
 		string state = string.Format(" lifetime=%1 lifetimeMax=%2 profileLifetime=%3 health01=%4 open=%5 busy=%6 packing=%7 deleting=%8", (int)GetLifetime(), (int)GetLifetimeMax(), profileLifetime, GetHealth01("", ""), m_DZR_CR_Open, m_DZR_CR_Busy, m_DZR_CR_Packing, IsSetForDeletion());
 		Print("[DZR_CR_DIAG]" + identity + state + string.Format(" cargo=%1 attachments=%2 types=[%3 ]", cargoCount, attachmentCount, attachmentTypes));
+
+		int inActiveFlagRange = -1;
+		float nearestActiveFlagDistance = -1;
+		vector nearestActiveFlagPosition;
+		array<vector> locations;
+		if (GetGame().GetMission())
+			locations = GetGame().GetMission().GetActiveRefresherLocations();
+		if (locations)
+		{
+			inActiveFlagRange = 0;
+			foreach (vector location : locations)
+			{
+				float distance = vector.Distance(GetPosition(), location);
+				if (nearestActiveFlagDistance < 0 || distance < nearestActiveFlagDistance)
+				{
+					nearestActiveFlagDistance = distance;
+					nearestActiveFlagPosition = location;
+				}
+				if (distance < GameConstants.REFRESHER_RADIUS)
+					inActiveFlagRange = 1;
+			}
+		}
+
+		string ceSettings = "ceGlobals=unavailable";
+		if (GetCEApi())
+			ceSettings = string.Format("flagRefreshFrequencyRaw=%1 flagRefreshMaxDurationRaw=%2 cleanupLifetimeRuinedRaw=%3", GetCEApi().GetCEGlobalInt("FlagRefreshFrequency"), GetCEApi().GetCEGlobalInt("FlagRefreshMaxDuration"), GetCEApi().GetCEGlobalInt("CleanupLifetimeRuined"));
+		string parentType = "none";
+		if (GetHierarchyParent())
+			parentType = GetHierarchyParent().GetType();
+		int observedSecondsThisRun = (GetGame().GetTime() - m_DZR_CR_DiagnosticInitTime) / 1000;
+		Print("[DZR_CR_DIAG]" + identity + string.Format(" owner=not_tracked loadedThisRun=%1 observedSecondsThisRun=%2 allowDamage=%3 parent=%4", m_DZR_CR_DiagnosticLoaded, observedSecondsThisRun, GetAllowDamage(), parentType));
+		Print("[DZR_CR_DIAG]" + identity + string.Format(" healthHP=%1 maxHealthHP=%2 ruined=%3", GetHealth("", "Health"), GetMaxHealth("", "Health"), IsRuined()));
+		string forceFarBubbleConfig = "not_defined";
+		if (ConfigIsExisting("forceFarBubble"))
+			forceFarBubbleConfig = ConfigGetInt("forceFarBubble").ToString();
+		Print("[DZR_CR_DIAG]" + identity + string.Format(" forceFarBubbleConfig=%1 networkRangeNearRaw=%2 networkRangeFarRaw=%3 runtimeFarBubble=unavailable", forceFarBubbleConfig, GetGame().ServerConfigGetInt("networkRangeNear"), GetGame().ServerConfigGetInt("networkRangeFar")));
+		Print("[DZR_CR_DIAG]" + identity + string.Format(" inActiveFlagRange=%1 refresherViable=%2 flagRadius=%3 nearestActiveFlagDistance=%4 nearestActiveFlagPos=%5 ", inActiveFlagRange, IsRefresherSignalingViable(), GameConstants.REFRESHER_RADIUS, nearestActiveFlagDistance, nearestActiveFlagPosition) + ceSettings);
 	}
 
 	override void OnStoreSave(ParamsWriteContext ctx)
@@ -254,6 +315,7 @@ class DZR_CR_Workbench : Container_Base
 		if (!GetGame().IsServer())
 			return;
 
+		m_DZR_CR_DiagnosticLoaded = true;
 		DZR_CR_LogDiagnostic("after_load_before_lifetime_reset");
 		CEItemProfile profile = GetEconomyProfile();
 		if (!profile || profile.GetLifetime() <= 0)
@@ -426,7 +488,7 @@ class DZR_CR_Workbench : Container_Base
 
 		kit.SetHealth01("", "", GetHealth01("", ""));
 		kit.SetOrientation(GetOrientation());
-		DZR_CR_LogDiagnostic("pack_delete_requested");
+		DZR_CR_LogActor("pack_delete_requested", player);
 		DeleteSafe();
 	}
 }
@@ -469,6 +531,7 @@ class DZR_CR_WorkbenchKit : ItemBase
 		workbench.SetPosition(position);
 		workbench.SetOrientation(orientation);
 		workbench.SetHealth01("", "", GetHealth01("", ""));
+		workbench.DZR_CR_LogActor("placed_from_kit", player);
 	}
 
 	void DZR_CR_ConsumeAfterPlacement()
