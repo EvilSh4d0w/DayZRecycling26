@@ -189,9 +189,6 @@ modded class Container_Base
 		if (!super.CanReceiveItemIntoCargo(item))
 			return false;
 
-		if (IsInherited(DZR_CR_Workbench))
-			return DZR_CR_StorageRules.IsWorkbenchCargoAllowed(item);
-
 		if (GetHierarchyParent() && GetHierarchyParent().IsInherited(DZR_CR_Workbench))
 			return DZR_CR_StorageRules.IsBoxCargoAllowed(this, item);
 

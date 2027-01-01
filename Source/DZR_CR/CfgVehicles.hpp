@@ -91,6 +91,16 @@ class CfgVehicles
 		weight = 10000;
 		itemSize[] = {10,10};
 		soundImpactType = "metal";
+		class DamageSystem
+		{
+			class GlobalHealth
+			{
+				class Health
+				{
+					hitpoints = 50000;
+				};
+			};
+		};
 		attachments[] =
 		{
 			"DZR_CR_HP_Anvil","DZR_CR_HP_Drill","DZR_CR_HP_Grinder","DZR_CR_HP_File",

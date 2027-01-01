@@ -1,4 +1,4 @@
-class DZR_CR_Workbench : Container_Base
+class DZR_CR_Workbench : ItemBase
 {
 	protected bool m_DZR_CR_Packing;
 	protected bool m_DZR_CR_CreatingFirewoodStorage;
@@ -12,6 +12,7 @@ class DZR_CR_Workbench : Container_Base
 
 	void DZR_CR_Workbench()
 	{
+		SetAllowDamage(false);
 		RegisterNetSyncVariableBool("m_DZR_CR_Open");
 		RegisterNetSyncVariableBool("m_DZR_CR_Busy");
 	}
@@ -80,6 +81,11 @@ class DZR_CR_Workbench : Container_Base
 		return m_DZR_CR_Open;
 	}
 
+	override bool IsContainer()
+	{
+		return true;
+	}
+
 	override void OnVariablesSynchronized()
 	{
 		super.OnVariablesSynchronized();
@@ -145,6 +151,11 @@ class DZR_CR_Workbench : Container_Base
 	override bool CanPutAsAttachment(EntityAI parent)
 	{
 		return false;
+	}
+
+	override bool CanReceiveItemIntoCargo(EntityAI item)
+	{
+		return super.CanReceiveItemIntoCargo(item) && GetInventory().AreChildrenAccessible() && DZR_CR_StorageRules.IsWorkbenchCargoAllowed(item);
 	}
 
 	override bool CanReceiveAttachment(EntityAI attachment, int slotId)
